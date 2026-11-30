@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>响芯犀</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M39 83L27 103L45 106L56 95ZM76 91L86 107L102 102L98 82Z" fill="#6B53A8"/>
+    <path d="M34 53L14 48L21 61L13 69L33 76ZM66 43L75 26L89 33L88 46Z" fill="#F5CB62"/>
+    <path d="M34 49Q47 34 65 38L89 43L104 57L109 78L101 93L81 103L51 103L31 90L24 70Z" fill="#AA90EA"/>
+    <path d="M30 84L49 86L59 93L49 101L34 91ZM81 53L96 54L99 66L87 68Z" fill="#D7BBF5"/>
+    <path d="M34 67L20 56L36 57L41 64Z" fill="#FFF0C2"/>
+    <ellipse cx="45" cy="70" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <ellipse cx="49" cy="64" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="48.5" cy="62.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="71" cy="70" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <ellipse cx="67" cy="64" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="66.5" cy="62.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="58" cy="70" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

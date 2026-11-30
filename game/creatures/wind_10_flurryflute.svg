@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>旋笛鹬</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M65 67L78 44L95 52L111 49L107 66L97 69L111 82L93 87L76 81Z" fill="#8CD7B2"/>
+    <path d="M47 89L43 103L58 105M73 90L76 105L94 103" fill="none" stroke-width="2.4"/>
+    <path d="M39 46Q41 30 60 30Q78 29 84 48Q85 60 77 67Q87 78 82 92Q54 108 31 93Q25 83 34 73L37 60L14 56L15 47Z" fill="#ACCE77"/>
+    <path d="M43 79Q57 71 73 80Q71 92 53 94L43 92Z" fill="#E0E8A5"/>
+    <path d="M53 31L46 16L60 18L73 15L69 32Z" fill="#8CD7B2"/>
+    <ellipse cx="49" cy="54" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="48" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="46.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="73" cy="54" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="69" cy="48" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="68.5" cy="46.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M58.4 53L61 54.7L63.6 53" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

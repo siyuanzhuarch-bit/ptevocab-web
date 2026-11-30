@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>琉潮巨魟</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M71 78Q84 89 107 91L115 109Q88 107 69 90Z" fill="#5168A8"/>
+    <path d="M20 72L12 50L25 53L32 35L44 48L63 19L78 47L96 34L103 52L116 50L109 77Z" fill="#79D6E5"/>
+    <path d="M12 76Q28 57 44 55L64 37L82 55Q104 58 116 78L105 94L80 87L65 107L45 88L22 95Z" fill="#7B9ADF"/>
+    <path d="M21 78L41 67L44 77L28 88ZM107 79L87 67L84 77L100 88Z" fill="#B7D5F6"/>
+    <path d="M60 50L64 45L68 50L64 54Z" fill="#ECF8FD"/>
+    <ellipse cx="49" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 56L50 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 56L78 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="68" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

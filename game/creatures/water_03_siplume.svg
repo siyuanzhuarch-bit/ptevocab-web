@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>漱流鹭</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 89L50 105L65 105M77 89L78 106L94 106" fill="none" stroke-width="2.4"/>
+    <path d="M69 62Q90 53 108 62L101 78L86 81Q78 98 53 96Q32 95 27 81Q23 75 30 66L17 56L30 51Q37 35 52 35Q73 36 74 52Z" fill="#63BEB6"/>
+    <path d="M39 44Q31 27 47 21Q46 32 55 36ZM52 35Q59 19 71 20Q72 31 62 40Z" fill="#77B6E5"/>
+    <path d="M55 76Q68 67 84 70Q78 84 66 87L53 85Z" fill="#ACE1DB"/>
+    <ellipse cx="47" cy="62" rx="3.3" ry="1.6" fill="#E4FAF0" stroke="none" opacity=".83"/>
+    <path d="M48.5 57Q51 52.5 53.5 57" fill="none" stroke-width="2.3"/>
+    <ellipse cx="71" cy="62" rx="3.3" ry="1.6" fill="#E4FAF0" stroke="none" opacity=".83"/>
+    <path d="M64.5 57Q67 52.5 69.5 57" fill="none" stroke-width="2.3"/>
+    <path d="M56.4 61L59 62.7L61.6 61" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

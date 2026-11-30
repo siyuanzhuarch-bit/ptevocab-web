@@ -1,0 +1,158 @@
+/* DICT — in-app dictionary (3.0). Data: dict/<letter>.json built from ECDICT (MIT) by scripts/v2/build-dict.py.
+   Row: [ipa, cn, tags, rank, forms, rt?, curated?]. Search English by prefix (one letter file), Chinese by meaning
+   (loads every letter once). Any word can be added to any module (built-in sections or the user's own) from here. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let A=null;
+const DATA={},LOW={},PROM={};let ROOTS=null,ROOTP=null,ALL=false;
+const LET='abcdefghijklmnopqrstuvwxyz'.split('');
+const TAGS=[[1,'四级'],[2,'六级'],[4,'考研'],[8,'托福'],[16,'雅思'],[32,'GRE'],[64,'牛津3000']];
+const FORM={p:'过去式',d:'过去分词',i:'现在分词','3':'三单',s:'复数',r:'比较级',t:'最高级'};
+const esc=s=>A.esc(String(s==null?'':s));
+const letterOf=w=>{const c=String(w||'').trim().toLowerCase()[0];return c&&c>='a'&&c<='z'?c:'_'};
+function load(c){if(DATA[c])return Promise.resolve(DATA[c]);if(PROM[c])return PROM[c];
+  return PROM[c]=fetch('dict/'+c+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{DATA[c]=j;for(const k in j)LOW[k.toLowerCase()]=k;return j}).catch(e=>{delete PROM[c];throw e})}
+function loadAll(onp){if(ALL)return Promise.resolve();let n=0;return Promise.all(LET.map(c=>load(c).then(()=>{n++;onp&&onp(n)}))).then(()=>{ALL=true})}
+function roots(){if(ROOTS)return Promise.resolve(ROOTS);return ROOTP||(ROOTP=fetch('dict/roots.json').then(r=>r.json()).then(j=>ROOTS=j).catch(()=>{ROOTP=null;return {}}))}
+function raw(w){const k=LOW[String(w).toLowerCase()];if(!k)return null;return{k,r:DATA[letterOf(k)][k]}}
+// one normalised entry; built-in book words without a dictionary row come from words2.json
+function get(w){const x=raw(w),bk=builtin(w);
+  if(x)return{w:x.k,ipa:(bk&&A.D.W[bk][1])||x.r[0],cn:x.r[1],tags:x.r[2],rank:x.r[3],forms:x.r[4]||'',rt:x.r[5]||(bk&&A.D.W[bk][4])||null,cur:!!x.r[6],bk};
+  if(bk){const e=A.D.W[bk];return{w:bk,ipa:e[1],cn:e[2],tags:0,rank:0,forms:'',rt:e[4]||null,cur:true,bk}}
+  const v=window.VOCAB&&VOCAB.entry(w);if(v)return{w:v[0],ipa:v[1],cn:v[2],tags:0,rank:0,forms:'',rt:(v[12]&&v[12].rt)||v[4]||null,cur:false,bk:null};
+  return null}
+function builtin(w){if(!A.D||!A.D.W)return null;if(A.D.W[w])return w;const l=String(w).toLowerCase();for(const k in A.D.W)if(k.toLowerCase()===l)return k;return null}
+function dataOf(w){const e=get(w);if(!e)return null;return{word:e.w,ipa:e.ipa,cn:e.cn,rt:e.rt}}
+const first=cn=>String(cn||'').split('\n')[0];
+async function search(q,onp){q=String(q||'').trim();if(!q)return[];
+  const zh=/[一-鿿]/.test(q);
+  if(!zh){const lq=q.toLowerCase(),c=letterOf(lq);await load(c).catch(()=>{});
+    const out=[],seen=new Set(),push=k=>{if(seen.has(k.toLowerCase()))return;seen.add(k.toLowerCase());out.push(k)};
+    if(LOW[lq])push(LOW[lq]);
+    const bw=Object.keys(A.D.W).filter(k=>k.toLowerCase().startsWith(lq)).sort((a,b)=>a.length-b.length);bw.forEach(push);
+    const d=DATA[c]||{},cand=[];for(const k in d)if(k.toLowerCase().startsWith(lq))cand.push(k);
+    cand.sort((a,b)=>(d[a][3]||1e6)-(d[b][3]||1e6)||a.length-b.length);cand.slice(0,80).forEach(push);
+    if(out.length<5&&lq.length>=3){for(const k in d)if(k.toLowerCase().includes(lq)&&out.length<40)push(k)}
+    return out.slice(0,80)}
+  await loadAll(onp);
+  const hits=[],seen=new Set();
+  // score: the query as a whole sense (预测) beats a sense that starts with it (预测者), which beats one containing it;
+  // a hit on the first line of senses beats later lines; the built-in book's own meaning counts first; then word frequency
+  const score=cn=>{const lines=String(cn).split('\n');for(let li=0;li<lines.length;li++){const L=lines[li];if(!L.includes(q))continue;
+      const items=L.replace(/^\s*\[[^\]]*\]\s*/,'').replace(/^[a-z]+\.\s*/,'').split(/[,，;；]/).map(x=>x.replace(/[（(][^)）]*[)）]/g,'').replace(/^[a-z]+\.\s*/,'').trim());
+      let ix=items.findIndex(x=>x===q),b=0;if(ix<0){ix=items.findIndex(x=>x.startsWith(q)||x.endsWith(q));b=1}if(ix<0){ix=items.findIndex(x=>x.includes(q));b=2}
+      return li*3+b+Math.min(Math.max(ix,0),9)*0.15}return 99};
+  for(const k in A.D.W){const sc=score(A.D.W[k][2]);if(sc<99){hits.push([sc-0.5,0,k]);seen.add(k.toLowerCase())}}
+  for(const c of LET){const d=DATA[c];for(const k in d){const cn=d[k][1];if(!cn.includes(q)||seen.has(k.toLowerCase()))continue;hits.push([score(cn),d[k][3]||1e6,k])}}
+  hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return hits.slice(0,80).map(h=>h[2])}
+
+/* ---------- UI ---------- */
+const CSS=`
+#dc .panel{max-height:none;height:100%;border-radius:0;display:flex;flex-direction:column;padding-bottom:0}
+#dcScroll{flex:1;overflow-y:auto;padding:0 12px calc(18px + env(safe-area-inset-bottom));touch-action:pan-y}
+.dc-q{display:flex;gap:6px;padding:2px 12px 8px}.dc-q input{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:16px}
+.dc-tg{margin:0 12px 6px;padding:8px 10px;border-radius:10px;background:#e8f1ff;color:#23406e;font-size:13px;display:flex;gap:8px;align-items:center}.dc-tg button{margin-left:auto;height:30px}
+.dc-r{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:9px 10px;margin-bottom:6px;cursor:pointer}
+.dc-r .dct{flex:1;min-width:0}.dc-r .dct b{font:700 16px Inter,sans-serif;color:var(--ink)}.dc-r .dct .dip{font:13px Inter,sans-serif;color:var(--sub);margin-left:6px}
+.dc-r .dct .dcn{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dc-r .bk{font:600 11px "Noto Sans SC",sans-serif;color:#b0461d;background:#fde6d8;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.dc-r .ad{flex:none;width:40px;height:36px;border-radius:10px;border:1.5px solid var(--blue);background:var(--card);color:var(--blue);font-size:18px}.dc-r .ad.on{border-color:#2f9e47;background:#e3f6e6;color:#2f9e47}
+.dc-d .hw{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.dc-d .hw h3{font:800 28px Inter,sans-serif;margin:0;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.dc-d .dip{font:15px Inter,sans-serif;color:var(--sub)}.dc-d .dcn{font-size:16px;line-height:1.6;white-space:pre-line;margin:8px 0;color:var(--ink)}
+.dc-d .tg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.dc-d .tg span{font-size:11.5px;border-radius:6px;padding:1px 6px;background:#eef2f7;color:#456}
+.dc-d .fm{font-size:13.5px;color:var(--sub);line-height:1.8}.dc-d .fm a{color:var(--blue);text-decoration:none;font-family:Inter,sans-serif;margin-right:8px}
+.dc-d .sec{margin:14px 2px 4px}.dc-sib{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}.dc-sib a{font:600 13px Inter,sans-serif;color:var(--blue);background:var(--bg,#f6f1ea);border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none}
+.dc-sib small{color:var(--sub);font-size:12px;align-self:center}
+.dc-e{color:var(--sub);text-align:center;margin:30px 10px;line-height:1.7}
+@media (prefers-color-scheme:dark){.dc-tg{background:#1d2a40;color:#bcd3ff}.dc-d .tg span{background:#2a313b;color:#cdd}.dc-r .bk{background:#4a2a1a;color:#ffc7a8}}
+`;
+let view=[],target='',lastQ='',results=[],tok=0,openId=0;
+function build(){
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  const d=document.createElement('div');d.className='sheet';d.id='dc';d.setAttribute('aria-hidden','true');
+  d.innerHTML=`<div class="panel" id="dcp"><div class="pbar-top"><button class="ib" id="dcBack">‹ 返回</button><h2 id="dcTitle">词典</h2><span style="width:60px"></span></div>
+   <div class="dc-q"><input id="dcQ" type="search" placeholder="输入英文或中文，例如 predict / 预测" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div id="dcTg"></div>
+   <div id="dcScroll"><div id="dcBody"></div></div></div>`;
+  document.body.appendChild(d);
+  $('dcBack').onclick=back;
+  let t=0;$('dcQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{view=[];run($('dcQ').value)},180)});
+  $('dcQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);view=[];run($('dcQ').value);$('dcQ').blur()}});
+  $('dcBody').addEventListener('click',onClick);$('dcTg').addEventListener('click',e=>{if(e.target.closest('[data-tgx]')){target='';drawTarget();draw()}});
+  // each page inside the dictionary (a word, a root) is a history step, so the phone's back gesture goes back one page
+  window.addEventListener('popstate',e=>{const s=e.state||{};if(!isOpen())return;
+    if(s.sh==='dc'&&s.o===openId){const v=s.v||0;if(view.length>v){view.length=v;draw()}return}
+    if(!['ws','vb'].includes(s.sh))A.closeSheet('dc')});
+  window.addEventListener('vocab-mods',()=>{if($('dc').classList.contains('open')&&!view.length)draw()});
+}
+function isOpen(){return $('dc').classList.contains('open')}
+// open(query, module to add to, show the word page directly)
+function open(q,mod,direct){if(!$('dc'))return;target=mod&&window.VOCAB&&VOCAB.modById(mod)?mod:'';
+  if(!isOpen()){openId=Date.now();try{history.pushState({sh:'dc',o:openId},'')}catch(e){}}
+  A.raise('dc');$('dc').classList.add('open');$('dc').setAttribute('aria-hidden','false');drawTarget();
+  view=[];$('dcQ').value=q||'';
+  if(q&&direct){run(q,true);return}
+  if(q)run(q);else{lastQ='';results=[];draw();setTimeout(()=>$('dcQ').focus(),120)}}
+function close(){const st=history.state||{};if(st.sh==='dc'&&st.o===openId){try{history.go(-((st.v||0)+1));return}catch(e){}}A.closeSheet('dc')}
+function go(v){view.push(v);try{history.pushState({sh:'dc',o:openId,v:view.length},'')}catch(e){}draw()}
+function back(){const st=history.state||{};if(view.length&&st.sh==='dc'&&st.o===openId&&st.v===view.length){try{history.back();return}catch(e){}}if(view.length){view.pop();draw();return}close()}
+function drawTarget(){$('dcTg').innerHTML=target?`<div class="dc-tg">正在往「<b>${esc(VOCAB.modName(target))}</b>」里加词：点结果右边的 ＋<button class="ib" data-tgx>不用了</button></div>`:''}
+async function run(q,direct){const my=++tok;lastQ=q.trim();
+  if(!lastQ){results=[];draw();return}
+  if(/[一-鿿]/.test(lastQ)&&!ALL)$('dcBody').innerHTML='<div class="dc-e">正在载入整本词典（第一次查中文时需要一两秒）…</div>';
+  let r=[];try{r=await search(lastQ,n=>{if(my===tok&&!ALL)$('dcBody').innerHTML=`<div class="dc-e">正在载入词典 ${n}/26 …</div>`})}catch(e){if(my===tok)$('dcBody').innerHTML='<div class="dc-e">词典文件没能载入，请检查网络后再试。</div>';return}
+  if(my!==tok)return;results=r;
+  if(direct){const e=get(lastQ);if(e){view=[];go({w:e.w});return}}
+  view=[];draw()}
+function inMod(k){return target&&window.VOCAB&&VOCAB.inMods(k).includes(target)}
+function rowHtml(k){const e=get(k);if(!e)return '';const key=window.VOCAB?VOCAB.keyOf(e.w):e.w;
+  return `<div class="dc-r" data-dw="${esc(e.w)}"><div class="dct"><b>${esc(e.w)}</b>${e.ipa?`<span class="dip">/${esc(e.ipa)}/</span>`:''}${e.bk?'<span class="bk">单词本</span>':''}<div class="dcn">${esc(first(e.cn))}</div></div>${target?`<button class="ad${inMod(key)?' on':''}" data-add="${esc(e.w)}" aria-label="加入">${inMod(key)?'✓':'＋'}</button>`:''}</div>`}
+function draw(){const v=view[view.length-1];$('dcTitle').textContent=v?(v.root?'词根':'词典'):'词典';
+  if(v&&v.root)return drawRoot(v.root);if(v&&v.w)return drawWord(v.w);
+  if(!lastQ){$('dcBody').innerHTML=`<div class="dc-e">📖 收录约 3.4 万个常用词（四六级、考研、托福、雅思、GRE 和常用词频），每个词带释义、词形变化，很多词带词根拆解。<br>查到的词可以一键加入任何模块，之后就会出现在单词表和闯关里。<br><small>词典数据：ECDICT（MIT 许可）</small></div>`;return}
+  $('dcBody').innerHTML=results.length?results.map(rowHtml).join(''):`<div class="dc-e">没有找到「${esc(lastQ)}」。换个拼写或者用中文试试。</div>`;
+  $('dcScroll').scrollTop=0}
+function formsHtml(e){if(!e.forms)return '';
+  if(e.forms.startsWith('0:')){const l=e.forms.slice(2);return `<div class="fm">是 <a href="#" data-go="${esc(l)}">${esc(l)}</a> 的变形</div>`}
+  const fs=e.forms.split('/').map(x=>[x[0],x.slice(2)]).filter(x=>FORM[x[0]]&&x[1]);
+  return fs.length?`<div class="fm">${fs.map(([k,v])=>`${FORM[k]} ${raw(v)||builtin(v)?`<a href="#" data-go="${esc(v)}">${esc(v)}</a>`:`<span style="font-family:Inter,sans-serif;margin-right:8px;color:var(--ink)">${esc(v)}</span>`}`).join('')}</div>`:''}
+async function drawWord(w){let e=get(w);if(!e){await load(letterOf(w)).catch(()=>{});e=get(w)}
+  if(!e){$('dcBody').innerHTML=`<div class="dc-e">词典里没有「${esc(w)}」。</div>`;return}
+  const key=window.VOCAB?VOCAB.keyOf(e.w):e.w;if(window.VOCAB){VOCAB.setPending(key,dataOf(e.w))}
+  // the lemma of an inflected form carries the roots
+  let rt=e.rt,cur=e.cur;if(!rt&&e.forms.startsWith('0:')){const l=e.forms.slice(2);await load(letterOf(l)).catch(()=>{});const le=get(l);if(le&&le.rt){rt=le.rt;cur=le.cur}}
+  await roots();
+  const tg=TAGS.filter(([b])=>e.tags&b).map(([,n])=>`<span>${n}</span>`).join('')+(e.rank?`<span>词频 ${e.rank<=3000?'前 3000':e.rank<=8000?'前 8000':e.rank<=15000?'前 1.5 万':'较少见'}</span>`:'');
+  let sib='';if(rt&&typeof rt!=='string'){for(const [p,g,t] of rt){if(t!=='r'&&t!=='p')continue;const R=ROOTS[p.toLowerCase()+(t==='p'?'-':'')];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
+    if(ws.length)sib+=`<div class="dc-sib"><small>${esc(t==='p'?p+'-':p)}：</small>${ws.map(x=>`<a href="#" data-go="${esc(x)}">${esc(x)}</a>`).join('')}${R[3]>ws.length+1?`<a href="#" data-root2="${esc(p.toLowerCase()+(t==='p'?'-':''))}">全部 ${R[3]} ›</a>`:''}</div>`}}
+  const V=window.VOCAB;
+  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(e.w)}</h3><button class="ib pri" data-say="${esc(e.bk||e.w)}" aria-label="朗读" style="height:38px;flex:none">▶</button></div>
+    ${e.ipa?`<div class="dip">/${esc(e.ipa)}/</div>`:''}<div class="tg">${tg}${e.bk?'<span style="background:#fde6d8;color:#b0461d">单词本里有</span>':''}</div>
+    <div class="dcn">${esc(e.cn)}</div>${formsHtml(e)}
+    ${rt?`<div class="sec"><h3>词根</h3><span class="m">点词根看同根词</span></div>${V?V.rtHtml(rt,!cur):esc(rt)}${sib}`:''}
+    <div class="sec"><h3>加入模块</h3><span class="m">点一下加入或移出，可以加到任何板块或你自己的模块</span></div>${V?V.modChips(e.w):''}
+    ${e.bk?`<div style="margin-top:10px"><button class="ib" data-book="${esc(e.bk)}">打开单词本详情（例句、同根家族）›</button></div>`:''}
+    ${V&&V.inMods(key).length&&V.has(key)?V.profileHtml(key):''}</div>`;
+  $('dcScroll').scrollTop=0;
+  if(window.VOCAB&&VOCAB.has(key))VOCAB.lookup(key,'dict')}
+async function drawRoot(k){await roots();const R=ROOTS[k];
+  if(!R){$('dcBody').innerHTML=`<div class="dc-e">没有这个词根的资料。</div>`;return}
+  const ws=R[2];await Promise.all([...new Set(ws.map(letterOf))].map(c=>load(c).catch(()=>{})));
+  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(k.endsWith('-')?k:R[1]==='s'?'-'+k:k)}</h3></div><div class="dcn">${esc(R[0]||'')}${R[4]?`<br><small style="color:var(--sub)">同一个词根的几种写法：${esc(R[4])}</small>`:''}</div>
+    <div class="sec"><h3>${R[1]==='p'?'带这个前缀的词':'同根词'}</h3><span class="n">常用的 ${ws.length} 个${R[3]>ws.length?` / 共 ${R[3]} 个`:''}</span></div></div>`+ws.map(rowHtml).join('');
+  $('dcScroll').scrollTop=0}
+function onClick(e){const t=e.target;
+  const ad=t.closest('[data-add]');if(ad&&target){e.stopPropagation();const w=ad.dataset.add,key=VOCAB.keyOf(w);
+    if(VOCAB.inMods(key).includes(target)){VOCAB.removeWord(target,key);ad.classList.remove('on');ad.textContent='＋'}
+    else if(VOCAB.addWord(target,key,dataOf(w))){ad.classList.add('on');ad.textContent='✓';A.toast(`已加入「${VOCAB.modName(target)}」：${w}`,1300)}return}
+  const say=t.closest('[data-say]');if(say){A.sayOnce('snd',say.dataset.say,say);return}
+  const bk=t.closest('[data-book]');if(bk){A.openWord(bk.dataset.book,true);return}
+  const lk=t.closest('[data-go]');if(lk){e.preventDefault();const w=lk.dataset.go;load(letterOf(w)).catch(()=>{}).then(()=>go({w}));return}
+  const r2=t.closest('[data-root2]');if(r2){e.preventDefault();go({root:r2.dataset.root2});return}
+  const row=t.closest('[data-dw]');if(row){go({w:row.dataset.dw});return}
+}
+function openRoot(k){if(!isOpen())open('',target);go({root:k})}
+function init(){A=window.PTE;build()}
+window.DICT={open,close,search,get,dataOf,load,loadAll,roots,openRoot,get ready(){return !!A}};
+if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
+})();

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>井纹蚌</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 81Q29 101 53 105H77Q101 101 105 82Z" fill="#3A8C90"/>
+    <path d="M13 64Q12 34 30 35Q39 22 51 30Q64 14 77 30Q90 22 98 35Q116 35 115 64Q107 91 64 91Q21 91 13 64Z" fill="#63BEB6"/>
+    <path d="M29 44L38 56M51 38L54 50M77 38L74 50M99 44L90 56" fill="none" stroke-width="2.4"/>
+    <path d="M37 74Q38 55 64 53Q90 55 91 74Q89 91 64 94Q39 91 37 74Z" fill="#ACE1DB"/>
+    <path d="M59 59L64 56L69 59L64 63Z" fill="#E4FAF0"/>
+    <ellipse cx="50" cy="72" rx="3.3" ry="1.6" fill="#E4FAF0" stroke="none" opacity=".83"/>
+    <path d="M51.5 67Q54 62.5 56.5 67" fill="none" stroke-width="2.3"/>
+    <ellipse cx="78" cy="72" rx="3.3" ry="1.6" fill="#E4FAF0" stroke="none" opacity=".83"/>
+    <path d="M71.5 67Q74 62.5 76.5 67" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 71L64 72.7L66.6 71" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

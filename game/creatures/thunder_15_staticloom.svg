@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>鸣线壳侯</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M33 73L18 87L24 109L42 96ZM92 72L109 86L103 109L84 95Z" fill="#8353A8"/>
+    <path d="M25 60L12 44L22 28L40 42L45 20L64 33L83 20L89 42L106 28L116 44L102 62Z" fill="#F7B666"/>
+    <path d="M23 68L43 42L64 39L86 43L105 67L99 91L81 106H48L27 92Z" fill="#BF84DB"/>
+    <path d="M33 68L43 55L51 61L43 74ZM95 68L85 55L77 61L85 74Z" fill="#E7B2EF"/>
+    <path d="M53 92L65 87L76 92L65 99Z" fill="#FFF0C4"/>
+    <ellipse cx="50" cy="72" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <ellipse cx="54" cy="66" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="53.5" cy="64.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M56 60L51 58" fill="none" stroke-width="2.2"/>
+    <ellipse cx="80" cy="72" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <ellipse cx="76" cy="66" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="64.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M74 60L79 58" fill="none" stroke-width="2.2"/>
+    <ellipse cx="65" cy="72" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

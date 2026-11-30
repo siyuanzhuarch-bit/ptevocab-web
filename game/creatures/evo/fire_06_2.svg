@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>暖盏蛾·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#FFD36A" stop-opacity="0.6"/><stop offset=".7" stop-color="#F7A638" stop-opacity="0.2"/><stop offset="1" stop-color="#F7A638" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0.1 -0.8)"><g transform="translate(63.9 70.8) scale(0.9) translate(-63.9 -70.8)"><g>
+    <path d="M53 61Q27 25 15 45Q9 59 26 92Q35 107 53 83ZM75 61Q100 25 113 45Q119 59 102 92Q93 107 75 83Z" fill="#A94961"/>
+    <path d="M36 73Q20 62 22 51Q34 54 44 68ZM92 73Q108 62 106 51Q94 54 84 68Z" fill="#F3AE50"/>
+    <path d="M47 77Q36 65 45 54L39 37L54 47Q64 39 74 47L89 37L83 54Q93 65 82 77L78 96Q64 113 50 96Z" fill="#ED716F"/>
+    <path d="M53 82Q64 77 75 82L72 94Q64 101 56 94Z" fill="#FFB9A2"/>
+    <ellipse cx="51" cy="70" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M52.5 65Q55 60.5 57.5 65" fill="none" stroke-width="2.3"/>
+    <ellipse cx="77" cy="70" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M70.5 65Q73 60.5 75.5 65" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 69L64 70.7L66.6 69" fill="none" stroke-width="1.9"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#E8613C" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M40.2 73Q17 65 6.9 27.9Q23.3 45.5 24.6 29.8Q30.2 47.4 38.2 42.7Q42.2 57 46.2 63Z" fill="#F7A638" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 87.8 73 Q 111 65 121.1 27.9 Q 104.7 45.5 103.4 29.8 Q 97.8 47.4 89.8 42.7 Q 85.8 57 81.8 63 Z" fill="#F7A638" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M38.2 67Q23.3 61 16.5 41.2Q29.6 51.3 38.2 55Z" fill="#FFD36A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 89.8 67 Q 104.7 61 111.5 41.2 Q 98.4 51.3 89.8 55 Z" fill="#FFD36A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 51.6Q50 25.2 60 15.6Q62 28.8 67 22.8Q78 32.4 74 51.6Z" fill="#E8613C" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 50.6Q59 31.2 64 26.4Q69 33.6 68 50.6Z" fill="#FFD36A" stroke="none"/><g transform="translate(0.1 -0.8)"><g transform="translate(63.9 70.8) scale(0.9) translate(-63.9 -70.8)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M53 61Q27 25 15 45Q9 59 26 92Q35 107 53 83ZM75 61Q100 25 113 45Q119 59 102 92Q93 107 75 83Z" fill="#A94961"/>
+    <path d="M36 73Q20 62 22 51Q34 54 44 68ZM92 73Q108 62 106 51Q94 54 84 68Z" fill="#F3AE50"/>
+    <path d="M47 77Q36 65 45 54L39 37L54 47Q64 39 74 47L89 37L83 54Q93 65 82 77L78 96Q64 113 50 96Z" fill="#ED716F"/>
+    <path d="M53 82Q64 77 75 82L72 94Q64 101 56 94Z" fill="#FFB9A2"/>
+    <ellipse cx="51" cy="70" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M52.5 65Q55 60.5 57.5 65" fill="none" stroke-width="2.3"/>
+    <ellipse cx="77" cy="70" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M70.5 65Q73 60.5 75.5 65" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 69L64 70.7L66.6 69" fill="none" stroke-width="1.9"/>
+  </g></g></g><g mask="url(#cp)"><path d="M29.4 100.4Q24 77.3 31.2 65.1Q35.8 82.2 38.5 100.4Z" fill="#E8613C" opacity=".55"/><path d="M56.7 100.4Q51.3 77.3 58.5 65.1Q63.1 82.2 65.8 100.4Z" fill="#E8613C" opacity=".55"/><path d="M84 100.4Q78.6 77.3 85.8 65.1Q90.4 82.2 93.1 100.4Z" fill="#E8613C" opacity=".55"/></g></svg>

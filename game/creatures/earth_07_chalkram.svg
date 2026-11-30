@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>粉岩羬</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M39 91L33 107L51 105L60 98ZM76 98L86 109L102 103L94 89Z" fill="#95674E"/>
+    <path d="M42 58Q16 62 13 41Q11 24 29 20Q49 15 54 37L43 47L35 42L40 36Q37 29 28 33Q24 39 33 43L43 47ZM87 58Q113 62 116 41Q119 24 100 20Q81 15 75 37L86 47L94 42L89 36Q93 29 101 33Q104 39 96 43L86 47Z" fill="#AFC77F"/>
+    <path d="M37 58L49 45L66 41L83 47L96 60L99 82L84 99L64 106L42 99L28 80Z" fill="#D1A27B"/>
+    <path d="M46 88L64 84L84 89L75 99H53Z" fill="#F0CBA5"/>
+    <ellipse cx="52" cy="76" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <path d="M53.5 71Q56 66.5 58.5 71" fill="none" stroke-width="2.3"/>
+    <ellipse cx="80" cy="76" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <path d="M73.5 71Q76 66.5 78.5 71" fill="none" stroke-width="2.3"/>
+    <path d="M63.4 75L66 76.7L68.6 75" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

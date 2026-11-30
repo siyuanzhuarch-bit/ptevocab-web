@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>土</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 36L15 21L20 23L28 12L42 36Z" fill="#C49B79"/>
+    <path d="M20 23L26 27L34 23M10 33L17 30M29 36L35 31" fill="none"/>
+    <path d="M23 14Q12 16 10 9Q20 7 23 14Z" fill="#A9C679"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>苔扣仔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M39 89L28 105L47 109L57 97ZM76 96L89 108L106 102L96 89Z" fill="#8D724D"/>
+    <path d="M24 64Q24 48 43 41Q49 28 64 34Q79 30 86 42Q107 45 107 67Q118 87 95 100Q73 112 44 105Q17 98 21 83Q15 73 24 64Z" fill="#CFAD72"/>
+    <path d="M33 53Q35 42 50 44Q59 31 72 42Q91 35 100 50L92 57L78 52L69 60L56 51L45 57Z" fill="#91BE8C"/>
+    <path d="M43 87Q60 80 80 86L74 98H50Z" fill="#EFDAA2"/>
+    <ellipse cx="48" cy="75" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <path d="M49.5 70Q52 65.5 54.5 70" fill="none" stroke-width="2.3"/>
+    <ellipse cx="76" cy="75" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <path d="M69.5 70Q72 65.5 74.5 70" fill="none" stroke-width="2.3"/>
+    <path d="M59.4 74L62 75.7L64.6 74" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

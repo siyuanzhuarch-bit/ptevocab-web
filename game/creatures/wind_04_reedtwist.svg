@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>苇卷灵</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 82L24 98L36 108L57 96ZM80 86L91 107L106 102L96 89Z" fill="#6B9D68"/>
+    <path d="M30 65Q36 42 62 45Q83 46 91 58Q102 69 91 86Q80 105 53 99Q26 96 30 65Z" fill="#ACCE77"/>
+    <path d="M40 55Q19 45 19 30Q17 19 30 16Q48 12 52 28Q55 39 45 42Q37 44 33 37Q30 31 36 28Q40 26 41 31M79 48L91 29L109 26L105 44L91 54Z" fill="#8CD7B2"/>
+    <path d="M56 88L68 83L80 90L68 96Z" fill="#E0E8A5"/>
+    <ellipse cx="48" cy="71" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="52" cy="65" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="63.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="74" cy="71" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="70" cy="65" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="69.5" cy="63.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M58.4 70L61 71.7L63.6 70" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

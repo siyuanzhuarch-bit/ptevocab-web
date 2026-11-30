@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>炉幕织皇</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M42 43Q28 28 18 27L18 94L34 111L54 98H75L96 111L111 95V27Q96 28 86 43Z" fill="#A94A48"/>
+    <path d="M22 49L37 62L26 75L39 87L28 99M105 48L91 63L102 75L90 89L101 101" fill="none" stroke-width="2.4"/>
+    <path d="M37 66L42 44L55 33H75L88 44L94 70L87 94L64 106L41 94Z" fill="#EF825F"/>
+    <path d="M47 85L64 77L82 86L78 94L64 100L50 94Z" fill="#FFC793"/>
+    <path d="M51 37L43 21L59 27L64 15L70 27L85 21L77 37Z" fill="#FFECBD"/>
+    <ellipse cx="48" cy="66" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="52" cy="60" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="58.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M54 54L49 52" fill="none" stroke-width="2.2"/>
+    <ellipse cx="78" cy="66" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="74" cy="60" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="73.5" cy="58.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M72 54L77 52" fill="none" stroke-width="2.2"/>
+    <ellipse cx="63" cy="66" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

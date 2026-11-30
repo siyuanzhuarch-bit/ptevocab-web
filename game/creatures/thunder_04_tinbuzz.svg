@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>鸣锡鼹</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 65L14 73L19 96L34 104L43 90ZM93 63L112 72L109 95L94 104L84 90Z" fill="#6B53A8"/>
+    <path d="M31 49Q43 34 67 35Q91 36 97 56L102 79Q101 101 68 106Q43 110 26 92Q17 75 31 49Z" fill="#AA90EA"/>
+    <path d="M43 47L33 30L47 24L55 42ZM74 43L84 25L98 31L87 47Z" fill="#F5CB62"/>
+    <path d="M43 82L59 79L78 84L80 96L66 102L48 96Z" fill="#D7BBF5"/>
+    <ellipse cx="48" cy="72" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <path d="M49.5 67Q52 62.5 54.5 67" fill="none" stroke-width="2.3"/>
+    <ellipse cx="74" cy="72" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <path d="M67.5 67Q70 62.5 72.5 67" fill="none" stroke-width="2.3"/>
+    <path d="M58.4 71L61 72.7L63.6 71" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

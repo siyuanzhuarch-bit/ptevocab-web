@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>炉鳍鱼</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M83 68L112 43L108 71L114 95L84 84Z" fill="#A94A48"/>
+    <path d="M43 49L54 24L71 41L81 47ZM47 88L54 106L70 91Z" fill="#F7A638"/>
+    <path d="M18 72Q24 54 47 48Q74 39 90 57Q105 75 85 89Q64 103 35 92Q20 85 18 72Z" fill="#EF825F"/>
+    <path d="M27 81Q49 93 73 83L81 91Q50 104 27 88Z" fill="#FFC793"/>
+    <path d="M74 58L85 56L89 63L78 69Z" fill="#F7A638"/>
+    <ellipse cx="45" cy="74" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="49" cy="68" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="48.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="71" cy="74" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="67" cy="68" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="66.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55.4 73L58 74.7L60.6 73" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

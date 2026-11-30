@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>层岩驹</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M41 81L26 103L42 107L57 95ZM63 88L67 108L86 107L94 90Z" fill="#95674E"/>
+    <path d="M25 60L32 44L42 38L44 21L60 31L78 29L87 42L84 60L102 70L106 87L94 101L59 101L36 86L21 78Z" fill="#D1A27B"/>
+    <path d="M67 32L84 25L99 35L89 48L99 58L87 68L77 60L80 47Z" fill="#AFC77F"/>
+    <path d="M69 83L90 78L99 83L92 94L74 95L63 91Z" fill="#F0CBA5"/>
+    <path d="M28 68L42 61L46 71L34 77Z" fill="#FFE4B5"/>
+    <ellipse cx="46" cy="62" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="50" cy="56" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="49.5" cy="54.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72" cy="62" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="68" cy="56" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="67.5" cy="54.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M56 61Q59 66 62 61" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

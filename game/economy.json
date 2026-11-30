@@ -1,0 +1,316 @@
+{
+  "elements": {
+    "sectionToElement": {
+      "RA": "fire",
+      "FIB": "water",
+      "WFD": "wind",
+      "SST": "thunder",
+      "拖拽": "earth"
+    },
+    "advantageOver": {
+      "fire": "wind",
+      "wind": "earth",
+      "earth": "thunder",
+      "thunder": "water",
+      "water": "fire"
+    },
+    "advantageMultiplier": 1.5,
+    "disadvantageMultiplier": 0.75
+  },
+  "quiz": {
+    "goldPerCorrect": 14,
+    "xpPerCorrect": 38,
+    "captureEveryCorrect": 8,
+    "riftKeyEveryCorrect": 4,
+    "insightPerRecoveredWrong": 1,
+    "streakGoldMultipliers": [
+      {
+        "minStreak": 1,
+        "multiplier": 1
+      },
+      {
+        "minStreak": 5,
+        "multiplier": 1.08
+      },
+      {
+        "minStreak": 10,
+        "multiplier": 1.16
+      },
+      {
+        "minStreak": 15,
+        "multiplier": 1.24
+      },
+      {
+        "minStreak": 20,
+        "multiplier": 1.32
+      },
+      {
+        "minStreak": 25,
+        "multiplier": 1.4
+      }
+    ]
+  },
+  "capture": {
+    "rarityProbabilitiesByElement": {
+      "fire": {
+        "1": 0.68,
+        "2": 0.24,
+        "3": 0.072,
+        "4": 0.008,
+        "5": 0
+      },
+      "water": {
+        "1": 0.68,
+        "2": 0.24,
+        "3": 0.072,
+        "4": 0.008,
+        "5": 0
+      },
+      "wind": {
+        "1": 0.68,
+        "2": 0.24,
+        "3": 0.072,
+        "4": 0.008,
+        "5": 0
+      },
+      "thunder": {
+        "1": 0.68,
+        "2": 0.24,
+        "3": 0.072,
+        "4": 0.008,
+        "5": 0
+      },
+      "earth": {
+        "1": 0.68,
+        "2": 0.24,
+        "3": 0.072,
+        "4": 0.008,
+        "5": 0
+      }
+    },
+    "pity": {
+      "epicOrHigherAt": 30,
+      "legendaryAt": 90
+    },
+    "starterByElement": {
+      "fire": "fire_01",
+      "water": "water_01",
+      "wind": "wind_01",
+      "thunder": "thunder_01",
+      "earth": "earth_01"
+    },
+    "duplicateGoldAtMaxStars": 16
+  },
+  "progression": {
+    "startingLevel": 1,
+    "xpToNextLevel": {
+      "base": 18,
+      "mult": 1.13,
+      "formula": "ceil(base * mult^(level-1))"
+    },
+    "goldToNextLevel": {
+      "base": 18,
+      "mult": 1.17,
+      "formula": "ceil(base * mult^(level-1))"
+    },
+    "stats": {
+      "atkHpFormula": "base * growth^(level-1) * starMultiplier",
+      "speedFormula": "base"
+    },
+    "stars": [
+      {
+        "star": 1,
+        "duplicatesTotal": 0,
+        "atkHpMultiplier": 1
+      },
+      {
+        "star": 2,
+        "duplicatesTotal": 1,
+        "atkHpMultiplier": 1.09
+      },
+      {
+        "star": 3,
+        "duplicatesTotal": 3,
+        "atkHpMultiplier": 1.18
+      },
+      {
+        "star": 4,
+        "duplicatesTotal": 6,
+        "atkHpMultiplier": 1.27
+      },
+      {
+        "star": 5,
+        "duplicatesTotal": 10,
+        "atkHpMultiplier": 1.36
+      },
+      {
+        "star": 6,
+        "duplicatesTotal": 15,
+        "atkHpMultiplier": 1.45
+      }
+    ],
+    "autoUpgrade": true,
+    "talentCostFormula": "ceil(cost.base * cost.mult^currentLevel)"
+  },
+  "combat": {
+    "teamSize": 5,
+    "turnLimit": 30,
+    "replaySeconds": {
+      "min": 2,
+      "max": 4
+    },
+    "powerWeights": {
+      "atk": 4,
+      "hp": 1,
+      "spd": 2
+    },
+    "critDamageMultiplier": 1.5,
+    "baseCritChance": 0.05,
+    "lowHpThreshold": 0.35,
+    "maxShieldPct": 0.7,
+    "maxCritChance": 0.65,
+    "maxLifestealPct": 0.55,
+    "maxRelicReviveHpPct": 0.75,
+    "maxConsecutiveStunSkips": 1,
+    "talentChanceSoftKnee": 0.35
+  },
+  "mainline": {
+    "startStage": 1,
+    "enemyScale": {
+      "base": {
+        "atk": 1.15,
+        "hp": 5.2,
+        "spd": 7
+      },
+      "mult": 1.12,
+      "formula": "base * mult^stage",
+      "scaledStats": [
+        "atk",
+        "hp"
+      ]
+    },
+    "normalEnemyCount": 5,
+    "enemyElementOrder": [
+      "fire",
+      "water",
+      "wind",
+      "thunder",
+      "earth"
+    ],
+    "enemyElementOffsets": [
+      0,
+      2,
+      4,
+      0,
+      1
+    ],
+    "bossEveryStages": 10,
+    "bossMultipliers": {
+      "atk": 1.95,
+      "hp": 3.75,
+      "spd": 1.45
+    },
+    "bossProfileReference": {
+      "atk": 22,
+      "hp": 119,
+      "spd": 13
+    },
+    "bossStatFormula": "scaledEnemyStat * bossMultiplier * creature.base[stat] / bossProfileReference[stat]",
+    "bossCycle": [
+      "fire_13",
+      "water_13",
+      "wind_13",
+      "thunder_13",
+      "earth_13",
+      "fire_14",
+      "water_14",
+      "wind_14",
+      "thunder_14",
+      "earth_14",
+      "fire_15",
+      "water_15",
+      "wind_15",
+      "thunder_15",
+      "earth_15"
+    ],
+    "idle": {
+      "earnedSecondsPerAudioSecond": 1,
+      "bankCapSeconds": 43200,
+      "secondsPerBattle": 60,
+      "goldBasePerMinute": 4,
+      "goldPerMinutePerClearedStage": 0.3,
+      "goldFormula": "goldBasePerMinute + goldPerMinutePerClearedStage * highestClearedStage"
+    }
+  },
+  "rift": {
+    "startFloor": 1,
+    "keyCostPerAttempt": 1,
+    "enemyScale": {
+      "base": {
+        "atk": 9,
+        "hp": 43,
+        "spd": 9
+      },
+      "mult": 1.195,
+      "formula": "base * mult^(floor-1)",
+      "scaledStats": [
+        "atk",
+        "hp"
+      ]
+    },
+    "enemyCount": 5,
+    "enemyElementOrder": [
+      "fire",
+      "water",
+      "wind",
+      "thunder",
+      "earth"
+    ],
+    "enemyElementOffsets": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "relicOfferSize": 3,
+    "relicTierWeights": {
+      "1": 0.65,
+      "2": 0.28,
+      "3": 0.07
+    },
+    "relicAutoPickWeights": {
+      "teamAtkPct": 1,
+      "teamHpPct": 0.88,
+      "teamSpdPct": 0.38,
+      "critPct": 0.45,
+      "lifestealPct": 1.05,
+      "shieldStart": 0.76,
+      "reviveOnce": 0.68,
+      "elementBonus": 0.45,
+      "goldPct": 0.09,
+      "soulPct": 0.14
+    },
+    "goldPerClearedFloor": {
+      "base": 6,
+      "perFloor": 2,
+      "formula": "base + perFloor * floor"
+    },
+    "soulSettlement": {
+      "exponent": 1.24,
+      "coefficient": 0.19,
+      "formula": "floor(coefficient * clearedFloor^exponent * (1 + soulPct))"
+    }
+  },
+  "paceTarget": {
+    "answeredQuestionsPerDay": 100,
+    "audioMinutesPerDay": 60,
+    "referenceAccuracy": 0.9,
+    "day1Captures": {
+      "min": 10,
+      "max": 15
+    },
+    "day1HighestStageApprox": 30,
+    "day7BestRiftFloorApprox": 20
+  }
+}

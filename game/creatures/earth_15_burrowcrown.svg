@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>盘穴根侯</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 57L19 36L23 19L36 24L43 39L48 24L57 16L64 32L73 16L84 25L88 39L95 24L108 19L111 37L92 57Z" fill="#91BE8C"/>
+    <path d="M41 77L20 90L18 108L35 103L41 112L54 105L63 96L74 106L87 112L93 102L111 107L106 89L89 77Z" fill="#8D724D"/>
+    <path d="M31 61L49 44L78 43L96 60L104 80L91 97L66 107L40 99L25 83Z" fill="#CFAD72"/>
+    <path d="M41 84L52 87L64 81L76 87L88 83L82 94L65 101L47 94Z" fill="#EFDAA2"/>
+    <path d="M58 48L64 43L71 48L64 54Z" fill="#FFF0C9"/>
+    <ellipse cx="49" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 62L50 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 62L78 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="74" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

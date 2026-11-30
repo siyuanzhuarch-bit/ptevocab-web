@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>云岬守</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 56Q29 26 15 29L21 43L12 48L22 61L14 70L27 88L48 84ZM84 56Q99 26 113 29L107 43L116 48L106 61L114 70L101 88L80 84Z" fill="#A6D8A0"/>
+    <path d="M43 79L30 105L51 111L64 99L79 111L99 104L84 80Z" fill="#869A52"/>
+    <path d="M34 68L41 43L53 35L64 19L75 35L87 43L95 68L82 93L64 105L45 93Z" fill="#BFCD72"/>
+    <path d="M48 80L64 76L81 80L76 91L64 96L51 91Z" fill="#E4E7AD"/>
+    <path d="M60 40L64 34L69 40L64 45Z" fill="#F8F4D0"/>
+    <ellipse cx="50" cy="65" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M51.5 60Q54 55.5 56.5 60" fill="none" stroke-width="2.3"/>
+    <ellipse cx="80" cy="65" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M73.5 60Q76 55.5 78.5 60" fill="none" stroke-width="2.3"/>
+    <path d="M62.4 64L65 65.7L67.6 64" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

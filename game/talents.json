@@ -1,0 +1,158 @@
+[
+  {
+    "id": "t_gold",
+    "name": "聚财",
+    "effect": {
+      "type": "goldPct",
+      "perLevel": 0.08
+    },
+    "cost": {
+      "base": 5,
+      "mult": 1.35
+    },
+    "desc": "灵石获取 +8% / 级"
+  },
+  {
+    "id": "t_xp",
+    "name": "熟稔",
+    "effect": {
+      "type": "xpPct",
+      "perLevel": 0.08
+    },
+    "cost": {
+      "base": 6,
+      "mult": 1.38
+    },
+    "desc": "答题经验 +8% / 级"
+  },
+  {
+    "id": "t_atk",
+    "name": "刻锋",
+    "effect": {
+      "type": "teamAtkPct",
+      "perLevel": 0.045
+    },
+    "cost": {
+      "base": 7,
+      "mult": 1.42
+    },
+    "desc": "全队攻击 +4.5% / 级"
+  },
+  {
+    "id": "t_hp",
+    "name": "韧脉",
+    "effect": {
+      "type": "teamHpPct",
+      "perLevel": 0.055
+    },
+    "cost": {
+      "base": 7,
+      "mult": 1.42
+    },
+    "desc": "全队最大生命 +5.5% / 级"
+  },
+  {
+    "id": "t_spd",
+    "name": "先声",
+    "effect": {
+      "type": "teamSpdPct",
+      "perLevel": 0.03
+    },
+    "cost": {
+      "base": 6,
+      "mult": 1.4
+    },
+    "desc": "全队速度 +3% / 级"
+  },
+  {
+    "id": "t_crit",
+    "name": "会心",
+    "effect": {
+      "type": "critPct",
+      "perLevel": 0.035
+    },
+    "cost": {
+      "base": 8,
+      "mult": 1.46
+    },
+    "desc": "全队暴击权重 +0.035 / 级"
+  },
+  {
+    "id": "t_leech",
+    "name": "汲养",
+    "effect": {
+      "type": "lifestealPct",
+      "perLevel": 0.04
+    },
+    "cost": {
+      "base": 8,
+      "mult": 1.46
+    },
+    "desc": "全队吸血权重 +0.04 / 级"
+  },
+  {
+    "id": "t_ward",
+    "name": "护页",
+    "effect": {
+      "type": "shieldStart",
+      "perLevel": 0.055
+    },
+    "cost": {
+      "base": 8,
+      "mult": 1.44
+    },
+    "desc": "开场护盾权重 +0.055 / 级"
+  },
+  {
+    "id": "t_idle",
+    "name": "静听",
+    "effect": {
+      "type": "idleGoldPct",
+      "perLevel": 0.12
+    },
+    "cost": {
+      "base": 5,
+      "mult": 1.37
+    },
+    "desc": "听音挂机灵石额外 +12% / 级"
+  },
+  {
+    "id": "t_rift_atk",
+    "name": "探秘",
+    "effect": {
+      "type": "riftAtkPct",
+      "perLevel": 0.06
+    },
+    "cost": {
+      "base": 8,
+      "mult": 1.46
+    },
+    "desc": "秘境内全队攻击 +6% / 级"
+  },
+  {
+    "id": "t_boss",
+    "name": "识首",
+    "effect": {
+      "type": "bossDmgPct",
+      "perLevel": 0.06
+    },
+    "cost": {
+      "base": 8,
+      "mult": 1.44
+    },
+    "desc": "对主线首领的直接伤害 +6% / 级"
+  },
+  {
+    "id": "t_soul",
+    "name": "澄晶",
+    "effect": {
+      "type": "soulPct",
+      "perLevel": 0.055
+    },
+    "cost": {
+      "base": 9,
+      "mult": 1.49
+    },
+    "desc": "秘境魂晶 +5.5% / 级"
+  }
+]

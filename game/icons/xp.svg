@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>经验</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 39H43L39 30H28V18H19V30H10Z" fill="#9ADAC2"/>
+    <path d="M24 5L38 21H29L24 16L19 21H10Z" fill="#C6ECD9"/>
+    <path d="M16 34H32" fill="none"/>
+  </g>
+</svg>

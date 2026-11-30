@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>煅词窑王</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 63L12 77L16 98L31 105L40 92ZM95 62L114 72L116 94L104 105L89 96Z" fill="#A84939"/>
+    <path d="M33 45L45 37L46 24H81L83 36L97 45L105 100Q65 119 25 100Z" fill="#F68E51"/>
+    <path d="M54 29L52 16L61 21L69 12L77 19L75 32Z" fill="#F8BD49"/>
+    <path d="M39 90V75Q42 67 64 67Q87 67 90 75V91Q64 105 39 90Z" fill="#A84939"/>
+    <path d="M44 79L50 81L54 86L60 82L64 89L70 82L76 86L82 79L85 78L84 89Q64 98 44 89Z" fill="#FFF0BB"/>
+    <ellipse cx="49" cy="60" rx="3.3" ry="1.6" fill="#FFF0BB" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="54" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="52.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 48L50 46" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="60" rx="3.3" ry="1.6" fill="#FFF0BB" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="54" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="52.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 48L78 46" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="60" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

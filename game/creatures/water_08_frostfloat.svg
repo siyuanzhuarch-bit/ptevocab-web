@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>霜筏豚</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M82 74Q99 61 109 66L105 76L117 83L107 94L88 91Z" fill="#5168A8"/>
+    <path d="M18 73Q25 45 56 39Q79 37 94 52Q107 66 103 83Q96 103 61 107Q26 109 17 91Q13 82 18 73Z" fill="#7B9ADF"/>
+    <path d="M27 57L30 42L43 39L47 27L63 29L73 21L86 27L88 40L96 48L88 55L77 44L65 48L53 44L43 53Z" fill="#79D6E5"/>
+    <path d="M36 82Q59 90 83 77L91 84Q79 100 51 99L33 93Z" fill="#B7D5F6"/>
+    <ellipse cx="46" cy="67" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="50" cy="61" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="49.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="74" cy="67" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="70" cy="61" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="69.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M57.4 66L60 67.7L62.6 66" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

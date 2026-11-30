@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>棱浪鲸</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M43 49L33 25L53 31L68 16L81 35L98 29L93 51Z" fill="#79D6E5"/>
+    <path d="M87 71L110 54L107 75L117 72L111 92L91 92Z" fill="#5168A8"/>
+    <path d="M13 76Q23 48 59 43Q94 39 104 69Q115 96 84 106Q49 116 25 102Q9 94 13 76Z" fill="#7B9ADF"/>
+    <path d="M27 91Q57 99 92 85L96 93Q74 112 44 103Z" fill="#B7D5F6"/>
+    <path d="M57 51L67 45L78 51L68 58Z" fill="#ECF8FD"/>
+    <ellipse cx="43" cy="78" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="47" cy="72" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="46.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="71" cy="78" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="67" cy="72" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="66.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M54 77Q57 82 60 77" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

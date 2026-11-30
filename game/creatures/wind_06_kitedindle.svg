@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>纸鸢鼯</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M61 88Q51 100 40 96L33 107L44 113L51 105L61 108L67 100Z" fill="#869A52"/>
+    <path d="M64 18L114 58L93 80L96 91L64 103L32 91L36 80L14 58Z" fill="#A6D8A0"/>
+    <path d="M64 34L98 60L83 71L82 82L64 91L45 82L43 72L29 60Z" fill="#BFCD72"/>
+    <path d="M29 59L64 34L50 53ZM99 60L64 34L78 54Z" fill="#E4E7AD"/>
+    <path d="M60 42L64 39L68 42L64 46Z" fill="#F8F4D0"/>
+    <ellipse cx="50" cy="67" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M51.5 62Q54 57.5 56.5 62" fill="none" stroke-width="2.3"/>
+    <ellipse cx="78" cy="67" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M71.5 62Q74 57.5 76.5 62" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 66L64 67.7L66.6 66" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

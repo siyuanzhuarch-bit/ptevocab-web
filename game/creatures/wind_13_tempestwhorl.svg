@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>风涡织魁</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 75L19 91L26 109L43 98L65 104L85 98L103 109L109 91L98 72Z" fill="#6B9D68"/>
+    <path d="M61 40Q38 12 20 24Q8 33 18 44Q26 49 33 40L27 35Q40 31 54 46M68 39Q91 12 109 24Q121 33 111 44Q103 49 96 40L102 35Q89 31 74 47" fill="none" stroke-width="2.4"/>
+    <path d="M31 59Q49 39 65 41Q91 41 103 61L98 83L84 99L64 107L44 99L31 85Z" fill="#ACCE77"/>
+    <path d="M40 77L53 86L64 81L75 86L89 77L82 91L64 99L47 91Z" fill="#E0E8A5"/>
+    <path d="M60 47L65 43L70 47L65 51Z" fill="#F3F5CF"/>
+    <ellipse cx="49" cy="70" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="64" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="62.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 58L50 56" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="70" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="64" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="62.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 58L78 56" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="70" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

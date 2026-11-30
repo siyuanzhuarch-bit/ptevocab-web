@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>云舵鹿·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#D6F5E3" stop-opacity="0.6"/><stop offset=".7" stop-color="#8CD7B2" stop-opacity="0.2"/><stop offset="1" stop-color="#8CD7B2" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0 7)"><g transform="translate(64 63) scale(0.9) translate(-64 -63)"><g>
+    <path d="M45 48L29 44L20 29L29 28L37 35L34 18L43 18L48 32L53 24L58 30L52 47ZM83 48L99 44L108 29L99 28L91 35L94 18L85 18L80 32L75 24L70 30L76 47Z" fill="#A6D8A0"/>
+    <path d="M46 86L34 106L49 106L58 96ZM76 94L86 108L101 104L90 85Z" fill="#869A52"/>
+    <path d="M31 55Q47 43 64 44Q85 43 99 55L95 81Q86 104 65 105Q39 105 32 83Z" fill="#BFCD72"/>
+    <path d="M46 86Q63 80 84 87Q77 98 64 98Q52 97 46 86Z" fill="#E4E7AD"/>
+    <ellipse cx="51" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M52.5 67Q55 62.5 57.5 67" fill="none" stroke-width="2.3"/>
+    <ellipse cx="79" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M72.5 67Q75 62.5 77.5 67" fill="none" stroke-width="2.3"/>
+    <path d="M62.4 71L65 72.7L67.6 71" fill="none" stroke-width="1.9"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3FB08A" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M46.3 62Q11.4 40.1 8.7 31.5Q21.1 62.5 48.3 76Z" fill="#8CD7B2" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 81.7 62 Q 116.6 40.1 119.3 31.5 Q 106.9 62.5 79.7 76 Z" fill="#8CD7B2" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M46.3 66Q13.9 48.1 13.5 40.3Q22.7 68.9 48.3 80Z" fill="#D6F5E3" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 81.7 66 Q 114.1 48.1 114.5 40.3 Q 105.3 68.9 79.7 80 Z" fill="#D6F5E3" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M46.3 70Q16.3 56.2 18.3 49.2Q24.3 75.4 48.3 84Z" fill="#8CD7B2" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 81.7 70 Q 111.7 56.2 109.7 49.2 Q 103.7 75.4 79.7 84 Z" fill="#8CD7B2" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 41.5Q52 17.5 66 5.5Q76 18.7 64 41.5Z" fill="#3FB08A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 39.5Q65 17.5 65 9.1" fill="none" stroke="#F2FFF7" stroke-width="2"/><g transform="translate(0 7)"><g transform="translate(64 63) scale(0.9) translate(-64 -63)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M45 48L29 44L20 29L29 28L37 35L34 18L43 18L48 32L53 24L58 30L52 47ZM83 48L99 44L108 29L99 28L91 35L94 18L85 18L80 32L75 24L70 30L76 47Z" fill="#A6D8A0"/>
+    <path d="M46 86L34 106L49 106L58 96ZM76 94L86 108L101 104L90 85Z" fill="#869A52"/>
+    <path d="M31 55Q47 43 64 44Q85 43 99 55L95 81Q86 104 65 105Q39 105 32 83Z" fill="#BFCD72"/>
+    <path d="M46 86Q63 80 84 87Q77 98 64 98Q52 97 46 86Z" fill="#E4E7AD"/>
+    <ellipse cx="51" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M52.5 67Q55 62.5 57.5 67" fill="none" stroke-width="2.3"/>
+    <ellipse cx="79" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M72.5 67Q75 62.5 77.5 67" fill="none" stroke-width="2.3"/>
+    <path d="M62.4 71L65 72.7L67.6 71" fill="none" stroke-width="1.9"/>
+  </g></g></g><g mask="url(#cp)"><path d="M38.7 110.5Q52.9 86.2 42.6 74.1" fill="none" stroke="#3FB08A" stroke-width="3" opacity=".5"/><path d="M68 110.5Q82.2 86.2 71.9 74.1" fill="none" stroke="#3FB08A" stroke-width="3" opacity=".5"/></g></svg>

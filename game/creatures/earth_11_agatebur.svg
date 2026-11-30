@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>纹玛瑙刺</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M17 68L20 46L34 44L31 26L53 34L62 18L75 34L96 26L94 45L109 48L112 69L101 90L28 96Z" fill="#B3CA84"/>
+    <path d="M24 69Q33 49 63 48Q96 50 104 72L96 94L77 106H52L30 97Z" fill="#C89985"/>
+    <path d="M23 57L34 52L48 44L46 49L32 60L24 72ZM84 43L98 51L107 58L105 72L95 60Z" fill="#F1CCB9"/>
+    <path d="M45 92L62 95L81 91L73 102H55Z" fill="#FFEAC7"/>
+    <ellipse cx="49" cy="76" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <path d="M50.5 71Q53 66.5 55.5 71" fill="none" stroke-width="2.3"/>
+    <ellipse cx="77" cy="76" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <path d="M70.5 71Q73 66.5 75.5 71" fill="none" stroke-width="2.3"/>
+    <path d="M60.4 75L63 76.7L65.6 75" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

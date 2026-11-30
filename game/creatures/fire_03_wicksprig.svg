@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>灯芯芽</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 91L26 106Q43 113 51 102L57 93ZM77 93L85 106Q101 110 102 102L89 87Z" fill="#A94961"/>
+    <path d="M48 47Q32 47 19 32Q41 29 55 46Q58 30 71 25L78 44Q87 39 102 40Q94 56 83 59Q97 70 91 87Q86 105 64 103Q37 103 34 81Q31 63 48 47Z" fill="#ED716F"/>
+    <path d="M61 45Q51 30 65 13Q65 22 73 26Q86 36 73 47Z" fill="#F3AE50"/>
+    <path d="M51 87Q64 82 77 87Q65 97 51 87Z" fill="#FFB9A2"/>
+    <ellipse cx="49" cy="77" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M50.5 72Q53 67.5 55.5 72" fill="none" stroke-width="2.3"/>
+    <ellipse cx="75" cy="77" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M68.5 72Q71 67.5 73.5 72" fill="none" stroke-width="2.3"/>
+    <path d="M59.4 76L62 77.7L64.6 76" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

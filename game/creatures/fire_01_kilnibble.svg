@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>窑咬仔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 87Q13 80 16 64L32 70Z" fill="#A94A48"/>
+    <path d="M31 47Q34 27 52 31L59 42H91Q105 44 107 59V90Q104 106 87 107H41Q23 106 23 87V64Q23 52 31 47Z" fill="#EF825F"/>
+    <path d="M79 45Q68 33 82 19Q82 29 90 32Q94 36 88 45Z" fill="#F7A638"/>
+    <path d="M72 83Q89 74 100 82V92Q98 99 90 99H73Z" fill="#FFC793"/>
+    <path d="M36 49H51L45 55H35Z" fill="#FFECBD"/>
+    <ellipse cx="44" cy="76" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="48" cy="70" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="47.5" cy="68.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="70" cy="76" rx="3.3" ry="1.6" fill="#FFECBD" stroke="none" opacity=".83"/>
+    <ellipse cx="66" cy="70" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="65.5" cy="68.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M54.4 75L57 76.7L59.6 75" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

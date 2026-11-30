@@ -1,0 +1,497 @@
+[
+  {
+    "id": "r_fire_atk",
+    "name": "炭芽",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.15,
+      "element": "fire"
+    },
+    "desc": "火属性队友攻击 +15%"
+  },
+  {
+    "id": "r_fire_hp",
+    "name": "炉窑砖",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.18,
+      "element": "fire"
+    },
+    "desc": "火属性队友最大生命 +18%"
+  },
+  {
+    "id": "r_fire_spd",
+    "name": "焰纹带",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.14,
+      "element": "fire"
+    },
+    "desc": "火属性队友速度 +14%"
+  },
+  {
+    "id": "r_fire_aura",
+    "name": "余烬冠",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3,
+      "element": "fire"
+    },
+    "desc": "火属性队友攻击 +30%"
+  },
+  {
+    "id": "r_fire_edge",
+    "name": "火脉图",
+    "tier": 3,
+    "effect": {
+      "type": "elementBonus",
+      "value": 0.3,
+      "element": "fire"
+    },
+    "desc": "火属性队友对其克制属性的直接伤害 +30%"
+  },
+  {
+    "id": "r_water_atk",
+    "name": "潮梳",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.15,
+      "element": "water"
+    },
+    "desc": "水属性队友攻击 +15%"
+  },
+  {
+    "id": "r_water_hp",
+    "name": "深井贝",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.18,
+      "element": "water"
+    },
+    "desc": "水属性队友最大生命 +18%"
+  },
+  {
+    "id": "r_water_spd",
+    "name": "清涡环",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.14,
+      "element": "water"
+    },
+    "desc": "水属性队友速度 +14%"
+  },
+  {
+    "id": "r_water_aura",
+    "name": "漩心螺",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3,
+      "element": "water"
+    },
+    "desc": "水属性队友攻击 +30%"
+  },
+  {
+    "id": "r_water_edge",
+    "name": "潮汐图",
+    "tier": 3,
+    "effect": {
+      "type": "elementBonus",
+      "value": 0.3,
+      "element": "water"
+    },
+    "desc": "水属性队友对其克制属性的直接伤害 +30%"
+  },
+  {
+    "id": "r_wind_atk",
+    "name": "翼纸签",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.15,
+      "element": "wind"
+    },
+    "desc": "风属性队友攻击 +15%"
+  },
+  {
+    "id": "r_wind_hp",
+    "name": "絮壳罩",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.18,
+      "element": "wind"
+    },
+    "desc": "风属性队友最大生命 +18%"
+  },
+  {
+    "id": "r_wind_spd",
+    "name": "顺风线",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.14,
+      "element": "wind"
+    },
+    "desc": "风属性队友速度 +14%"
+  },
+  {
+    "id": "r_wind_aura",
+    "name": "长羽玺",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3,
+      "element": "wind"
+    },
+    "desc": "风属性队友攻击 +30%"
+  },
+  {
+    "id": "r_wind_edge",
+    "name": "风眼图",
+    "tier": 3,
+    "effect": {
+      "type": "elementBonus",
+      "value": 0.3,
+      "element": "wind"
+    },
+    "desc": "风属性队友对其克制属性的直接伤害 +30%"
+  },
+  {
+    "id": "r_thunder_atk",
+    "name": "闪线针",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.15,
+      "element": "thunder"
+    },
+    "desc": "雷属性队友攻击 +15%"
+  },
+  {
+    "id": "r_thunder_hp",
+    "name": "积电瓷",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.18,
+      "element": "thunder"
+    },
+    "desc": "雷属性队友最大生命 +18%"
+  },
+  {
+    "id": "r_thunder_spd",
+    "name": "短脉铃",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.14,
+      "element": "thunder"
+    },
+    "desc": "雷属性队友速度 +14%"
+  },
+  {
+    "id": "r_thunder_aura",
+    "name": "连弧玺",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3,
+      "element": "thunder"
+    },
+    "desc": "雷属性队友攻击 +30%"
+  },
+  {
+    "id": "r_thunder_edge",
+    "name": "雷声图",
+    "tier": 3,
+    "effect": {
+      "type": "elementBonus",
+      "value": 0.3,
+      "element": "thunder"
+    },
+    "desc": "雷属性队友对其克制属性的直接伤害 +30%"
+  },
+  {
+    "id": "r_earth_atk",
+    "name": "芽根牌",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.15,
+      "element": "earth"
+    },
+    "desc": "土属性队友攻击 +15%"
+  },
+  {
+    "id": "r_earth_hp",
+    "name": "厚土印",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.18,
+      "element": "earth"
+    },
+    "desc": "土属性队友最大生命 +18%"
+  },
+  {
+    "id": "r_earth_spd",
+    "name": "岩跳扣",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.14,
+      "element": "earth"
+    },
+    "desc": "土属性队友速度 +14%"
+  },
+  {
+    "id": "r_earth_aura",
+    "name": "层田碑",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3,
+      "element": "earth"
+    },
+    "desc": "土属性队友攻击 +30%"
+  },
+  {
+    "id": "r_earth_edge",
+    "name": "地层图",
+    "tier": 3,
+    "effect": {
+      "type": "elementBonus",
+      "value": 0.3,
+      "element": "earth"
+    },
+    "desc": "土属性队友对其克制属性的直接伤害 +30%"
+  },
+  {
+    "id": "r_pencil",
+    "name": "削锋铅芯",
+    "tier": 1,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.08
+    },
+    "desc": "全队攻击 +8%"
+  },
+  {
+    "id": "r_stitch",
+    "name": "线缝封面",
+    "tier": 1,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.1
+    },
+    "desc": "全队最大生命 +10%"
+  },
+  {
+    "id": "r_spring",
+    "name": "空心弹簧",
+    "tier": 1,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.08
+    },
+    "desc": "全队速度 +8%"
+  },
+  {
+    "id": "r_mark",
+    "name": "校对红笔",
+    "tier": 1,
+    "effect": {
+      "type": "critPct",
+      "value": 0.06
+    },
+    "desc": "全队暴击率 +6 个百分点"
+  },
+  {
+    "id": "r_wick",
+    "name": "汲墨纸芯",
+    "tier": 1,
+    "effect": {
+      "type": "lifestealPct",
+      "value": 0.055
+    },
+    "desc": "全队普攻吸血 +5.5 个百分点"
+  },
+  {
+    "id": "r_wrap",
+    "name": "缓冲纸套",
+    "tier": 1,
+    "effect": {
+      "type": "shieldStart",
+      "value": 0.1
+    },
+    "desc": "开场为全队提供最大生命 10% 的护盾"
+  },
+  {
+    "id": "r_coin",
+    "name": "回响钱格",
+    "tier": 1,
+    "effect": {
+      "type": "goldPct",
+      "value": 0.18
+    },
+    "desc": "本轮秘境的过层灵石 +18%"
+  },
+  {
+    "id": "r_sand",
+    "name": "晶砂滤袋",
+    "tier": 1,
+    "effect": {
+      "type": "soulPct",
+      "value": 0.1
+    },
+    "desc": "本轮秘境结算魂晶 +10%"
+  },
+  {
+    "id": "r_sharp",
+    "name": "刻痕尺",
+    "tier": 2,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.17
+    },
+    "desc": "全队攻击 +17%"
+  },
+  {
+    "id": "r_bulk",
+    "name": "回弹夹层",
+    "tier": 2,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.22
+    },
+    "desc": "全队最大生命 +22%"
+  },
+  {
+    "id": "r_needle",
+    "name": "定位银针",
+    "tier": 2,
+    "effect": {
+      "type": "critPct",
+      "value": 0.13
+    },
+    "desc": "全队暴击率 +13 个百分点"
+  },
+  {
+    "id": "r_sip",
+    "name": "暖墨瓶",
+    "tier": 2,
+    "effect": {
+      "type": "lifestealPct",
+      "value": 0.11
+    },
+    "desc": "全队普攻吸血 +11 个百分点"
+  },
+  {
+    "id": "r_cover",
+    "name": "折叠护套",
+    "tier": 2,
+    "effect": {
+      "type": "shieldStart",
+      "value": 0.24
+    },
+    "desc": "开场为全队提供最大生命 24% 的护盾"
+  },
+  {
+    "id": "r_memento",
+    "name": "返页书签",
+    "tier": 2,
+    "effect": {
+      "type": "reviveOnce",
+      "value": 0.24
+    },
+    "desc": "首个符合条件的队友倒下时，以最大生命 24% 复起"
+  },
+  {
+    "id": "r_margin",
+    "name": "空白页匣",
+    "tier": 2,
+    "effect": {
+      "type": "soulPct",
+      "value": 0.23
+    },
+    "desc": "本轮秘境结算魂晶 +23%"
+  },
+  {
+    "id": "r_vault",
+    "name": "秘境银匣",
+    "tier": 2,
+    "effect": {
+      "type": "goldPct",
+      "value": 0.42
+    },
+    "desc": "本轮秘境的过层灵石 +42%"
+  },
+  {
+    "id": "r_ink",
+    "name": "满芯墨条",
+    "tier": 3,
+    "effect": {
+      "type": "teamAtkPct",
+      "value": 0.3
+    },
+    "desc": "全队攻击 +30%"
+  },
+  {
+    "id": "r_reservoir",
+    "name": "地脉墨池",
+    "tier": 3,
+    "effect": {
+      "type": "teamHpPct",
+      "value": 0.4
+    },
+    "desc": "全队最大生命 +40%"
+  },
+  {
+    "id": "r_focus",
+    "name": "聚焦棱镜",
+    "tier": 3,
+    "effect": {
+      "type": "critPct",
+      "value": 0.23
+    },
+    "desc": "全队暴击率 +23 个百分点"
+  },
+  {
+    "id": "r_second_leaf",
+    "name": "二启书签",
+    "tier": 3,
+    "effect": {
+      "type": "reviveOnce",
+      "value": 0.46
+    },
+    "desc": "首个符合条件的队友倒下时，以最大生命 46% 复起"
+  },
+  {
+    "id": "r_soulbox",
+    "name": "澄晶宝匣",
+    "tier": 3,
+    "effect": {
+      "type": "soulPct",
+      "value": 0.4
+    },
+    "desc": "本轮秘境结算魂晶 +40%"
+  },
+  {
+    "id": "r_silver_clock",
+    "name": "轻摆银钟",
+    "tier": 3,
+    "effect": {
+      "type": "teamSpdPct",
+      "value": 0.3
+    },
+    "desc": "全队速度 +30%"
+  }
+]

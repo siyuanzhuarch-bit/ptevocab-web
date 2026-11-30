@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>露汲仔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 91L25 103L48 106L55 96ZM78 96L89 107L105 102L95 90Z" fill="#38869F"/>
+    <path d="M64 22Q48 40 34 55Q19 72 28 91Q39 111 64 107Q94 108 102 86Q107 66 90 52Z" fill="#65BBCF"/>
+    <path d="M46 61Q50 49 59 43L60 54L52 62Z" fill="#A3E3EC"/>
+    <path d="M82 43Q96 28 111 37Q113 50 97 54L90 50Z" fill="#61D8C1"/>
+    <ellipse cx="50" cy="81" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="54" cy="75" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="53.5" cy="73.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="78" cy="81" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="74" cy="75" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="73.5" cy="73.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M61.4 80L64 81.7L66.6 80" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

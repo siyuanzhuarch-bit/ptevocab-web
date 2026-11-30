@@ -1,0 +1,172 @@
+/* 学习计划（2.7）：每日目标 + FSRS 记忆模型
+   - 每个词有记忆稳定性 S（天）和难度 D（1–10）。复习时按“现在还记得的概率”R 更新，下次复习定在 R 降到目标记忆率（默认 90%）的那天。
+     公式和默认参数取自 FSRS-5（开源间隔重复算法，Anki 内置），学习/重学阶段走 5 分钟、30 分钟两步。
+   - 每日目标 = 今天学过的不同单词数（闯关、远征、宝箱、复习都算）。到期复习优先；新词配额 = 目标减去今天到期数，
+     限制在目标的 15%–40% 之间，复习积压时也保证一点新词，复习少时新词也不会多到压垮以后的复习。
+   - 达成目标：提示 + 每天一次的奖励；连续达成记为连续天数。
+   - 旧的记忆盒记录第一次读到时换算成 S/D，盒号 b 继续由间隔推算，供“已学会”等旧逻辑使用。 */
+(function(){
+'use strict';
+const MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
+const NOW=()=>window.PLAN&&window.PLAN._clock?window.PLAN._clock():Date.now(); // tests can freeze the clock
+const A=()=>window.PTE;
+/* ---------- FSRS-5 ---------- */
+const W=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const DECAY=-0.5,FACTOR=19/81,STEPS=[5*MIN,30*MIN],RESTEPS=[10*MIN],MAX_IVL=180; // exam prep: no gap longer than about half a year
+const clampD=d=>Math.min(10,Math.max(1,d));
+const S0=g=>Math.max(0.1,W[g-1]);
+const D0=g=>clampD(W[4]-Math.exp(W[5]*(g-1))+1);
+const nextD=(d,g)=>{const dd=d+(-W[6]*(g-3))*(10-d)/9;return clampD(W[7]*D0(4)+(1-W[7])*dd)};
+const ret=(tDays,s)=>Math.pow(1+FACTOR*tDays/s,DECAY);
+const sRecall=(d,s,r,g)=>s*(1+Math.exp(W[8])*(11-d)*Math.pow(s,-W[9])*(Math.exp((1-r)*W[10])-1)*(g===2?W[15]:1)*(g===4?W[16]:1));
+const sForget=(d,s,r)=>Math.min(s,W[11]*Math.pow(d,-W[12])*(Math.pow(s+1,W[13])-1)*Math.exp((1-r)*W[14]));
+const sShort=(s,g)=>s*Math.exp(W[17]*(g-3+W[18]));
+function ivlDays(s,r){let d=s/FACTOR*(Math.pow(r,1/DECAY)-1);
+  if(d>2.5)d*=0.95+Math.random()*0.1; // ±5% spread so one day's words do not all come back on the same day
+  return Math.min(MAX_IVL,Math.max(1,Math.round(d)))}
+// box number kept for older code paths: 0–2 learning, 3 short, 4+ learned (about a day or more)
+// review cards use the interval actually scheduled (due − last), not S, so the box follows the chosen retention
+function boxOf(c){if(c.st==='new')return 0;if(c.st==='learn')return c.step?2:1;if(c.st==='relearn')return 0;const s=Math.max(0,((c.due||0)-(c.last||0))/DAY);return s<1?3:s<2.5?4:s<5?5:s<12?6:s<25?7:8}
+
+// an old box record → FSRS card (first read after the update)
+const OLD_GAP=[0,0.0035,0.02,0.5,1,3,7,16,35];
+function migrate(r){if(!r||r.s)return r;const b=r.b||0,c=r.c||0,x=r.x||0,n=c+x;
+  r.d=clampD(5+3*(n?x/n:0)-1.5*(n?c/n:0));r.reps=n;r.lapses=x;r.last=r.t||0;
+  if(b===0){r.st=n?'relearn':'new';r.step=0;r.s=n?0.3:0}else if(b<3){r.st='learn';r.step=b-1;r.s=OLD_GAP[b]+0.2}else{r.st='review';r.s=Math.max(0.5,OLD_GAP[b])}
+  return r}
+
+/* review one word. g: 1 忘了/答错, 2 吃力（用了提示、很慢）, 3 记得, 4 很轻松. Returns {card,isNew,formal}
+   2.7.2: only a formal review opportunity moves S/D — a new word, a learning step that is due, or a review due today.
+   A correct answer before that (early practice, the expedition meeting the word again, a spot check, a retry) is kept as
+   evidence (pr/prLast) but leaves S, D and the due date alone, so repeated answers cannot inflate the interval.
+   A wrong answer is always taken seriously: a review card lapses into relearning, a learning card restarts its steps. */
+function grade(r,g,now){
+  const c=r?migrate(Object.assign({},r)):{st:'new',c:0,x:0,t:0,due:0,b:0,reps:0,lapses:0};const isNew=c.st==='new'||!c.reps;
+  const tgt=cfg().ret,due=c.due||0;
+  const formal=c.st==='new'||((c.st==='learn'||c.st==='relearn')?due<=now:due<dayEnd(now));
+  if(g>1)c.c=(c.c||0)+1;else c.x=(c.x||0)+1;
+  if(!formal&&g>1){c.pr=(c.pr||0)+1;c.prLast=now;c.t=now;return {card:c,isNew:false,formal:false}}
+  if(c.st==='new'){c.s=S0(g);c.d=D0(g);c.reps=1;
+    if(g===4){c.st='review';c.due=now+ivlDays(c.s,tgt)*DAY}else{c.st='learn';c.step=g===3?1:0;c.due=now+(g===3?STEPS[1]:STEPS[0])}}
+  else if(c.st==='learn'||c.st==='relearn'){const steps=c.st==='learn'?STEPS:RESTEPS,t=Math.max(0,(now-(c.last||now))/DAY);
+    // a step answered a day or more late is a real long-term recall: use the long-term formulas
+    if(t>=1&&c.s){const r0=ret(t,c.s);c.s=g===1?sForget(c.d||D0(3),c.s,r0):sRecall(c.d||D0(3),c.s,r0,g)}else c.s=sShort(c.s||S0(3),g);
+    c.d=nextD(c.d||D0(3),g);c.reps++;
+    if(g===1){c.step=0;c.due=now+steps[0]}else if(g===2){c.due=now+steps[Math.min(c.step||0,steps.length-1)]}
+    else{const nx=(c.step||0)+(g===4?steps.length:1);if(nx>=steps.length){c.st='review';c.step=0;c.due=now+ivlDays(c.s,tgt)*DAY}else{c.step=nx;c.due=now+steps[nx]}}}
+  else{const t=Math.max(0,(now-(c.last||now))/DAY),r0=ret(t,c.s);c.reps++;
+    if(g===1){c.lapses=(c.lapses||0)+1;c.s=t<1?sShort(c.s,1):sForget(c.d,c.s,r0);c.d=nextD(c.d,1);c.st='relearn';c.step=0;c.due=now+RESTEPS[0]}
+    else{c.s=t<1?sShort(c.s,g):sRecall(c.d,c.s,r0,g);c.d=nextD(c.d,g);c.due=now+ivlDays(c.s,tgt)*DAY}}
+  c.last=now;c.t=now;c.b=boxOf(c);
+  return {card:c,isNew,formal:true};
+}
+// probability of still knowing the word now (for ordering due reviews: lowest first)
+function recall(r,now){if(!r)return 0;const c=r.s?r:migrate(Object.assign({},r));if(c.st!=='review'||!c.s)return 0;return ret(Math.max(0,(now-(c.last||now))/DAY),c.s)}
+
+/* ---------- daily plan ---------- */
+const GOALS=[50,80,100,150,200];
+const dayKey=t=>{const d=new Date((t||NOW())-4*HOUR);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}; // a study day ends at 4 am
+const dayEnd=t=>{const d=new Date((t||NOW())-4*HOUR);d.setHours(28,0,0,0);return d.getTime()};
+function state(){const v=A().LS.get('pte-plan',null)||{};v.cfg=Object.assign({goal:80,ret:0.9},v.cfg||{});v.log=v.log||{};v.streak=v.streak||{n:0,last:''};v.owed=v.owed||{};v.paid=v.paid||{};
+  const k=dayKey();if(!v.day||v.day.d!==k){v.day={d:k,w:{},nw:{},extra:0,reached:0,due0:null}}return v}
+const cfg=()=>state().cfg;
+const recs=()=>A().LS.get('pte-quiz-rec',{});
+function save(v){A().LS.set('pte-plan',v)}
+// snapshot at the start of the study day (first use that day): words due today and words already seen.
+// It is kept when the goal changes, so the quota does not drift during the day.
+function dueToday(rec){const end=dayEnd();let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end)n++}return n}
+function snap(v){if(v.day.due0==null||v.day.seen0==null){const rec=recs();if(v.day.due0==null)v.day.due0=dueToday(rec);if(v.day.seen0==null)v.day.seen0=Object.keys(rec).filter(w=>rec[w]&&rec[w].st!=='new'&&!v.day.nw[w]).length;save(v)}return v}
+function quota(v){v=snap(v||state());
+  const g=v.cfg.goal,lo=Math.round(g*0.15),hi=Math.round(g*0.4);
+  return Math.max(lo,Math.min(hi,g-Math.min(g,v.day.due0)))+(v.day.extra||0)}
+function newLeft(){const v=state();return quota(v)-Object.keys(v.day.nw).length}
+// what can actually be done today: every seen word can be practised plus today's new-word quota. A brand-new profile
+// with goal 80 can reach 32 (the quota); the goal for today is the smaller of the two, shown in the plan.
+function target(v){v=snap(v||state());return Math.max(1,Math.min(v.cfg.goal,(v.day.seen0||0)+quota(v)))}
+const streakNow=v=>(v.streak.last===v.day.d||v.streak.last===dayKey(NOW()-DAY))?v.streak.n:0;
+function todayInfo(){const v=state(),rec=recs(),now=NOW();let due=0,learn=0;
+  for(const w in rec){const r=rec[w];if(!r||(r.st&&r.st==='new'))continue;if((r.due||0)<=now)(r.st==='learn'||r.st==='relearn'?learn++:due++)}
+  const n=Object.keys(v.day.w).length,nw=Object.keys(v.day.nw).length,q=quota(v),tg=target(v);
+  return {goal:v.cfg.goal,target:tg,ret:v.cfg.ret,n,nw,quota:q,due,learn,reached:!!v.day.reached,streak:streakNow(v),doneAll:n>=tg,
+    rewardPending:!!v.owed[v.day.d],receipt:v.paid[v.day.d]||null,owedDays:Object.keys(v.owed)}}
+function forecast(days){const rec=recs(),out=[],end=dayEnd();for(let i=0;i<days;i++)out.push(0);
+  for(const w in rec){const r=rec[w];if(!r||!r.due||(r.st&&r.st==='new'))continue;const i=Math.max(0,Math.floor((r.due-end)/DAY)+1);if(i<days)out[i]++}return out}
+// check today's goal against the current count and goal; pay the reward once. If the game is not ready or the reward
+// fails, the day keeps `pending` and the next check (next word studied, plan opened, app start) pays it.
+// 2.7.3: reaching the goal writes an owed reward for that study day with the goal frozen at that moment
+// (v.owed[day]). Every check pays all owed days, whatever today is, so a reward owed yesterday is paid after 04:00;
+// GAME.dailyGoal is idempotent per day, and the paid receipt is kept in v.paid[day].
+function settle(v,dirty){const n=Object.keys(v.day.w).length,before=dirty?'':JSON.stringify([v.day,v.streak,v.owed,v.paid]);let hit=false;
+  if(v.day.pending&&v.day.reached&&!v.owed[v.day.d]&&!v.paid[v.day.d])v.owed[v.day.d]={goal:v.cfg.goal,n,at:NOW()};delete v.day.pending; // 2.7.2 days
+  if(!v.day.reached&&n>=target(v)){v.day.reached=1;hit=true;const y=dayKey(NOW()-DAY);
+    v.streak={n:v.streak.last===y?v.streak.n+1:(v.streak.last===v.day.d?v.streak.n:1),last:v.day.d};
+    if(!v.paid[v.day.d])v.owed[v.day.d]={goal:v.cfg.goal,n,at:NOW()}}
+  let msg='';
+  for(const d of Object.keys(v.owed)){const o=v.owed[d];
+    try{if(!(window.GAME&&GAME.dailyGoal&&GAME.ready))throw Error('game not ready');
+      const m=GAME.dailyGoal(d,o.goal)||'（这天的奖励之前已发放）';v.paid[d]={goal:o.goal,n:o.n,msg:m,at:NOW()};delete v.owed[d];if(d===v.day.d)msg=m}catch(e){break}}
+  const pk=Object.keys(v.paid);if(pk.length>14)delete v.paid[pk[0]];
+  if(dirty||JSON.stringify([v.day,v.streak,v.owed,v.paid])!==before)save(v);
+  if(hit){const st=v.streak.n,goal=target(v);CilingStore.after(()=>celebrate(goal,st,msg))}}
+// record that a word was studied today (any place in the app)
+function study(w,isNew){const v=state();if(!(v.day.w[w]&&!(isNew&&!v.day.nw[w]))){v.day.w[w]=1;if(isNew)v.day.nw[w]=1;
+    v.log[v.day.d]=Object.keys(v.day.w).length;const ks=Object.keys(v.log);if(ks.length>90)delete v.log[ks[0]];settle(v,true);return}
+  settle(v)}
+function tick(){try{CilingStore.atomic(()=>settle(state()))}catch(e){}}
+// one review from anywhere: updates the card in the shared record and counts the word for today
+function review(rec,w,g,now){const res=grade(rec[w],g,now||NOW());rec[w]=res.card;study(w,res.isNew);return res}
+// review from the game side (expedition questions, drills, chests). Must run inside the caller's transaction so the
+// question's first answer, the dimension record and this review commit together; errors propagate to the caller.
+function reviewWord(w,g){return CilingStore.atomic(()=>{const rec=recs();const res=review(rec,w,g);A().LS.set('pte-quiz-rec',rec);
+  CilingStore.after(()=>window.dispatchEvent(new Event('pte-rec-change')));return res})}
+
+/* ---------- UI ---------- */
+const esc=s=>A().esc(s);
+function celebrate(goal,streak,msg){if(!document.body)return;const m=document.createElement('div');m.className='pl-cele';
+  m.innerHTML=`<div class="pl-cb"><div class="pl-big">🎯</div><b>今日目标 ${goal} 词达成！</b><p>${streak>1?`已连续 ${streak} 天达成。`:''}${msg?esc(msg):''}</p><p class="pl-sub">接下来学的词照样记录和安排复习。也可以休息一下，明天到期的词会自动排好。</p><div class="pl-row"><button class="ib" data-x>休息一下</button><button class="ib pri" data-x>继续学</button></div></div>`;
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};document.body.appendChild(m);try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+function chip(extra){const t=todayInfo(),pct=Math.min(100,Math.round(t.n/t.target*100));
+  return `<button class="pl-chip${t.reached?' pl-done':''}" data-plan><span class="pl-bar"><i style="width:${pct}%"></i></span>🎯 ${t.n}/${t.target}${t.reached?' ✓':''}${extra||''}</button>`}
+function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7),mx=Math.max(1,...fc);
+  const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=9000;
+  const goalBtns=GOALS.map(g=>`<button class="pl-opt${g===v.cfg.goal?' on':''}" data-goal="${g}">${g}</button>`).join('')+`<button class="pl-opt${GOALS.includes(v.cfg.goal)?'':' on'}" data-goal="custom">${GOALS.includes(v.cfg.goal)?'自定义':v.cfg.goal}</button>`;
+  const rets=[[0.85,'轻松','复习少，忘得多一点'],[0.9,'推荐','记忆和复习量的平衡点'],[0.95,'牢固','考前冲刺，复习量明显变多']];
+  m.innerHTML=`<div class="qz-pk pl-sheet"><div class="qz-pkh">🎯 学习计划<button data-x>✕</button></div>
+    <div class="pl-today"><div><b>${t.n}/${t.target}</b><small>今天已学</small></div><div><b>${t.due+t.learn}</b><small>现在到期</small></div><div><b>${t.nw}/${t.quota}</b><small>今日新词</small></div><div><b>${t.streak}</b><small>连续达成</small></div></div>
+    ${t.target<t.goal?`<p class="pl-sub" style="margin-top:8px">今天最多能学 ${t.target} 个不同的词（已学过的词 + 今天的新词配额 ${t.quota}），所以今天按 ${t.target} 算达成。学过的词多了，就能达到 ${t.goal}。</p>`:''}
+    ${t.reached?`<p class="pl-sub" style="margin-top:8px">✅ 今天已达成${t.receipt?`：${esc(t.receipt.msg||'')}`:t.rewardPending?'，奖励待发放（下次学习或打开计划时自动补发）':''}</p>`:''}
+    <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
+    <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
+    <h4>未来 7 天要复习的词</h4><div class="pl-fc">${fc.map((n,i)=>`<div><span style="height:${Math.round(n/mx*48)+2}px"></span><b>${n}</b><small>${i===0?'今天':i===1?'明天':'+'+i}</small></div>`).join('')}</div>
+    <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，限制在目标的 15%–40%；复习积压时也保证一点新词，复习少时新词也不会多到压垮以后几天。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错、用提示或答得很慢都会让它更早回来。</p></div>`;
+  document.body.appendChild(m);
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}
+    const gb=e.target.closest('[data-goal]');if(gb){let g=gb.dataset.goal;
+      if(g==='custom'){const box=m.querySelector('.pl-opts');if(box.querySelector('input'))return;box.insertAdjacentHTML('beforeend',`<span class="pl-cus"><input type="number" min="10" max="500" step="10" value="${v.cfg.goal}" inputmode="numeric"><button class="ib pri" data-cus>确定</button></span>`);box.querySelector('input').focus();return}
+      setGoal(+g);m.remove();openSheet(onChange);onChange&&onChange();return}
+    if(e.target.closest('[data-cus]')){const n=Math.round(+m.querySelector('.pl-cus input').value);if(!(n>=10&&n<=500)){A().toast('请输入 10–500 之间的数');return}setGoal(n);m.remove();openSheet(onChange);onChange&&onChange();return}
+    const rb=e.target.closest('[data-ret]');if(rb){const v2=state();v2.cfg.ret=+rb.dataset.ret;save(v2);m.remove();openSheet(onChange);onChange&&onChange()}}}
+// changing the goal keeps today's snapshot and today's achievement; a lower goal that is already met is reached now
+function setGoal(g){CilingStore.atomic(()=>{const v=state();v.cfg.goal=g;settle(v,true)})}
+function addExtra(n){const v=state();v.day.extra=(v.day.extra||0)+n;save(v)}
+
+const css=document.createElement('style');css.textContent=`
+.pl-chip{white-space:nowrap;display:inline-flex;align-items:center;border:0;border-radius:12px;background:var(--card,#fff);padding:4px 8px 4px 6px;font:800 12.5px Inter,'Noto Sans SC',sans-serif;color:var(--ink);vertical-align:middle}
+.pl-chip.pl-done{background:#e3f6e8;color:#1f7a3a}
+.pl-bar{display:inline-block;width:34px;height:6px;border-radius:3px;background:rgba(0,0,0,.1);margin-right:6px;overflow:hidden}.pl-bar i{display:block;height:100%;background:#2fae5a;border-radius:3px}
+.pl-sheet h4{margin:12px 0 6px;font:800 14px 'Noto Sans SC',sans-serif}
+.pl-today{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:6px}.pl-today div{background:var(--bg,#f6f1ea);border-radius:12px;padding:6px;text-align:center}.pl-today b{display:block;font:800 18px Inter,sans-serif}.pl-today small{font-size:10.5px;color:var(--sub)}
+.pl-opts{display:flex;flex-wrap:wrap}.pl-opt{border:1.5px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:6px 12px;margin:0 6px 6px 0;font:800 14px Inter,sans-serif;color:var(--ink)}.pl-opt.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.pl-cus{display:inline-flex;align-items:center;margin-bottom:6px}.pl-cus input{width:80px;padding:6px;border-radius:10px;border:1.5px solid var(--line);font:700 14px Inter,sans-serif;margin-right:6px}
+.pl-rets{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:6px}.pl-ret{border:1.5px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:6px;text-align:left}.pl-ret.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.pl-ret b{display:block;font:800 13px 'Noto Sans SC',sans-serif;color:var(--ink)}.pl-ret small{font-size:10.5px;color:var(--sub)}
+.pl-fc{display:flex;align-items:flex-end;height:84px}.pl-fc div{flex:1;text-align:center}.pl-fc span{display:block;margin:0 auto 2px;width:60%;background:var(--blue);border-radius:4px 4px 0 0;opacity:.8}.pl-fc b{display:block;font:700 11px Inter,sans-serif}.pl-fc small{font-size:10px;color:var(--sub)}
+.pl-sub{font-size:12px;color:var(--sub);line-height:1.6;margin:10px 0 0}
+.pl-cele{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99990;background:rgba(10,8,20,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.pl-cb{background:var(--card,#fff);border-radius:18px;padding:18px;text-align:center;max-width:340px;width:100%;animation:plPop .35s ease}.pl-cb b{font:800 18px 'Noto Sans SC',sans-serif}.pl-cb p{margin:8px 0 0;font-size:14px;color:var(--ink)}.pl-big{font-size:48px}
+.pl-row{display:flex;justify-content:center;margin-top:12px}.pl-row .ib{margin:0 5px}
+@keyframes plPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}`;
+document.head.appendChild(css);
+
+window.PLAN={grade,review,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
+  _fsrs:{W,ret,ivlDays,S0,D0,sRecall,sForget}};
+})();

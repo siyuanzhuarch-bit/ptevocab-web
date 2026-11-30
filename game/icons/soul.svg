@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>魂晶</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 21L24 5L40 21L32 38L24 43L16 38Z" fill="#A49EEB"/>
+    <path d="M24 5L18 21L24 43L30 21ZM8 21H40" fill="#DCD5FA"/>
+    <path d="M26 12L29 18L33 19" fill="none" stroke="#FFFFFF"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>驰极兔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 89L23 102L42 110L58 100ZM77 91L88 109L109 102L93 85Z" fill="#6B53A8"/>
+    <path d="M46 48L20 35L14 20L30 18L53 40ZM76 46L84 21L102 15L109 27L88 53Z" fill="#F5CB62"/>
+    <path d="M30 59Q48 42 69 44Q90 43 100 60Q111 82 91 98Q68 112 40 103Q21 96 20 76Z" fill="#AA90EA"/>
+    <path d="M29 83L54 91L64 84L79 91L98 80L90 96L72 103L47 103Z" fill="#D7BBF5"/>
+    <path d="M39 52L44 49M87 52L83 50" fill="none" stroke-width="2.4"/>
+    <ellipse cx="52" cy="72" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <ellipse cx="56" cy="66" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="55.5" cy="64.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="80" cy="72" rx="3.3" ry="1.6" fill="#FFF0C2" stroke="none" opacity=".83"/>
+    <ellipse cx="76" cy="66" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="64.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M63 71Q66 76 69 71" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

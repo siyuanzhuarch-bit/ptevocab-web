@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>墨水母·Ⅲ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#BFEAFF" stop-opacity="0.85"/><stop offset=".7" stop-color="#6EC6F0" stop-opacity="0.35"/><stop offset="1" stop-color="#6EC6F0" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0 -4.2)"><g transform="translate(64 76.2) scale(0.86) translate(-64 -76.2)"><g>
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M91.8 61.0Q96.0 66.0 97.0 71.0Q98.0 75.9 94.0 80.2Q90.0 84.4 84.1 87.2Q78.1 90.0 71.0 91.0Q64.0 92.0 57.0 91.0Q49.9 90.0 43.9 87.2Q38.0 84.4 34.0 80.2Q30.0 75.9 31.0 71.0Q32.0 66.0 36.2 61.0Q40.3 56.1 43.1 51.8Q45.9 47.6 50.1 44.8Q54.2 42.0 59.1 41.0Q64.0 40.0 68.9 41.0Q73.8 42.0 77.9 44.8Q82.1 47.6 84.9 51.8Q87.7 56.1 91.8 61.0Z" fill="#65BBCF"/>
+    <path d="M64 46L70 52L64 58L58 52Z" fill="#7B9ADF" stroke-width="2.6"/>
+    <ellipse cx="56.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="52.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="76.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <path d="M59.0 69.0Q61.5 72.0 64.0 69.0Q66.5 72.0 69.0 69.0" fill="none" stroke-width="1.9"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3A8FD8" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="72" r="58" fill="url(#au)"/><ellipse cx="64" cy="104.7" rx="31.4" ry="6" fill="none" stroke="#3A8FD8" stroke-width="2.4" stroke-dasharray="6 5" opacity=".9"/><path d="M54 64.9Q16 32.5 21.6 87.1Q38.4 72.9 54 80.9Z" fill="#6EC6F0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 74 64.9 Q 112 32.5 106.4 87.1 Q 89.6 72.9 74 80.9 Z" fill="#6EC6F0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 68.9Q30 54.4 27.2 76.2" fill="none" stroke="#BFEAFF" stroke-width="3"/><path d="M 80 68.9 Q 98 54.4 100.8 76.2" fill="none" stroke="#BFEAFF" stroke-width="3"/><path d="M50 53.3Q48 20.3 62 11.3Q56 26.3 66 30.8Q76 24.8 78 53.3Z" fill="#3A8FD8" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 -4.2)"><g transform="translate(64 76.2) scale(0.86) translate(-64 -76.2)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M91.8 61.0Q96.0 66.0 97.0 71.0Q98.0 75.9 94.0 80.2Q90.0 84.4 84.1 87.2Q78.1 90.0 71.0 91.0Q64.0 92.0 57.0 91.0Q49.9 90.0 43.9 87.2Q38.0 84.4 34.0 80.2Q30.0 75.9 31.0 71.0Q32.0 66.0 36.2 61.0Q40.3 56.1 43.1 51.8Q45.9 47.6 50.1 44.8Q54.2 42.0 59.1 41.0Q64.0 40.0 68.9 41.0Q73.8 42.0 77.9 44.8Q82.1 47.6 84.9 51.8Q87.7 56.1 91.8 61.0Z" fill="#65BBCF"/>
+    <path d="M64 46L70 52L64 58L58 52Z" fill="#7B9ADF" stroke-width="2.6"/>
+    <ellipse cx="56.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="52.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="76.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <path d="M59.0 69.0Q61.5 72.0 64.0 69.0Q66.5 72.0 69.0 69.0" fill="none" stroke-width="1.9"/>
+  </g></g></g><g mask="url(#cp)"><path d="M31.4 89.2Q49.7 85.5 64 89.2T96.6 89.2" fill="none" stroke="#3A8FD8" stroke-width="3" opacity=".5"/><path d="M31.4 96.6Q49.7 92.9 64 96.6T96.6 96.6" fill="none" stroke="#3A8FD8" stroke-width="3" opacity=".5"/><rect x="0" y="0" width="128" height="128" fill="url(#sh)"/></g><path d="M64 80.5L68.5 85.5L64 90.5L59.5 85.5Z" fill="#3A8FD8" stroke="#282538" stroke-width="2"/><path d="M62.5 83.5L64 82.1" stroke="#fff" stroke-width="1.4"/><circle cx="27.6" cy="60.9" r="4.5" fill="#E6F8FF" stroke="#282538" stroke-width="2"/><circle cx="103.2" cy="54.9" r="3.6" fill="#E6F8FF" stroke="#282538" stroke-width="2"/><circle cx="22" cy="84.9" r="3.1" fill="#E6F8FF" stroke="#282538" stroke-width="2"/></svg>

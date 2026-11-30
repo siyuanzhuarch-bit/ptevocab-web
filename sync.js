@@ -1,0 +1,145 @@
+/* 词灵 cloud sync (2.9) — the same progress on the phone and the tablet.
+   The cloud copy is one file in a private GitHub Gist of the player's account; each device signs in once with a token
+   that only has the "gist" permission. Every few seconds after a change the device pulls the cloud copy, merges it
+   (sync-merge.js) and uploads the result; it also pulls on start, when it comes back to the foreground and every 30 s
+   while open. When the merge changes this device's save, the merged copy is written in one transaction and the page
+   reloads, so every module reads the same data. Token and gist id stay on this device (localStorage, outside the save). */
+(function(){
+  const CFG='ciling-sync',FILE='ciling-sync.json',DESC='PTEVocab 词灵 云同步（请勿手动修改）';
+  const S={api:'https://api.github.com',log:[],busy:false,again:false,timer:0,poll:0,status:'',lastErr:''};
+  const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){return{}}};
+  const setCfg=o=>localStorage.setItem(CFG,JSON.stringify(Object.assign(cfg(),o)));
+  const M=()=>window.CilingSyncMerge;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const toast=(m,t)=>{try{window.PTE&&PTE.toast?PTE.toast(m,t||2400):0}catch(e){}};
+  async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
+
+  /* ---------- GitHub ---------- */
+  async function gh(method,path,body,extra){const c=cfg();
+    let r;try{r=await fetch((c.api||S.api)+path,{method,cache:'no-store',headers:Object.assign({'Authorization':'token '+c.token,'Accept':'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{},extra||{}),body:body?JSON.stringify(body):undefined})}
+    catch(e){throw Error('连不上 GitHub（没有网络，或网页预览版不允许联网），有网时会自动重试')}
+    if(r.status===304)return{status:304};
+    if(r.status===401)throw Object.assign(Error('令牌无效或已过期，请重新填写'),{auth:true});
+    if(r.status===403||r.status===429)throw Error('GitHub 暂时拒绝了请求（频率限制），稍后会自动重试');
+    if(!r.ok)throw Error('GitHub 返回 '+r.status);
+    return{status:r.status,etag:r.headers.get('ETag'),json:await r.json()}}
+  async function findGist(){for(let page=1;page<=5;page++){const r=await gh('GET','/gists?per_page=100&page='+page);const L=r.json||[];
+      const g=L.find(x=>x.files&&x.files[FILE]);if(g)return g.id;if(L.length<100)break}return null}
+  // the cloud copy: {body, hash, etag} or null when there is none yet; 'same' when it has not changed since the last read
+  async function pull(){const c=cfg();if(!c.gist){const id=await findGist();if(!id)return null;setCfg({gist:id})}
+    let r;try{r=await gh('GET','/gists/'+cfg().gist,null,cfg().etag?{'If-None-Match':cfg().etag}:null)}
+    catch(e){if(/返回 404/.test(e.message)){setCfg({gist:'',etag:''});return null}throw e}
+    if(r.status===304)return 'same';
+    const f=r.json.files&&r.json.files[FILE];if(!f)return null;
+    let text=f.content;if(f.truncated&&f.raw_url){const raw=await fetch(f.raw_url,{cache:'no-store'});text=await raw.text()}
+    const env=JSON.parse(text);setCfg({etag:r.etag||''});return{body:env.body,hash:env.hash,device:env.device,at:env.at}}
+  // what changed against the last uploaded copy (kept in memory for the sync sheet / tests)
+  function note(why,body){const p=S.lastBody,d=[];if(p){for(const k of new Set([...Object.keys(p.data),...Object.keys(body.data)]))if(k!=='sync-mt'&&!M().same(p.data[k],body.data[k]))d.push(k);
+      for(const st in body.stores)for(const k of new Set([...Object.keys(p.stores[st]||{}),...Object.keys(body.stores[st]||{})]))if(!M().same((p.stores[st]||{})[k],(body.stores[st]||{})[k]))d.push(st+'.'+k)}
+    S.log.unshift(new Date().toTimeString().slice(0,8)+' '+why+' 上传 '+(p?d.slice(0,6).join(',')||'（仅时间戳）':'全部'));S.log.length=Math.min(S.log.length,20);S.lastBody=body}
+  async function push(body,why){body=M().strip(body);note(why||'',body);const text=M().stable(body),hash=await sha(text),c=cfg();
+    const content=JSON.stringify({schema:'ciling-sync-1',device:c.device||'',at:Date.now(),hash,body});
+    if(!c.gist){const r=await gh('POST','/gists',{description:DESC,public:false,files:{[FILE]:{content}}});setCfg({gist:r.json.id,etag:''})}
+    else await gh('PATCH','/gists/'+c.gist,{files:{[FILE]:{content}}});
+    setCfg({hash,etag:''});return hash}
+
+  /* ---------- one sync round ---------- */
+  // reloading is safe when no answer is waiting to be settled and no battle, reward card or sheet is on screen
+  const safe=()=>!(window.CilingStore&&CilingStore.pending)&&!document.querySelector('.gm-combat,.gm-modal,.qz-pick,.gm-skpop');
+  async function syncNow(why){const c=cfg();if(!c.token||!window.CilingStore||!M())return;
+    if(S.busy){S.again=true;return}S.busy=true;
+    try{
+      // after a local commit: if the uploadable part did not change since the last sync, there is nothing to do
+      if(why==='change'&&Date.now()-(S.lastPull||0)<25000){const h=await sha(M().stable(M().strip(await CilingStore.syncSnapshot())));if(h===cfg().hash)return}
+      const remote=await pull();S.lastPull=Date.now();
+      const local=await CilingStore.syncSnapshot();
+      let body=local;
+      if(remote&&remote!=='same'){
+        const r=M().merge(local,remote.body,cfg().base||null);body=r.snap;
+        if(r.dataChanged||r.writes.length){
+          if(!safe()){S.status='另一台设备有新进度，等这一步做完就同步';setCfg({etag:''});later(5000);return}
+          CilingStore.syncApply(r.snap.data,r.writes);await CilingStore.whenDurable();
+          setCfg({last:Date.now(),from:remote.device||'',base:r.base});
+          if(M().stable(M().strip(r.snap))!==M().stable(remote.body))await push(r.snap,why+'/合并');
+          S.status='已同步';toast('☁️ 已同步另一台设备的进度',2000);setTimeout(()=>location.reload(),700);return}
+        // same content, only the change times differ: take the merged times quietly (no reload), or the two devices
+        // would keep uploading their own times to each other
+        if(!M().same(r.snap.data['sync-mt'],local.data['sync-mt']))CilingStore.ls.set('sync-mt',r.snap.data['sync-mt']);
+      }
+      const text=M().stable(M().strip(body)),hash=await sha(text);
+      if(remote==='same'?hash!==cfg().hash:(!remote||hash!==remote.hash))await push(body,why);else setCfg({hash});
+      if(remote&&remote!=='same'&&!S.lastBody)S.lastBody=M().strip(body);
+      setCfg({last:Date.now(),err:'',base:M().baseOf(body.data)});S.status='已同步';S.lastErr='';
+    }catch(e){S.lastErr=e.message||String(e);setCfg({err:S.lastErr});S.status='同步失败';if(e.auth)setCfg({etag:''})}
+    finally{S.busy=false;if(S.again){S.again=false;later(1500)}render()}}
+  function later(ms){clearTimeout(S.timer);S.timer=setTimeout(()=>{S.timer=0;syncNow('later')},ms)}
+
+  /* ---------- schedule ---------- */
+  function start(){if(!cfg().token)return;
+    later(1200);if(S.started)return;S.started=true;
+    window.addEventListener('ciling-durable',()=>{if(cfg().token&&!S.timer)S.timer=setTimeout(()=>{S.timer=0;syncNow('change')},4000)});
+    document.addEventListener('visibilitychange',()=>{if(!cfg().token)return;if(document.hidden)syncNow('hide');else later(300)});
+    clearInterval(S.poll);S.poll=setInterval(()=>{if(cfg().token&&!document.hidden)syncNow('poll')},30000)}
+
+  /* ---------- sheet ---------- */
+  const CSS=`.sy-pick{position:fixed;inset:0;z-index:9100;background:rgba(10,8,20,.5);display:flex;align-items:flex-end;justify-content:center}
+.sy-in{background:var(--bg,#fbe9dc);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sy-h{display:flex;align-items:center;justify-content:space-between;font:800 17px "Noto Sans SC",sans-serif}
+.sy-h button{border:0;background:var(--chip,#f3dccb);border-radius:16px;width:32px;height:32px;font-size:15px}
+.sy-box{background:var(--card,#fff);border-radius:14px;padding:12px;margin-top:10px;font:500 13.5px/1.6 "Noto Sans SC",sans-serif;color:var(--ink,#222)}
+.sy-box ol{margin:4px 0 0;padding-left:20px}.sy-box small{color:var(--sub,#7a6a5f)}
+.sy-in input{width:100%;box-sizing:border-box;height:42px;border-radius:12px;border:2px solid var(--line,#ecd6c6);padding:0 10px;font:500 14px Inter,sans-serif;margin-top:8px;background:#fff}
+.sy-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sy-row button{flex:1 1 auto;min-width:0;height:42px;border:0;border-radius:21px;font:700 14px "Noto Sans SC",sans-serif;background:var(--chip,#f3dccb);color:var(--ink,#222);padding:0 14px}
+.sy-row button.pri{background:var(--blue,#1f5fd1);color:#fff}.sy-err{color:#c0392b}.sy-ok{color:#1f7a3a}`;
+  let box=null;
+  function open(){if(!document.getElementById('syCss')){const st=document.createElement('style');st.id='syCss';st.textContent=CSS;document.head.appendChild(st)}
+    close();box=document.createElement('div');box.className='sy-pick';document.body.appendChild(box);
+    box.addEventListener('click',onClick);render()}
+  function close(){if(box){box.remove();box=null}}
+  const when=t=>{if(!t)return '还没有';const s=Math.round((Date.now()-t)/1000);return s<60?'刚刚':s<3600?Math.floor(s/60)+' 分钟前':new Date(t).toLocaleString()};
+  function render(){if(!box)return;const c=cfg();
+    box.innerHTML=`<div class="sy-in"><div class="sy-h">☁️ 云同步<button data-x>✕</button></div>${c.token?`
+      <div class="sy-box">已连接 GitHub${c.login?' 账号 <b>'+esc(c.login)+'</b>':''}。在另一台设备上填同一个令牌，两台就共用一份进度。<br>
+        本机名称 <b>${esc(c.device||'')}</b> · 上次同步 <b>${when(c.last)}</b>${c.from?` · 刚从“${esc(c.from)}”同步过来`:''}<br>
+        ${S.busy?'<span>同步中…</span>':c.err?`<span class="sy-err">${esc(c.err)}</span>`:'<span class="sy-ok">自动同步已开启：答题后几秒内上传，打开 App 和每 30 秒检查一次。</span>'}</div>
+      <div class="sy-row"><button class="pri" data-now>立即同步</button><button data-off>本机断开</button></div>
+      <div class="sy-box"><small>合并规则：单词记录按最近一次复习逐词合并；词灵取等级、星级、进化更高的一份；灵石、钥匙等以较新的一台为准。断开只影响本机，云端存档保留。</small></div>`:`
+      <div class="sy-box">用你的 GitHub 账号保存一份云端进度，手机和平板随时同步。只需要做一次：<ol>
+        <li>点下面按钮打开 GitHub，确认只勾了 <b>gist</b>，有效期可以选 No expiration，点最下面的 Generate token。</li>
+        <li>复制生成的令牌（ghp_ 开头），粘贴到下面，点“连接”。</li>
+        <li>在另一台设备上粘贴同一个令牌。</li></ol>
+        <small>令牌只存在本机，只能读写你的 Gist，不能访问你的代码仓库。</small></div>
+      <div class="sy-row"><button data-new>打开 GitHub 生成令牌</button></div>
+      <input id="syTok" type="password" autocomplete="off" placeholder="粘贴令牌 ghp_…">
+      <input id="syDev" placeholder="给这台设备起个名字，如：手机" value="${esc(c.device||(/Tablet|iPad/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)>=600?'平板':'手机'))}">
+      ${c.err?`<div class="sy-box sy-err">${esc(c.err)}</div>`:''}
+      <div class="sy-row"><button class="pri" data-go>连接</button></div>`}
+      <div class="sy-box"><b>手动备份</b><br><small>更新 App 时直接覆盖安装就会保留存档，不要先卸载。想多一份保险，可以把整个存档复制成一段文字，存到备忘录或发给自己；需要时粘贴回来恢复。</small>
+        <div class="sy-row"><button data-bk>复制存档</button><button data-rs>粘贴恢复</button></div>
+        <textarea id="syRs" style="display:none;width:100%;box-sizing:border-box;height:90px;margin-top:8px;border-radius:12px;border:2px solid var(--line,#ecd6c6);padding:8px;font:12px monospace" placeholder="把之前复制的存档文字粘贴到这里，再点一次“粘贴恢复”"></textarea></div></div>`}
+  async function onClick(e){const t=e.target;
+    if(t===box||t.closest('[data-x]')){close();return}
+    if(t.closest('[data-new]')){const u='https://github.com/settings/tokens/new?scopes=gist&description=PTEVocab%20sync';
+      // in the app a normal link opens the phone's browser; on the web page it opens a new tab
+      if(window.PTEApp){const a=document.createElement('a');a.href=u;document.body.appendChild(a);a.click();a.remove()}else window.open(u,'_blank');return}
+    if(t.closest('[data-bk]')){const snap=await CilingStore.syncSnapshot();const text=JSON.stringify({schema:'ciling-backup-1',at:Date.now(),snap});
+      let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+      toast(ok?`存档已复制（${Math.round(text.length/1024)} KB），粘贴到备忘录保存`:'复制失败，请稍后再试',2600);return}
+    if(t.closest('[data-rs]')){const ta=box.querySelector('#syRs');if(ta.style.display==='none'){ta.style.display='block';ta.focus();return}
+      let j;try{j=JSON.parse(ta.value.trim());if(j.schema!=='ciling-backup-1'||!j.snap||!j.snap.data)throw 0}catch(e){toast('这段文字不是词灵存档',2200);return}
+      const ok=window.PTE&&PTE.ask?await PTE.ask(`用 ${new Date(j.at).toLocaleString()} 的存档替换本机进度？`,'替换','取消'):confirm('用备份替换本机进度？');if(!ok)return;
+      const writes=[];for(const st in j.snap.stores||{})for(const k in j.snap.stores[st])writes.push([st,k,j.snap.stores[st][k]]);
+      CilingStore.syncApply(j.snap.data,writes);await CilingStore.whenDurable();setCfg({base:null});toast('已恢复，正在重新载入',1500);setTimeout(()=>location.reload(),800);return}
+    if(t.closest('[data-now]')){setCfg({etag:''});syncNow('button');render();return}
+    if(t.closest('[data-off]')){localStorage.removeItem(CFG);render();toast('本机已断开云同步');return}
+    if(t.closest('[data-go]')){const tok=(box.querySelector('#syTok').value||'').trim(),dev=(box.querySelector('#syDev').value||'').trim()||'设备';
+      if(!tok){toast('先粘贴令牌');return}
+      setCfg({token:tok,device:dev,gist:'',etag:'',hash:'',err:'',base:null});t.disabled=true;t.textContent='连接中…';
+      try{const u=await gh('GET','/user');setCfg({login:u.json&&u.json.login||''});start();await syncNow('connect');
+        if(!cfg().err)toast('☁️ 云同步已连接',2000)}
+      catch(err){setCfg({token:'',err:err.message||String(err)})}
+      render()}}
+
+  window.SYNC={open,syncNow,start,get status(){return S.status},_S:S,_cfg:cfg};
+  if(window.__pteReady)start();else window.addEventListener('pte-ready',start,{once:true});
+})();

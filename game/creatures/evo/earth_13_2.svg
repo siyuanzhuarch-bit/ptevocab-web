@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>阶田石皇·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#E9D3B4" stop-opacity="0.6"/><stop offset=".7" stop-color="#C9A27A" stop-opacity="0.2"/><stop offset="1" stop-color="#C9A27A" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0.5 5)"><g transform="translate(63.5 65) scale(0.9) translate(-63.5 -65)"><g>
+    <path d="M32 64L13 72L14 97L27 109L44 100ZM94 62L113 72L114 97L103 109L84 101Z" fill="#95674E"/>
+    <path d="M33 49L36 34H48L51 21H77L83 31H95L98 48Z" fill="#AFC77F"/>
+    <path d="M25 62L44 45H83L102 60L101 90L87 108H42L27 93Z" fill="#D1A27B"/>
+    <path d="M32 78L52 82H76L96 78L93 90L77 98H52L35 92Z" fill="#F0CBA5"/>
+    <path d="M56 44L64 35L73 44L64 49Z" fill="#FFE4B5"/>
+    <ellipse cx="49" cy="69" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="63" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="61.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 57L50 55" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="69" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="63" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="61.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 57L78 55" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="69" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8E6A48" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M42.2 56L21.1 48.3L13.8 68.6L24.8 81.2L42.2 76Z" fill="#C9A27A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 85.8 56 L 106.9 48.3 L 114.2 68.6 L 103.2 81.2 L 85.8 76 Z" fill="#C9A27A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 58.4L28.5 72.4" fill="none" stroke="#8E6A48" stroke-width="2.4"/><path d="M 105 58.4 L 99.5 72.4" fill="none" stroke="#8E6A48" stroke-width="2.4"/><path d="M54 42.4L55 21.2L59 15L63 21.2L64 42.4Z" fill="#B9E6F2" stroke="#282538" stroke-width="2.6" stroke-linejoin="round"/><path d="M64 42.4L65 18.5L69 10.6L73 18.5L74 42.4Z" fill="#B9E6F2" stroke="#282538" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(0.5 5)"><g transform="translate(63.5 65) scale(0.9) translate(-63.5 -65)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 64L13 72L14 97L27 109L44 100ZM94 62L113 72L114 97L103 109L84 101Z" fill="#95674E"/>
+    <path d="M33 49L36 34H48L51 21H77L83 31H95L98 48Z" fill="#AFC77F"/>
+    <path d="M25 62L44 45H83L102 60L101 90L87 108H42L27 93Z" fill="#D1A27B"/>
+    <path d="M32 78L52 82H76L96 78L93 90L77 98H52L35 92Z" fill="#F0CBA5"/>
+    <path d="M56 44L64 35L73 44L64 49Z" fill="#FFE4B5"/>
+    <ellipse cx="49" cy="69" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="63" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="61.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 57L50 55" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="69" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="63" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="61.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 57L78 55" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="69" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g><g mask="url(#cp)"><path d="M34.9 74L39.5 82.7L35.8 90.6" fill="none" stroke="#8E6A48" stroke-width="2.6" opacity=".6"/><circle cx="45.8" cy="98.5" r="3" fill="#8E6A48" opacity=".45"/><path d="M74.9 74L79.5 82.7L75.8 90.6" fill="none" stroke="#8E6A48" stroke-width="2.6" opacity=".6"/><circle cx="85.8" cy="98.5" r="3" fill="#8E6A48" opacity=".45"/></g></svg>

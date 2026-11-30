@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>稀有</title>
+  <g stroke="#282538" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="5" y="5" width="38" height="38" rx="8" fill="none" stroke="#4097BA" stroke-width="2.5"/>
+    <path d="M11 43L5 37M37 5L43 11" fill="none" stroke="#4097BA"/>
+  </g>
+</svg>

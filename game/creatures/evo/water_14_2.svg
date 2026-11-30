@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>琉潮巨魟·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#BFEAFF" stop-opacity="0.6"/><stop offset=".7" stop-color="#6EC6F0" stop-opacity="0.2"/><stop offset="1" stop-color="#6EC6F0" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0 6)"><g transform="translate(64 64) scale(0.9) translate(-64 -64)"><g>
+    <path d="M71 78Q84 89 107 91L115 109Q88 107 69 90Z" fill="#5168A8"/>
+    <path d="M20 72L12 50L25 53L32 35L44 48L63 19L78 47L96 34L103 52L116 50L109 77Z" fill="#79D6E5"/>
+    <path d="M12 76Q28 57 44 55L64 37L82 55Q104 58 116 78L105 94L80 87L65 107L45 88L22 95Z" fill="#7B9ADF"/>
+    <path d="M21 78L41 67L44 77L28 88ZM107 79L87 67L84 77L100 88Z" fill="#B7D5F6"/>
+    <path d="M60 50L64 45L68 50L64 54Z" fill="#ECF8FD"/>
+    <ellipse cx="49" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 56L50 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 56L78 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="68" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3A8FD8" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M41.2 62Q8.2 36.1 12.8 80.9Q26.6 70 41.2 78Z" fill="#6EC6F0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 86.8 62 Q 119.8 36.1 115.2 80.9 Q 101.4 70 86.8 78 Z" fill="#6EC6F0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.2 66Q19.7 54 17.4 71.9" fill="none" stroke="#BFEAFF" stroke-width="3"/><path d="M 92.8 66 Q 108.3 54 110.6 71.9" fill="none" stroke="#BFEAFF" stroke-width="3"/><path d="M50 41.5Q48 14.1 62 7.5Q56 18.5 66 21.8Q76 17.4 78 41.5Z" fill="#3A8FD8" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 6)"><g transform="translate(64 64) scale(0.9) translate(-64 -64)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M71 78Q84 89 107 91L115 109Q88 107 69 90Z" fill="#5168A8"/>
+    <path d="M20 72L12 50L25 53L32 35L44 48L63 19L78 47L96 34L103 52L116 50L109 77Z" fill="#79D6E5"/>
+    <path d="M12 76Q28 57 44 55L64 37L82 55Q104 58 116 78L105 94L80 87L65 107L45 88L22 95Z" fill="#7B9ADF"/>
+    <path d="M21 78L41 67L44 77L28 88ZM107 79L87 67L84 77L100 88Z" fill="#B7D5F6"/>
+    <path d="M60 50L64 45L68 50L64 54Z" fill="#ECF8FD"/>
+    <ellipse cx="49" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 56L50 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="68" rx="3.3" ry="1.6" fill="#ECF8FD" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="62" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 56L78 54" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="68" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g><g mask="url(#cp)"><path d="M13.2 92.7Q40.6 87.8 64 92.7T114.8 92.7" fill="none" stroke="#3A8FD8" stroke-width="3" opacity=".5"/><path d="M13.2 102.4Q40.6 97.5 64 102.4T114.8 102.4" fill="none" stroke="#3A8FD8" stroke-width="3" opacity=".5"/></g><circle cx="34.1" cy="58" r="3.7" fill="#E6F8FF" stroke="#282538" stroke-width="2"/><circle cx="96.2" cy="52" r="3" fill="#E6F8FF" stroke="#282538" stroke-width="2"/><circle cx="29.5" cy="82" r="2.5" fill="#E6F8FF" stroke="#282538" stroke-width="2"/></svg>

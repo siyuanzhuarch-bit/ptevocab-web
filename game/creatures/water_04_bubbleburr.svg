@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>泡绒团</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 92L28 103L49 108L56 99ZM78 95L86 107L106 101L95 88Z" fill="#38869F"/>
+    <path d="M28 58L20 49L35 47L37 34L48 39L59 25L69 40L85 32L86 46L103 48L98 60L109 74L99 83L98 96Q64 116 30 98L24 88L17 75Z" fill="#65BBCF"/>
+    <path d="M41 73Q43 60 54 54Q70 48 82 61Q89 69 87 83Q80 98 59 97Q41 96 37 85Z" fill="#A3E3EC"/>
+    <path d="M92 24Q104 20 107 31Q106 41 97 41Q86 39 92 24Z" fill="#61D8C1"/>
+    <ellipse cx="45" cy="80" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="49" cy="74" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="48.5" cy="72.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="73" cy="80" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="69" cy="74" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="68.5" cy="72.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M56 79Q59 84 62 79" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

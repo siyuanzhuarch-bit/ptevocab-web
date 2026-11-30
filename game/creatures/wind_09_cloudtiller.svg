@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>云舵鹿</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M45 48L29 44L20 29L29 28L37 35L34 18L43 18L48 32L53 24L58 30L52 47ZM83 48L99 44L108 29L99 28L91 35L94 18L85 18L80 32L75 24L70 30L76 47Z" fill="#A6D8A0"/>
+    <path d="M46 86L34 106L49 106L58 96ZM76 94L86 108L101 104L90 85Z" fill="#869A52"/>
+    <path d="M31 55Q47 43 64 44Q85 43 99 55L95 81Q86 104 65 105Q39 105 32 83Z" fill="#BFCD72"/>
+    <path d="M46 86Q63 80 84 87Q77 98 64 98Q52 97 46 86Z" fill="#E4E7AD"/>
+    <ellipse cx="51" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M52.5 67Q55 62.5 57.5 67" fill="none" stroke-width="2.3"/>
+    <ellipse cx="79" cy="72" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M72.5 67Q75 62.5 77.5 67" fill="none" stroke-width="2.3"/>
+    <path d="M62.4 71L65 72.7L67.6 71" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

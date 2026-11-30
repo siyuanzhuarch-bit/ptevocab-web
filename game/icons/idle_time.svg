@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>挂机时长</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 6H36M12 42H36M15 8V15Q16 20 23 24Q16 29 15 34V40H33V34Q32 29 25 24Q32 20 33 15V8Z" fill="#BFE1F0"/>
+    <path d="M17 37L24 32L31 37ZM19 13H29L24 19Z" fill="#ECAD75"/>
+  </g>
+</svg>

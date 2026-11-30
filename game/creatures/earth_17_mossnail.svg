@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>苔背蜗</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 64Q50 46 42 40" fill="none" stroke-width="3"/>
+    <ellipse cx="42.0" cy="39.0" rx="5.00" ry="5.00" fill="#B3CA84" stroke-width="3"/>
+    <path d="M72 64Q78 46 86 40" fill="none" stroke-width="3"/>
+    <ellipse cx="86.0" cy="39.0" rx="5.00" ry="5.00" fill="#B3CA84" stroke-width="3"/>
+    <path d="M93.6 79.4Q96.0 84.0 94.8 88.6Q93.6 93.2 90.1 97.1Q86.6 101.0 81.4 103.6Q76.2 106.2 70.1 107.1Q64.0 108.0 57.9 107.1Q51.8 106.2 46.6 103.6Q41.4 101.0 37.9 97.1Q34.4 93.2 33.2 88.6Q32.0 84.0 34.4 79.4Q36.8 74.8 40.0 70.9Q43.2 67.0 48.0 64.4Q52.7 61.8 58.4 60.9Q64.0 60.0 69.6 60.9Q75.3 61.8 80.0 64.4Q84.8 67.0 88.0 70.9Q91.2 74.8 93.6 79.4Z" fill="#CFAD72"/>
+    <path d="M100.8 69.6Q101.6 73.2 100.8 76.8Q100.1 80.5 97.9 83.6Q95.7 86.6 92.5 88.7Q89.3 90.8 85.4 91.5Q81.6 92.2 77.8 91.5Q73.9 90.8 70.7 88.7Q67.5 86.6 65.3 83.6Q63.1 80.5 62.4 76.8Q61.6 73.2 62.4 69.6Q63.1 65.9 65.3 62.8Q67.5 59.8 70.7 57.7Q73.9 55.6 77.8 54.9Q81.6 54.2 85.4 54.9Q89.3 55.6 92.5 57.7Q95.7 59.8 97.9 62.8Q100.1 65.9 100.8 69.6Z" fill="#C89985"/>
+    <path d="M81.6 73.2Q90.6 71.2 89.6 81.2Q79.6 89.2 70.6 78.2Q67.6 61.2 83.6 58.2" fill="none" stroke-width="2.4"/>
+    <ellipse cx="56.0" cy="86.0" rx="3.30" ry="1.60" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="52.0" cy="80.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="78.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72.0" cy="86.0" rx="3.30" ry="1.60" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="76.0" cy="80.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="78.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <path d="M61.4 87.0L64.0 88.7L66.6 87.0" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

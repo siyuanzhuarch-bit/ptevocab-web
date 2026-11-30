@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>回声晶鹿·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#FFF6C2" stop-opacity="0.6"/><stop offset=".7" stop-color="#FFE066" stop-opacity="0.2"/><stop offset="1" stop-color="#FFE066" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(0 8.5)"><g transform="translate(64 61.5) scale(0.9) translate(-64 -61.5)"><g>
+    <path d="M47 51L31 39L22 22L31 18L42 32L44 17L54 23L57 48ZM81 51L97 39L106 22L97 18L86 32L84 17L74 23L71 48Z" fill="#F7B666"/>
+    <path d="M44 85L34 105L50 105L60 94ZM73 94L83 106L99 103L91 87Z" fill="#8353A8"/>
+    <path d="M31 54L45 43L64 46L83 43L97 54L94 77L84 95L64 104L44 95L34 77Z" fill="#BF84DB"/>
+    <path d="M50 87L65 82L78 87L72 95H56Z" fill="#E7B2EF"/>
+    <path d="M59 51L64 46L69 51L64 56Z" fill="#FFF0C4"/>
+    <ellipse cx="50" cy="69" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M51.5 64Q54 59.5 56.5 64" fill="none" stroke-width="2.3"/>
+    <ellipse cx="78" cy="69" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M71.5 64Q74 59.5 76.5 64" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 68L64 69.7L66.6 68" fill="none" stroke-width="1.9"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8A6BE0" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M45.5 70L26.2 53.9L32.5 52.2L12.2 31.5L36.3 47L29.9 48.7L49.5 60Z" fill="#FFE066" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 82.5 70 L 101.8 53.9 L 95.5 52.2 L 115.8 31.5 L 91.7 47 L 98.1 48.7 L 78.5 60 Z" fill="#FFE066" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M46.4 41.9L44.4 18.9L50.4 20L40.4 7.9L48.4 24.4L44.4 23.3L54.4 41.9Z" fill="#8A6BE0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M73.6 41.9L83.6 18.9L77.6 20L87.6 7.9L79.6 24.4L83.6 23.3L81.6 41.9Z" fill="#8A6BE0" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 8.5)"><g transform="translate(64 61.5) scale(0.9) translate(-64 -61.5)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M47 51L31 39L22 22L31 18L42 32L44 17L54 23L57 48ZM81 51L97 39L106 22L97 18L86 32L84 17L74 23L71 48Z" fill="#F7B666"/>
+    <path d="M44 85L34 105L50 105L60 94ZM73 94L83 106L99 103L91 87Z" fill="#8353A8"/>
+    <path d="M31 54L45 43L64 46L83 43L97 54L94 77L84 95L64 104L44 95L34 77Z" fill="#BF84DB"/>
+    <path d="M50 87L65 82L78 87L72 95H56Z" fill="#E7B2EF"/>
+    <path d="M59 51L64 46L69 51L64 56Z" fill="#FFF0C4"/>
+    <ellipse cx="50" cy="69" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M51.5 64Q54 59.5 56.5 64" fill="none" stroke-width="2.3"/>
+    <ellipse cx="78" cy="69" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M71.5 64Q74 59.5 76.5 64" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 68L64 69.7L66.6 68" fill="none" stroke-width="1.9"/>
+  </g></g></g><g mask="url(#cp)"><path d="M41.3 70L45.9 84.4L40.6 87.6L45.1 106" fill="none" stroke="#8A6BE0" stroke-width="3.2" opacity=".6"/><path d="M79.1 70L83.7 84.4L78.4 87.6L82.9 106" fill="none" stroke="#8A6BE0" stroke-width="3.2" opacity=".6"/></g><path d="M29.5 55L31 58.5L34.5 60L31 61.5L29.5 65L28 61.5L24.5 60L28 58.5Z" fill="#FFFBE6" stroke="#282538" stroke-width="1.6"/><path d="M98.5 65L100 68.5L103.5 70L100 71.5L98.5 75L97 71.5L93.5 70L97 68.5Z" fill="#FFFBE6" stroke="#282538" stroke-width="1.6"/><path d="M36.4 83L37.9 86.5L41.4 88L37.9 89.5L36.4 93L34.9 89.5L31.4 88L34.9 86.5Z" fill="#FFFBE6" stroke="#282538" stroke-width="1.6"/></svg>

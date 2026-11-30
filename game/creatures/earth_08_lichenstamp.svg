@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>苔印龟</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 88L23 102L41 108L58 101ZM76 93L86 108L104 107L105 91Z" fill="#966A64"/>
+    <path d="M32 57L39 36L57 26L82 29L101 40L113 66L105 93L78 102L53 93Z" fill="#B3CA84"/>
+    <path d="M21 72L33 59L54 59L69 71L66 91L52 103L30 101L18 91Z" fill="#C89985"/>
+    <path d="M58 40L72 34L85 41L83 55L69 60L56 54ZM88 62L101 57L108 70L102 84L88 83L81 73Z" fill="#F1CCB9"/>
+    <path d="M75 81L68 91L81 95L90 90Z" fill="#FFEAC7"/>
+    <ellipse cx="32" cy="81" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="36" cy="75" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="35.5" cy="73.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="56" cy="81" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="52" cy="75" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="73.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M41.4 80L44 81.7L46.6 80" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

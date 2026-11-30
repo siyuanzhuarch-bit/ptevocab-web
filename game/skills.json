@@ -1,0 +1,1049 @@
+[
+ {
+  "id": "burn",
+  "name": "余炭",
+  "trigger": "onHit",
+  "effect": {
+   "type": "dot",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "普攻命中附灼烧：目标每轮受到自身攻击20%的伤害，持续2轮。"
+ },
+ {
+  "id": "heat_rush",
+  "name": "跃火",
+  "trigger": "onHit",
+  "effect": {
+   "type": "dmg",
+   "pct": 0.28
+  },
+  "desc": "普攻命中追加自身攻击28%的伤害。"
+ },
+ {
+  "id": "kiln_guard",
+  "name": "焐壳",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "shield",
+   "pct": 0.08
+  },
+  "desc": "受到敌方普攻且存活时，获得最大生命8%的护盾。"
+ },
+ {
+  "id": "flash_flare",
+  "name": "爆焰",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.33
+  },
+  "desc": "倒下时对所有存活敌人各造成自身攻击33%的伤害。"
+ },
+ {
+  "id": "kindle",
+  "name": "引燃",
+  "trigger": "onKill",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.26,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，自身攻击提升26%，持续2轮。"
+ },
+ {
+  "id": "warm_veil",
+  "name": "炉帘",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "shield",
+   "pct": 0.29
+  },
+  "desc": "战斗开始时获得最大生命29%的护盾。"
+ },
+ {
+  "id": "tidal_mend",
+  "name": "回潮",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "heal",
+   "pct": 0.3
+  },
+  "desc": "生命首次降至35%或以下且存活时，恢复最大生命30%。"
+ },
+ {
+  "id": "dewdrop",
+  "name": "凝露",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "heal",
+   "pct": 0.045
+  },
+  "desc": "每轮开始时恢复自身最大生命4.5%。"
+ },
+ {
+  "id": "deep_siphon",
+  "name": "汲流",
+  "trigger": "onHit",
+  "effect": {
+   "type": "lifesteal",
+   "pct": 0.23
+  },
+  "desc": "按普攻实际扣除生命的23%恢复自身生命。"
+ },
+ {
+  "id": "still_surface",
+  "name": "静泊",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "shield",
+   "pct": 0.24
+  },
+  "desc": "战斗开始时获得最大生命24%的护盾。"
+ },
+ {
+  "id": "salt_current",
+  "name": "砺潮",
+  "trigger": "onHit",
+  "effect": {
+   "type": "dot",
+   "pct": 0.16,
+   "turns": 3
+  },
+  "desc": "普攻命中附潮蚀：目标每轮受到自身攻击16%的伤害，持续3轮。"
+ },
+ {
+  "id": "brine_snap",
+  "name": "盐沫拍",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "dmg",
+   "pct": 0.23
+  },
+  "desc": "受到敌方普攻且存活时，对攻击者追加自身攻击23%的伤害。"
+ },
+ {
+  "id": "lift_off",
+  "name": "起翼",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.32,
+   "turns": 3
+  },
+  "desc": "开场速度提升32%，持续前3轮。"
+ },
+ {
+  "id": "air_slice",
+  "name": "飞切",
+  "trigger": "onHit",
+  "effect": {
+   "type": "dmg",
+   "pct": 0.24
+  },
+  "desc": "普攻命中追加自身攻击24%的伤害。"
+ },
+ {
+  "id": "cross_breeze",
+  "name": "回旋风",
+  "trigger": "onHit",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.11
+  },
+  "desc": "普攻命中后对每名存活敌人追加自身攻击11%的伤害。"
+ },
+ {
+  "id": "updraft",
+  "name": "借势",
+  "trigger": "onKill",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.3,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，自身攻击提升30%，持续2轮。"
+ },
+ {
+  "id": "last_flight",
+  "name": "回巢",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "revive",
+   "pct": 0.24
+  },
+  "desc": "首次倒下时以最大生命24%复起，每场至多一次。"
+ },
+ {
+  "id": "static_bite",
+  "name": "静电脉冲",
+  "trigger": "onHit",
+  "effect": {
+   "type": "stun",
+   "pct": 0.16,
+   "turns": 1
+  },
+  "desc": "普攻后有16%概率使仍存活的目标跳过下一次行动。"
+ },
+ {
+  "id": "charged_edge",
+  "name": "尖闪",
+  "trigger": "onHit",
+  "effect": {
+   "type": "crit",
+   "pct": 0.2
+  },
+  "desc": "普攻暴击率增加20个百分点。"
+ },
+ {
+  "id": "arc_jump",
+  "name": "跃弧",
+  "trigger": "onHit",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.1
+  },
+  "desc": "普攻命中后对每名存活敌人追加自身攻击10%的伤害。"
+ },
+ {
+  "id": "rebound_arc",
+  "name": "回击弧",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "dmg",
+   "pct": 0.31
+  },
+  "desc": "受到敌方普攻且存活时，对攻击者追加自身攻击31%的伤害。"
+ },
+ {
+  "id": "storm_clock",
+  "name": "雷拍",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.13,
+   "turns": 1
+  },
+  "desc": "每轮开始时自身攻击提升13%，持续本轮。"
+ },
+ {
+  "id": "clay_plate",
+  "name": "陶甲",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "shield",
+   "pct": 0.25
+  },
+  "desc": "战斗开始时获得最大生命25%的护盾。"
+ },
+ {
+  "id": "ground_hold",
+  "name": "据土",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "taunt",
+   "turns": 2
+  },
+  "desc": "前2轮优先引来敌方普攻。"
+ },
+ {
+  "id": "deep_root",
+  "name": "深根",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "shield",
+   "pct": 0.32
+  },
+  "desc": "生命首次降至35%或以下且存活时，获得最大生命32%的护盾。"
+ },
+ {
+  "id": "stone_echo",
+  "name": "叩岩",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "dmg",
+   "pct": 0.2
+  },
+  "desc": "受到敌方普攻且存活时，对攻击者追加自身攻击20%的伤害。"
+ },
+ {
+  "id": "new_shoot",
+  "name": "破土",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "revive",
+   "pct": 0.27
+  },
+  "desc": "首次倒下时以最大生命27%复起，每场至多一次。"
+ },
+ {
+  "id": "sap_glare",
+  "name": "削势",
+  "trigger": "onHit",
+  "effect": {
+   "type": "weaken",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "普攻命中使目标攻击降低20%，持续2轮。"
+ },
+ {
+  "id": "mire_step",
+  "name": "陷泥",
+  "trigger": "onHit",
+  "effect": {
+   "type": "slow",
+   "pct": 0.3,
+   "turns": 2
+  },
+  "desc": "普攻命中使目标速度降低30%，持续2轮。"
+ },
+ {
+  "id": "crack_mark",
+  "name": "裂纹",
+  "trigger": "onHit",
+  "effect": {
+   "type": "expose",
+   "pct": 0.18,
+   "turns": 2
+  },
+  "desc": "普攻命中使目标受到的伤害增加18%，持续2轮。"
+ },
+ {
+  "id": "chill_mist",
+  "name": "寒雾",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "weakenAll",
+   "pct": 0.15,
+   "turns": 2
+  },
+  "desc": "战斗开始时所有敌人攻击降低15%，持续前2轮。"
+ },
+ {
+  "id": "static_field",
+  "name": "静电场",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "slowAll",
+   "pct": 0.22,
+   "turns": 2
+  },
+  "desc": "战斗开始时所有敌人速度降低22%，持续前2轮。"
+ },
+ {
+  "id": "headwind",
+  "name": "逆风",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "slowAll",
+   "pct": 0.1,
+   "turns": 1
+  },
+  "desc": "每轮开始时所有敌人速度降低10%，持续本轮。"
+ },
+ {
+  "id": "break_guard",
+  "name": "破甲",
+  "trigger": "onHit",
+  "effect": {
+   "type": "breakShield",
+   "pct": 0.12,
+   "turns": 2
+  },
+  "desc": "普攻命中打碎目标的护盾，并使其受到的伤害增加12%，持续2轮。"
+ },
+ {
+  "id": "dread_howl",
+  "name": "震慑",
+  "trigger": "onKill",
+  "effect": {
+   "type": "weakenAll",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，其余敌人攻击降低20%，持续2轮。"
+ },
+ {
+  "id": "fin_flare",
+  "name": "鳍燃",
+  "trigger": "onHit",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.08,
+   "turns": 2
+  },
+  "desc": "普攻命中后，自身攻击提升8%，持续2轮。"
+ },
+ {
+  "id": "ash_lash",
+  "name": "灰燎",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "dot",
+   "pct": 0.14,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，使攻击者灼烧：每轮受到自身攻击14%的伤害，持续2轮。"
+ },
+ {
+  "id": "glaze_burst",
+  "name": "釉爆",
+  "trigger": "onKill",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.16
+  },
+  "desc": "普攻击倒敌人后，对所有存活敌人各造成自身攻击16%的伤害。"
+ },
+ {
+  "id": "melt_glow",
+  "name": "熔光",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "expose",
+   "pct": 0.08,
+   "turns": 1
+  },
+  "desc": "每轮开始时，所有敌人受到的伤害增加8%，持续本轮。"
+ },
+ {
+  "id": "kiln_leap",
+  "name": "炉跃",
+  "trigger": "onHit",
+  "effect": {
+   "type": "execute",
+   "pct": 0.22
+  },
+  "desc": "普攻命中后，对目标追加自身攻击22%的伤害；目标生命低于35%时这份伤害翻倍。"
+ },
+ {
+  "id": "dawn_bell",
+  "name": "晨钟",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "rally",
+   "pct": 0.14,
+   "turns": 2
+  },
+  "desc": "战斗开始时，全队攻击提升14%，持续2轮。"
+ },
+ {
+  "id": "furnace_veil",
+  "name": "炉幕",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "shieldAll",
+   "pct": 0.2
+  },
+  "desc": "生命首次降至35%或以下且存活时，全队各自获得最大生命20%的护盾。"
+ },
+ {
+  "id": "kiln_blaze",
+  "name": "窑火",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.09
+  },
+  "desc": "每轮开始时，对所有存活敌人各造成自身攻击9%的伤害。"
+ },
+ {
+  "id": "brand_rage",
+  "name": "烙怒",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.12,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，自身攻击提升12%，持续2轮。"
+ },
+ {
+  "id": "wick_spark",
+  "name": "灯燃",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.22,
+   "turns": 2
+  },
+  "desc": "战斗开始时，自身攻击提升22%，持续2轮。"
+ },
+ {
+  "id": "molten_toll",
+  "name": "熔铃",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.4
+  },
+  "desc": "生命首次降至35%或以下且存活时，对所有存活敌人各造成自身攻击40%的伤害。"
+ },
+ {
+  "id": "flame_plume",
+  "name": "焰羽",
+  "trigger": "onKill",
+  "effect": {
+   "type": "rally",
+   "pct": 0.18,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，全队攻击提升18%，持续2轮。"
+ },
+ {
+  "id": "gill_breath",
+  "name": "鳃息",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "cleanse",
+   "pct": 0.03
+  },
+  "desc": "每轮开始时，清除自身的持续伤害和减益，并恢复最大生命3%。"
+ },
+ {
+  "id": "rain_thread",
+  "name": "雨黏",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "slow",
+   "pct": 0.25,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，使攻击者速度降低25%，持续2轮。"
+ },
+ {
+  "id": "frost_mend",
+  "name": "霜愈",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "cleanse",
+   "pct": 0.28
+  },
+  "desc": "生命首次降至35%或以下且存活时，清除自身的持续伤害和减益，并恢复最大生命28%。"
+ },
+ {
+  "id": "reef_sip",
+  "name": "礁吸",
+  "trigger": "onHit",
+  "effect": {
+   "type": "drain",
+   "pct": 0.2
+  },
+  "desc": "普攻命中后，对目标追加自身攻击20%的伤害，并回复等量生命。"
+ },
+ {
+  "id": "wave_soothe",
+  "name": "浪抚",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "healAll",
+   "pct": 0.03
+  },
+  "desc": "每轮开始时，全队各自恢复最大生命3%。"
+ },
+ {
+  "id": "moon_tide",
+  "name": "月潮",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "healAll",
+   "pct": 0.2
+  },
+  "desc": "生命首次降至35%或以下且存活时，全队各自恢复最大生命20%。"
+ },
+ {
+  "id": "claw_clamp",
+  "name": "螯钳",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "stun",
+   "pct": 0.18
+  },
+  "desc": "受到敌方普攻且存活时，有18%概率使攻击者跳过下一次行动。"
+ },
+ {
+  "id": "glass_erode",
+  "name": "琉蚀",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "expose",
+   "pct": 0.12,
+   "turns": 2
+  },
+  "desc": "战斗开始时，所有敌人受到的伤害增加12%，持续2轮。"
+ },
+ {
+  "id": "abyss_cup",
+  "name": "渊盏",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "shieldAll",
+   "pct": 0.16
+  },
+  "desc": "战斗开始时，全队各自获得最大生命16%的护盾。"
+ },
+ {
+  "id": "bubble_mend",
+  "name": "泡愈",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "heal",
+   "pct": 0.05
+  },
+  "desc": "受到敌方普攻且存活时，自身恢复最大生命5%。"
+ },
+ {
+  "id": "tide_flute",
+  "name": "潮笛",
+  "trigger": "onKill",
+  "effect": {
+   "type": "heal",
+   "pct": 0.22
+  },
+  "desc": "普攻击倒敌人后，自身恢复最大生命22%。"
+ },
+ {
+  "id": "fog_lock",
+  "name": "雾锁",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "weakenAll",
+   "pct": 0.08,
+   "turns": 1
+  },
+  "desc": "每轮开始时，所有敌人攻击降低8%，持续本轮。"
+ },
+ {
+  "id": "reed_flash",
+  "name": "苇闪",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，自身速度提升20%，持续2轮。"
+ },
+ {
+  "id": "fluff_guard",
+  "name": "絮护",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "shield",
+   "pct": 0.04
+  },
+  "desc": "每轮开始时，自身获得最大生命4%的护盾。"
+ },
+ {
+  "id": "kite_swoop",
+  "name": "鸢掠",
+  "trigger": "onKill",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.25,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，自身速度提升25%，持续2轮。"
+ },
+ {
+  "id": "cloud_helm",
+  "name": "云舵",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "haste",
+   "pct": 0.14,
+   "turns": 2
+  },
+  "desc": "战斗开始时，全队速度提升14%，持续2轮。"
+ },
+ {
+  "id": "flute_howl",
+  "name": "笛啸",
+  "trigger": "onKill",
+  "effect": {
+   "type": "slowAll",
+   "pct": 0.16,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，所有敌人速度降低16%，持续2轮。"
+ },
+ {
+  "id": "gust_wheel",
+  "name": "风轮",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.12,
+   "turns": 1
+  },
+  "desc": "每轮开始时，自身速度提升12%，持续本轮。"
+ },
+ {
+  "id": "cape_guard",
+  "name": "云岬",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "shieldAll",
+   "pct": 0.16
+  },
+  "desc": "倒下时，全队各自获得最大生命16%的护盾。"
+ },
+ {
+  "id": "vortex_reel",
+  "name": "涡卷",
+  "trigger": "onHit",
+  "effect": {
+   "type": "chain",
+   "pct": 0.26
+  },
+  "desc": "普攻命中后，对另一名敌人追加自身攻击26%的伤害。"
+ },
+ {
+  "id": "long_plume",
+  "name": "长羽",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "haste",
+   "pct": 0.1,
+   "turns": 1
+  },
+  "desc": "每轮开始时，全队速度提升10%，持续本轮。"
+ },
+ {
+  "id": "backflow",
+  "name": "倒流",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.45,
+   "turns": 3
+  },
+  "desc": "生命首次降至35%或以下且存活时，自身速度提升45%，持续3轮。"
+ },
+ {
+  "id": "puff_hop",
+  "name": "蒲跃",
+  "trigger": "onHit",
+  "effect": {
+   "type": "buffSpd",
+   "pct": 0.12,
+   "turns": 2
+  },
+  "desc": "普攻命中后，自身速度提升12%，持续2轮。"
+ },
+ {
+  "id": "leaf_screen",
+  "name": "叶障",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "weaken",
+   "pct": 0.16,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，使攻击者攻击降低16%，持续2轮。"
+ },
+ {
+  "id": "bell_farewell",
+  "name": "铃别",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "haste",
+   "pct": 0.25,
+   "turns": 2
+  },
+  "desc": "倒下时，全队速度提升25%，持续2轮。"
+ },
+ {
+  "id": "echo_crack",
+  "name": "回响",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "expose",
+   "pct": 0.16,
+   "turns": 2
+  },
+  "desc": "受到敌方普攻且存活时，使攻击者受到的伤害增加16%，持续2轮。"
+ },
+ {
+  "id": "pole_rush",
+  "name": "驰怒",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "buffAtk",
+   "pct": 0.4,
+   "turns": 2
+  },
+  "desc": "生命首次降至35%或以下且存活时，自身攻击提升40%，持续2轮。"
+ },
+ {
+  "id": "spin_arc",
+  "name": "转电",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "chain",
+   "pct": 0.26
+  },
+  "desc": "受到敌方普攻且存活时，对另一名敌人追加自身攻击26%的伤害。"
+ },
+ {
+  "id": "split_light",
+  "name": "离光",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "rally",
+   "pct": 0.07,
+   "turns": 1
+  },
+  "desc": "每轮开始时，全队攻击提升7%，持续本轮。"
+ },
+ {
+  "id": "core_peal",
+  "name": "响芯",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "chain",
+   "pct": 0.14
+  },
+  "desc": "每轮开始时，对一名随机敌人造成自身攻击14%的伤害。"
+ },
+ {
+  "id": "coil_mark",
+  "name": "线圈",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "expose",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "生命首次降至35%或以下且存活时，所有敌人受到的伤害增加20%，持续2轮。"
+ },
+ {
+  "id": "after_flash",
+  "name": "余闪",
+  "trigger": "battleStart",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.22
+  },
+  "desc": "战斗开始时，对所有存活敌人各造成自身攻击22%的伤害。"
+ },
+ {
+  "id": "tower_peal",
+  "name": "雷塔",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "aoe",
+   "pct": 0.12
+  },
+  "desc": "受到敌方普攻且存活时，对所有存活敌人各造成自身攻击12%的伤害。"
+ },
+ {
+  "id": "flow_arc",
+  "name": "流弧",
+  "trigger": "onKill",
+  "effect": {
+   "type": "haste",
+   "pct": 0.16,
+   "turns": 2
+  },
+  "desc": "普攻击倒敌人后，全队速度提升16%，持续2轮。"
+ },
+ {
+  "id": "wire_call",
+  "name": "鸣线",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "rally",
+   "pct": 0.22,
+   "turns": 2
+  },
+  "desc": "生命首次降至35%或以下且存活时，全队攻击提升22%，持续2轮。"
+ },
+ {
+  "id": "volt_bead",
+  "name": "电珠",
+  "trigger": "onKill",
+  "effect": {
+   "type": "shield",
+   "pct": 0.12
+  },
+  "desc": "普攻击倒敌人后，自身获得最大生命12%的护盾。"
+ },
+ {
+  "id": "arc_requiem",
+  "name": "弧殇",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "weakenAll",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "倒下时，所有敌人攻击降低20%，持续2轮。"
+ },
+ {
+  "id": "thunder_dive",
+  "name": "霹雳",
+  "trigger": "onKill",
+  "effect": {
+   "type": "chain",
+   "pct": 0.45
+  },
+  "desc": "普攻击倒敌人后，对另一名敌人追加自身攻击45%的伤害。"
+ },
+ {
+  "id": "clay_flake",
+  "name": "陶屑",
+  "trigger": "onHit",
+  "effect": {
+   "type": "shield",
+   "pct": 0.04
+  },
+  "desc": "普攻命中后，自身获得最大生命4%的护盾。"
+ },
+ {
+  "id": "root_draw",
+  "name": "根汲",
+  "trigger": "onHit",
+  "effect": {
+   "type": "heal",
+   "pct": 0.04
+  },
+  "desc": "普攻命中后，自身恢复最大生命4%。"
+ },
+ {
+  "id": "powder_rock",
+  "name": "粉岩",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "shieldAll",
+   "pct": 0.02
+  },
+  "desc": "受到敌方普攻且存活时，全队各自获得最大生命2%的护盾。"
+ },
+ {
+  "id": "moss_seal",
+  "name": "苔印",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "taunt",
+   "turns": 1
+  },
+  "desc": "受到敌方普攻且存活时，接下来1轮内优先引来敌方普攻。"
+ },
+ {
+  "id": "mud_wall",
+  "name": "泥砌",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "weakenAll",
+   "pct": 0.22,
+   "turns": 2
+  },
+  "desc": "生命首次降至35%或以下且存活时，所有敌人攻击降低22%，持续2轮。"
+ },
+ {
+  "id": "strata_stand",
+  "name": "层岩",
+  "trigger": "lowHp",
+  "effect": {
+   "type": "slowAll",
+   "pct": 0.26,
+   "turns": 2
+  },
+  "desc": "生命首次降至35%或以下且存活时，所有敌人速度降低26%，持续2轮。"
+ },
+ {
+  "id": "court_soil",
+  "name": "壤庭",
+  "trigger": "turnStart",
+  "effect": {
+   "type": "shieldAll",
+   "pct": 0.025
+  },
+  "desc": "每轮开始时，全队各自获得最大生命2.5%的护盾。"
+ },
+ {
+  "id": "terrace_feed",
+  "name": "阶田",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "healAll",
+   "pct": 0.02
+  },
+  "desc": "受到敌方普攻且存活时，全队各自恢复最大生命2%。"
+ },
+ {
+  "id": "rampart_fall",
+  "name": "垒石",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "healAll",
+   "pct": 0.16
+  },
+  "desc": "倒下时，全队各自恢复最大生命16%。"
+ },
+ {
+  "id": "coiled_root",
+  "name": "盘根",
+  "trigger": "onKill",
+  "effect": {
+   "type": "healAll",
+   "pct": 0.1
+  },
+  "desc": "普攻击倒敌人后，全队各自恢复最大生命10%。"
+ },
+ {
+  "id": "pebble_shake",
+  "name": "石丸",
+  "trigger": "onKill",
+  "effect": {
+   "type": "cleanse",
+   "pct": 0.12
+  },
+  "desc": "普攻击倒敌人后，清除自身的持续伤害和减益，并恢复最大生命12%。"
+ },
+ {
+  "id": "moss_shell",
+  "name": "苔背",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "slowAll",
+   "pct": 0.3,
+   "turns": 2
+  },
+  "desc": "倒下时，所有敌人速度降低30%，持续2轮。"
+ },
+ {
+  "id": "crystal_hide",
+  "name": "晶甲",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "cleanse",
+   "pct": 0.04
+  },
+  "desc": "受到敌方普攻且存活时，清除自身的持续伤害和减益，并恢复最大生命4%。"
+ },
+ {
+  "id": "crown_roar",
+  "name": "岩冠",
+  "trigger": "onHurt",
+  "effect": {
+   "type": "rally",
+   "pct": 0.06,
+   "turns": 1
+  },
+  "desc": "受到敌方普攻且存活时，全队攻击提升6%，持续本轮。"
+ },
+ {
+  "id": "ancient_root",
+  "name": "古根",
+  "trigger": "onFaint",
+  "effect": {
+   "type": "rally",
+   "pct": 0.2,
+   "turns": 2
+  },
+  "desc": "倒下时，全队攻击提升20%，持续2轮。"
+ }
+]

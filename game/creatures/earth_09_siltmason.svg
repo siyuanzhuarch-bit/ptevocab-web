@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>泥砌蝎</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M77 72L96 57L96 37L108 28L116 37L108 45L110 67L93 91Z" fill="#8D724D"/>
+    <path d="M33 72L21 56L12 61L14 73L25 77L18 83L28 94L39 84M82 76L94 76L105 85L103 97L91 101L82 90" fill="none" stroke-width="2.4"/>
+    <path d="M24 77L37 53L59 46L82 55L95 76L84 96L62 107L41 101L25 90Z" fill="#CFAD72"/>
+    <path d="M44 91L59 86L74 90L71 99L51 100Z" fill="#EFDAA2"/>
+    <path d="M55 57L61 52L67 57L61 62Z" fill="#FFF0C9"/>
+    <ellipse cx="46" cy="77" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="50" cy="71" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="49.5" cy="69.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72" cy="77" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="68" cy="71" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="67.5" cy="69.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="59" cy="77" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

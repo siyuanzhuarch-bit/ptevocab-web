@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>盘穴根侯·Ⅱ</title><defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#E9D3B4" stop-opacity="0.6"/><stop offset=".7" stop-color="#C9A27A" stop-opacity="0.2"/><stop offset="1" stop-color="#C9A27A" stop-opacity="0"/></radialGradient><style>#cp *{fill:#fff!important;stroke:#fff!important}</style><mask id="cp" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g transform="translate(-0.5 6)"><g transform="translate(64.5 64) scale(0.9) translate(-64.5 -64)"><g>
+    <path d="M38 57L19 36L23 19L36 24L43 39L48 24L57 16L64 32L73 16L84 25L88 39L95 24L108 19L111 37L92 57Z" fill="#91BE8C"/>
+    <path d="M41 77L20 90L18 108L35 103L41 112L54 105L63 96L74 106L87 112L93 102L111 107L106 89L89 77Z" fill="#8D724D"/>
+    <path d="M31 61L49 44L78 43L96 60L104 80L91 97L66 107L40 99L25 83Z" fill="#CFAD72"/>
+    <path d="M41 84L52 87L64 81L76 87L88 83L82 94L65 101L47 94Z" fill="#EFDAA2"/>
+    <path d="M58 48L64 43L71 48L64 54Z" fill="#FFF0C9"/>
+    <ellipse cx="49" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 62L50 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 62L78 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="74" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g></mask><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8E6A48" stop-opacity=".25"/></linearGradient></defs><circle cx="64" cy="70" r="50" fill="url(#au)"/><path d="M44.7 55.7L23.7 48L16.3 68.2L27.3 80.9L44.7 75.7Z" fill="#C9A27A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 83.3 55.7 L 104.3 48 L 111.7 68.2 L 100.7 80.9 L 83.3 75.7 Z" fill="#C9A27A" stroke="#282538" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M25.5 58.1L31 72" fill="none" stroke="#8E6A48" stroke-width="2.4"/><path d="M 102.5 58.1 L 97 72" fill="none" stroke="#8E6A48" stroke-width="2.4"/><path d="M54 38.8L55 17.6L59 11.4L63 17.6L64 38.8Z" fill="#B9E6F2" stroke="#282538" stroke-width="2.6" stroke-linejoin="round"/><path d="M64 38.8L65 14.9L69 7L73 14.9L74 38.8Z" fill="#B9E6F2" stroke="#282538" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(-0.5 6)"><g transform="translate(64.5 64) scale(0.9) translate(-64.5 -64)"><g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 57L19 36L23 19L36 24L43 39L48 24L57 16L64 32L73 16L84 25L88 39L95 24L108 19L111 37L92 57Z" fill="#91BE8C"/>
+    <path d="M41 77L20 90L18 108L35 103L41 112L54 105L63 96L74 106L87 112L93 102L111 107L106 89L89 77Z" fill="#8D724D"/>
+    <path d="M31 61L49 44L78 43L96 60L104 80L91 97L66 107L40 99L25 83Z" fill="#CFAD72"/>
+    <path d="M41 84L52 87L64 81L76 87L88 83L82 94L65 101L47 94Z" fill="#EFDAA2"/>
+    <path d="M58 48L64 43L71 48L64 54Z" fill="#FFF0C9"/>
+    <ellipse cx="49" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 62L50 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="74" rx="3.3" ry="1.6" fill="#FFF0C9" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="68" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="66.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 62L78 60" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="74" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g></g></g><g mask="url(#cp)"><path d="M37.2 74.3L41.4 83.8L38.1 92.5" fill="none" stroke="#8E6A48" stroke-width="2.6" opacity=".6"/><circle cx="47.3" cy="101.1" r="3" fill="#8E6A48" opacity=".45"/><path d="M74 74.3L78.2 83.8L74.9 92.5" fill="none" stroke="#8E6A48" stroke-width="2.6" opacity=".6"/><circle cx="84.1" cy="101.1" r="3" fill="#8E6A48" opacity=".45"/></g></svg>

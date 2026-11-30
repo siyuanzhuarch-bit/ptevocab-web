@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>余闪织皇</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 69L21 92L27 107L49 103L65 113L82 101L103 106L109 92L93 72Z" fill="#8353A8"/>
+    <path d="M39 62L15 43L20 30L36 38L28 18L46 22L53 39L64 14L77 39L86 20L105 19L98 38L111 30L115 44L93 64Z" fill="#F7B666"/>
+    <path d="M34 68L41 46L63 37L86 46L96 69L85 94L64 105L42 95Z" fill="#BF84DB"/>
+    <path d="M46 87L64 77L81 88L75 96L64 100L53 96Z" fill="#E7B2EF"/>
+    <path d="M60 46L64 41L68 46L64 52Z" fill="#FFF0C4"/>
+    <ellipse cx="49" cy="71" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M50.5 66Q53 61.5 55.5 66" fill="none" stroke-width="2.3"/>
+    <ellipse cx="77" cy="71" rx="3.3" ry="1.6" fill="#FFF0C4" stroke="none" opacity=".83"/>
+    <path d="M70.5 66Q73 61.5 75.5 66" fill="none" stroke-width="2.3"/>
+    <path d="M60.4 70L63 71.7L65.6 70" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

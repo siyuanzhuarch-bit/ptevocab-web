@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>绒旋貂</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M75 86Q96 77 97 60Q98 48 88 49Q80 51 85 58Q73 58 72 47Q72 31 90 31Q111 30 115 52Q121 87 91 104L75 103Z" fill="#54998C"/>
+    <path d="M33 57L27 37L46 44L60 42L76 31L83 49Q93 57 91 75Q87 100 61 106Q34 108 22 94Q13 83 24 67Z" fill="#8DC59D"/>
+    <path d="M40 95L29 108L49 108L56 101M70 98L80 110L95 104L85 93" fill="none" stroke-width="2.4"/>
+    <path d="M35 79Q57 84 72 75Q73 91 57 94Q44 99 35 90Z" fill="#CAECD0"/>
+    <ellipse cx="43" cy="68" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="47" cy="62" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="46.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="67" cy="68" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="63" cy="62" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="62.5" cy="60.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M52 67Q55 72 58 67" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

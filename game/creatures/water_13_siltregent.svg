@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>洄湾螯王</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M45 89L26 105L18 97L34 82ZM83 87L105 104L114 95L97 81Z" fill="#38869F"/>
+    <path d="M28 79Q12 73 12 58Q11 41 26 35L24 54L35 49L42 64L35 80ZM98 79Q116 73 116 58Q117 41 101 35L104 54L93 49L85 65L92 80Z" fill="#61D8C1"/>
+    <path d="M32 69L42 49L55 39L78 39L89 51L98 73L88 96Q64 110 39 95Z" fill="#65BBCF"/>
+    <path d="M51 51L56 45L64 48L72 45L78 51L70 59H57Z" fill="#A3E3EC"/>
+    <path d="M53 91L64 95L75 91" fill="none" stroke-width="2.4"/>
+    <ellipse cx="49" cy="78" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="72" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M55 66L50 64" fill="none" stroke-width="2.2"/>
+    <ellipse cx="79" cy="78" rx="3.3" ry="1.6" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="75" cy="72" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="74.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M73 66L78 64" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="78" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

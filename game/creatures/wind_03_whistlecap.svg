@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>哨伞菇</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 77L34 95L44 107H83L95 95L86 74Z" fill="#869A52"/>
+    <path d="M47 65Q64 57 81 65L87 92Q83 106 65 107Q44 106 41 93Z" fill="#BFCD72"/>
+    <path d="M15 61Q22 31 54 29Q64 16 73 31Q103 36 113 61Q93 76 64 69Q35 76 15 61Z" fill="#A6D8A0"/>
+    <path d="M28 53Q41 39 57 38L51 46Z" fill="#E4E7AD"/>
+    <path d="M77 47L86 49L89 55L80 54Z" fill="#F8F4D0"/>
+    <ellipse cx="51" cy="84" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M52.5 79Q55 74.5 57.5 79" fill="none" stroke-width="2.3"/>
+    <ellipse cx="77" cy="84" rx="3.3" ry="1.6" fill="#F8F4D0" stroke="none" opacity=".83"/>
+    <path d="M70.5 79Q73 74.5 75.5 79" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 83L64 84.7L66.6 83" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

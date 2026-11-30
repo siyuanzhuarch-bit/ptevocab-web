@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>釉尾鼬</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M81 93Q107 97 113 75Q117 59 102 49Q104 62 94 67L81 65Z" fill="#A94961"/>
+    <path d="M25 52L28 30L45 41L69 40L84 27L89 56Q99 68 90 85Q81 103 49 102Q22 101 19 84Q12 66 25 52Z" fill="#ED716F"/>
+    <path d="M26 77Q52 88 79 74Q78 91 63 96H42Q31 94 26 77Z" fill="#FFB9A2"/>
+    <path d="M89 85Q99 81 105 71Q107 84 96 90Z" fill="#F3AE50"/>
+    <path d="M69 48L76 53" fill="none" stroke-width="2.4"/>
+    <ellipse cx="44" cy="65" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M45.5 60Q48 55.5 50.5 60" fill="none" stroke-width="2.3"/>
+    <ellipse cx="68" cy="65" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M61.5 60Q64 55.5 66.5 60" fill="none" stroke-width="2.3"/>
+    <path d="M53.4 64L56 65.7L58.6 64" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

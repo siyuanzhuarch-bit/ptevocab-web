@@ -1,0 +1,193 @@
+/* 主页面：打开 App 先到这里。闯关、词灵世界、远征、单词表、词书、随身听、计时都从这里进。
+   它是最底层的一页：单词表在它下面；从单词表按返回会回到这里。其他面板（闯关、词灵…）照常叠在上面。 */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let A=null;
+const gi=(n,st)=>window.CL_WORLD?CL_WORLD.icon(n,'',st):'';
+const SECS=[['ra','RA','fire','#e8613c','朗读'],['fib','FIB','water','#3a8fd8','填空'],['wfd','WFD','wind','#3fb08a','听写'],['sst','SST','thunder','#8a6be0','概括'],['drag','DRAG','earth','#a5753f','拖拽']];
+const CSS=`
+#home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom));touch-action:pan-y}
+#home[hidden]{display:none}
+.pbar{z-index:26}
+.hm-plan{display:flex;align-items:center;width:100%;border:0;border-radius:14px;background:var(--card);padding:10px 12px;margin-top:10px;text-align:left;font:700 13px 'Noto Sans SC',sans-serif;color:var(--ink)}.hm-plan span{margin-left:auto;color:var(--sub);font-size:18px}
+.hm-hero{position:relative;height:250px;background-size:cover;background-position:center 65%;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 0;overflow:hidden}
+.hm-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.hm-top{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.hm-title{font:900 26px "Noto Sans SC",sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.35);flex:1;letter-spacing:1px}
+.hm-title small{font:600 12px "Noto Sans SC",sans-serif;opacity:.9;margin-left:6px;letter-spacing:0}
+.hm-res{display:flex;gap:5px}
+.hm-res span{background:rgba(0,0,0,.32);border-radius:12px;padding:3px 8px;font:700 12.5px Inter,"Noto Sans SC",sans-serif;display:flex;align-items:center;gap:3px;backdrop-filter:blur(4px)}
+.hm-greet{position:relative;z-index:1;margin-top:6px;font:600 14px "Noto Sans SC",sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hm-parade{position:absolute;left:0;right:0;bottom:34px;height:86px;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:2px}
+.hm-parade div{width:64px;text-align:center;animation:hmHop 2.4s var(--d) ease-in-out infinite}
+.hm-parade img{width:64px;height:64px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
+.hm-parade b{display:block;font:800 10px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.hm-parade .egg{font:600 13px "Noto Sans SC",sans-serif;color:#fff;text-shadow:0 1px 4px #000;width:auto;animation:none;padding-bottom:20px}
+.hm-wrap{padding:0 12px;position:relative;z-index:2;margin-top:-26px}
+.hm-big{width:100%;border:none;border-radius:22px;padding:16px 16px 14px;color:#fff;text-align:left;background:linear-gradient(135deg,#6a3fd0,#b8429e 60%,#f0754a);box-shadow:0 10px 24px rgba(106,63,208,.35);display:block;position:relative;overflow:hidden}
+.hm-big .t{font:900 26px "Noto Sans SC",sans-serif;display:flex;align-items:center;gap:8px}
+.hm-big .t .gi{font-size:30px}
+.hm-big .s{font:600 13.5px "Noto Sans SC",sans-serif;opacity:.95;margin-top:4px}
+.hm-big .go{position:absolute;right:14px;top:16px;background:#fff;color:#6a3fd0;border-radius:18px;padding:7px 14px;font:800 15px "Noto Sans SC",sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.2);animation:hmPulse 1.8s infinite}
+.hm-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font:600 11.5px "Noto Sans SC",sans-serif}
+.hm-bar{height:7px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:3px}.hm-bar i{display:block;height:100%;background:#fff}
+.hm-big::before{content:'';position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hm-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hm-card{border:none;border-radius:18px;min-height:120px;padding:12px;color:#fff;text-align:left;background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:flex-end}
+.hm-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(rgba(0,0,0,0) 20%,rgba(0,0,0,.62))}
+.hm-card>*{position:relative}
+.hm-card .t{font:900 19px "Noto Sans SC",sans-serif;display:flex;align-items:center;gap:6px}
+.hm-card .s{font:600 12px "Noto Sans SC",sans-serif;opacity:.95;margin-top:2px;line-height:1.4}
+.hm-card .dot{position:absolute;top:10px;right:10px;background:#e0412f;color:#fff;border-radius:10px;padding:1px 7px;font:800 11px "Noto Sans SC",sans-serif}
+.hm-h{font:800 16px "Noto Sans SC",sans-serif;margin:18px 2px 8px;display:flex;align-items:center;gap:6px}.hm-h small{font-weight:500;color:var(--sub);font-size:12px}
+.hm-secs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hm-sec{border:none;border-radius:16px;padding:10px 2px 8px;color:#fff;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.hm-sec .gi{font-size:24px}
+.hm-sec b{display:block;font:900 15px Inter,sans-serif;margin-top:2px}
+.hm-sec small{display:block;font:600 10.5px "Noto Sans SC",sans-serif;opacity:.95}
+.hm-sec .pg{height:4px;border-radius:2px;background:rgba(255,255,255,.35);margin:5px 8px 0;overflow:hidden}.hm-sec .pg i{display:block;height:100%;background:#fff}
+.hm-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hm-t{border:none;border-radius:16px;background:var(--card);color:var(--ink);padding:12px 2px 10px;text-align:center;font:700 13px "Noto Sans SC",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
+.hm-t .gi{font-size:28px;display:block;margin:0 auto 4px}
+.hm-t small{display:block;font:500 10.5px "Noto Sans SC",sans-serif;color:var(--sub);margin-top:1px}
+.hm-t .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:4px;background:#e0412f}
+.hm-strip{margin-top:10px;border-radius:16px;background:var(--card);padding:12px;display:flex;align-items:center;gap:10px;border:none;width:100%;text-align:left;color:var(--ink);font:500 13.5px/1.5 "Noto Sans SC",sans-serif}
+.hm-strip .gi{font-size:30px;flex:none}
+.hm-strip b{font-size:15px}
+.hm-foot{text-align:center;color:var(--sub);font-size:11.5px;margin:18px 0 6px}
+.hb.hm-btn{padding:0 10px}
+.hm-help{border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25);color:#fff;border-radius:16px;height:32px;padding:0 12px;font:700 13px "Noto Sans SC",sans-serif}
+.hm-greet b{color:#ffe38a}
+.hm-step{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:18px;background:var(--card);color:var(--ink);padding:12px;margin-bottom:8px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
+.hm-step.hot{box-shadow:0 0 0 2px #e0a21b,0 4px 12px rgba(224,162,27,.25)}
+.hm-step .no{position:absolute;left:8px;top:6px;font:800 10px Inter,sans-serif;color:var(--sub)}
+.hm-step .ic{font-size:30px;width:44px;text-align:center}
+.hm-step .tx{flex:1;display:flex;flex-direction:column}.hm-step b{font:800 17px "Noto Sans SC",sans-serif}.hm-step small{font-size:12.5px;color:var(--sub);margin-top:1px}.hm-step em{font-style:normal;font:700 12px "Noto Sans SC",sans-serif;color:#c07a10;margin-top:3px}
+.hm-step .ar{font-size:24px;color:var(--sub)}
+.hm-more{width:100%;border:1px dashed var(--line);background:none;color:var(--sub);border-radius:14px;height:42px;font:600 14px "Noto Sans SC",sans-serif;margin:4px 0 10px}
+.hm-guide{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9400;background:rgba(15,10,30,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.hm-gbox{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 18px 16px;width:min(340px,100%);text-align:center;animation:hmPulse .4s 1}
+.hm-gi{font-size:54px}.hm-gt{font:900 22px "Noto Sans SC",sans-serif;margin-top:4px}.hm-gd{font-size:14.5px;line-height:1.65;color:var(--sub);margin-top:8px;text-align:left}.hm-gd b{color:var(--ink)}
+.hm-gdots{margin:12px 0}.hm-gdots i{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--line);margin:0 3px}.hm-gdots i.on{background:var(--blue);width:18px}
+.hm-grow{display:flex;gap:8px}.hm-grow button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans SC",sans-serif}.hm-grow button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+@keyframes hmHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+`;
+function greet(){const h=new Date().getHours();return h<5?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好'}
+/* ---------- automatic study timer: counts while the app is on screen and you touched it within the last 2 minutes ---------- */
+const IDLE=120000;let lastAct=Date.now(),tickAt=Date.now();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function studyGet(){const v=A.LS.get('pte-study-auto',null);return v&&v.d===today()?v:{d:today(),ms:0}}
+function studyTick(){const now=Date.now(),dt=now-tickAt;tickAt=now;
+  // 2.9.2: a battle on screen (expedition fights, boss turns, replays) counts as studying even without touches: the
+  // waves come with questions and the player is watching the words fly
+  const watching=!!document.querySelector('.gm-combat,.gm-arena');
+  if(document.visibilityState!=='visible'||(!watching&&now-lastAct>IDLE)||dt>30000||dt<=0)return;
+  const v=studyGet();v.ms+=dt;A.LS.set('pte-study-auto',v);drawClock(v.ms)}
+const fmtMin=ms=>{const m=Math.floor(ms/60000);return m<60?`${m} 分钟`:`${Math.floor(m/60)} 小时 ${m%60} 分`};
+function drawClock(ms){const m=Math.floor(ms/60000),sh=m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分';document.querySelectorAll('[data-studyclock]').forEach(e=>e.textContent=e.dataset.studyclock==='s'?sh:fmtMin(ms))}
+/* ---------- first-run guide ---------- */
+const GUIDE=[
+  ['⚔️','闯关 = 做题','每题看英文选中文（偶尔换成听音、拼字母、填空）。答对就攻击词魔，10 题过一关，开宝箱。<br><b>这是主要的学习方式，每天从这里开始。</b>'],
+  ['🐾','答题养词灵','答对会给你的词灵加经验，每 8 题抓一只新词灵，每 4 题得 1 把钥匙。练哪个板块，就抓哪种属性。'],
+  ['🗺️','用钥匙去远征','远征是 12 步的冒险：打小怪时每波先答一题，打首领时每回合答题拿灵力再选招式。打赢首领通关。'],
+  ['🎧','随身听挂机','底部的随身听会把单词读给你听。听的时间会让词灵自动推进主线关卡。'],
+];
+function guide(i){
+  i=i||0;const old=document.getElementById('hmGuide');if(old)old.remove();
+  if(i>=GUIDE.length){A.LS.set('pte-home-guide',1);return}
+  const g=GUIDE[i],d=document.createElement('div');d.id='hmGuide';d.className='hm-guide';
+  d.innerHTML=`<div class="hm-gbox"><div class="hm-gi">${g[0]}</div><div class="hm-gt">${g[1]}</div><div class="hm-gd">${g[2]}</div>
+    <div class="hm-gdots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="hm-grow"><button data-gskip>跳过</button><button class="pri" data-gnext>${i===GUIDE.length-1?'开始闯关':'下一步'}</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector('[data-gnext]').onclick=()=>{if(i===GUIDE.length-1){guide(99);QUIZ.open()}else guide(i+1)};
+  d.querySelector('[data-gskip]').onclick=()=>guide(99);
+}
+let moreOpen=false;
+function render(){
+  if(!$('home')||$('home').hidden)return;
+  if(window.PLAN&&window.GAME&&GAME.ready)PLAN.tick(); // pays a goal reward that could not be paid earlier
+  const G=window.GAME&&GAME.homeInfo?GAME.homeInfo():null,Q=window.QUIZ,day=Q&&Q.day?Q.day():{n:0,c:0},st=Q&&Q.stage?Q.stage():{n:1,h:0};
+  const team=window.GAME&&GAME.teamInfo?GAME.teamInfo():[],due=Q&&Q.dueCount?Q.dueCount():0,wrong=Q&&Q.wrongCount?Q.wrongCount():0;
+  const scene=G?G.scene:(window.CL_WORLD?CL_WORLD.sceneURL('fire',1):'none');
+  const D=A.D,known=A.known,chest=(st.chests||[]).length,T=window.PLAN?PLAN.todayInfo():null;
+  const step=(n,ic,t,d,state,key,hot)=>`<button class="hm-step${hot?' hot':''}" data-h="${key}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${d}</small>${state?`<em>${state}</em>`:''}</span><span class="ar">›</span></button>`;
+  let h=`<div class="hm-hero" style="background-image:${scene}">
+    <div class="hm-top"><div class="hm-title">词灵<small>PTE 生词本</small></div><button class="hm-help" data-h="guide">？ 玩法</button></div>
+    <div class="hm-greet">${greet()} · 今天学了 <b data-studyclock>${fmtMin(studyGet().ms)}</b>${day.n?` · 答了 ${day.n} 题`:''}</div>
+    <div class="hm-parade" data-h="team">${team.length?team.map((u,i)=>`<div style="--d:${i*0.25}s"><img src="${u.img}" alt=""><b>Lv${u.lv}</b></div>`).join(''):'<div class="egg">答对第一题，就会有词灵来到这里</div>'}</div>
+  </div><div class="hm-wrap">
+  <button class="hm-big" data-h="quiz"><div class="t">${gi('crossed-swords')}${day.n?'继续闯关':'开始闯关'}</div>
+    <div class="s">${`第 ${st.n} 关 · 再答对 ${10-st.h} 题打倒词魔`}${chest?` · 🎁×${chest}`:''}${due?` · 会穿插 ${due} 个复习词`:''}</div><span class="go">GO ›</span>
+    ${T?`<div class="hm-bars"><div>🎯 今日目标 ${T.n}/${T.target}${T.reached?' ✓':''}<div class="hm-bar"><i style="width:${Math.min(100,T.n/T.target*100)}%"></i></div></div><div>本关 ${st.h}/10<div class="hm-bar"><i style="width:${st.h*10}%"></i></div></div></div>`:''}
+  </button>
+  ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
+  <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
+  <div class="hm-h">接下来可以做</div>
+  ${step(2,'🗺️','远征',G&&G.exp?`进行中：${A.esc(G.exp.region)} 第 ${G.exp.row}/12 步`:'用钥匙出发，边答题边战斗，打首领',G?`钥匙 ${G.keys} 把${G.exp&&G.exp.pending?' · 有选择等你做':''}`:'','exp',G&&(G.keys>=1||G.exp))}
+  ${step(3,'🐾','词灵世界',G?`第 ${G.chapter} 章 ${A.esc(G.region)} · 第 ${G.stage} 关`:'你的词灵、队伍和主线','升级、编队、看图鉴','world',G&&G.attention)}
+  ${step(4,'📖','单词表',`五个板块的全部单词，可以遮中文/遮英文自测`,`${wrong?wrong+' 个错题 · ':''}随身听在底部`,'list')}
+  <button class="hm-more" data-h="more">${moreOpen?'收起更多功能 ▴':'更多功能 ▾'}</button>
+  ${moreOpen?`<div class="hm-secs">${SECS.filter(([t,k])=>!(window.VOCAB&&VOCAB.ready&&(VOCAB.modById(k)||{}).hidden)).map(([t,k,el,c,n])=>{const ws=(D&&D.L[k])||[],kn=ws.filter(w=>known[w]).length,nm=window.VOCAB&&VOCAB.ready?VOCAB.modName(k):(k==='DRAG'?'拖拽':k);return `<button class="hm-sec" data-tab="${t}" style="background:${c}"><b>${A.esc(nm)}</b><small>${ws.length} 词</small><div class="pg"><i style="width:${ws.length?kn/ws.length*100:0}%"></i></div></button>`}).join('')}</div>
+  <div class="hm-g4" style="margin-top:8px">
+    <button class="hm-t" data-h="wrong">${gi('heart-drop','color:#e0574a')}错题本<small>${wrong} 个</small></button>
+    <button class="hm-t" data-h="ins">${gi('rune-stone','color:#6d7a86')}铭刻词<small>${G?G.ins+' 个':''}</small></button>
+    <button class="hm-t" data-h="books">${gi('bookshelf','color:#2f8a5b')}词书·模块<small>新建 改名 增删</small></button>
+    <button class="hm-t" data-h="dict">📖 词典<small>查词 加入模块</small></button>
+    <button class="hm-t" data-tab="roots">${gi('spell-book','color:#9a5fd6')}词根<small>按词根记</small></button>
+    <button class="hm-t" data-h="timer">${gi('hourglass','color:#a5753f')}番茄钟<small>计时提醒</small></button>
+    <button class="hm-t" data-h="team">${gi('guards','color:#3a8fd8')}队伍<small>编队</small></button>
+    <button class="hm-t" data-h="grow">${gi('upgrade','color:#2f9e47')}养成<small>天赋进化</small></button>
+    <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
+    <button class="hm-t" data-h="sync">☁️ 云同步<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
+  </div>`:''}
+  <div class="hm-foot">词灵 · PTE 生词本 3.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  $('home').innerHTML=h;
+}
+function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}
+function toList(tab){
+  $('home').hidden=true;if(tab)A.setTab(tab);
+  try{history.pushState({sh:'list'},'')}catch(e){}
+}
+function onClick(e){
+  const t=e.target.closest('[data-tab],[data-h]');if(!t)return;
+  if(t.dataset.tab){toList(t.dataset.tab);return}
+  const k=t.dataset.h,G=window.GAME;
+  if(k==='guide'){guide(0);return}
+  if(k==='plan'){if(window.PLAN)PLAN.openSheet(render);return}
+  if(k==='more'){moreOpen=!moreOpen;render();return}
+  if(k==='list'){toList('ra');return}
+  if(k==='quiz')QUIZ.open();
+  else if(k==='wrong')QUIZ.open('WRONG');
+  else if(k==='ins')QUIZ.open('INS');
+  else if(k==='books')window.VOCAB&&VOCAB.openManager();
+  else if(k==='dict')window.DICT&&DICT.open('');
+  else if(k==='timer')A.tOpen();
+  else if(k==='settings')A.openSettings();
+  else if(k==='sync'){if(window.SYNC)SYNC.open();return}
+  else if(k==='play'){const b=$('pPlay');if(b)b.click();setTimeout(render,300)}
+  else if(G&&G.open)G.open(k==='exp'?'exp':k==='team'?'team':k==='dex'?'dex':k==='grow'?'grow':k==='lab'?'lab':'world');
+}
+function init(){
+  A=window.PTE;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='home';document.body.appendChild(d);
+  d.addEventListener('click',onClick);
+  // header button on the word list
+  const hb=document.createElement('button');hb.className='hb hm-btn';hb.id='hmOpen';hb.textContent='🏠';hb.setAttribute('aria-label','主页');
+  const hbs=document.querySelector('header .hbs');if(hbs)hbs.insertBefore(hb,hbs.firstChild);
+  hb.onclick=()=>{if(history.state&&history.state.sh==='list'){try{history.back();return}catch(e){}}show()};
+  window.addEventListener('popstate',e=>{const s=e.state||{};if(!s.sh){if($('home').hidden)show();else render()}});
+  for(const ev of ['pte-game-change','pte-answer','vocab-ready','vocab-mods'])window.addEventListener(ev,()=>setTimeout(render,50));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
+  // start on the home page unless the app was opened on a specific list (#tab)
+  if(history.state&&history.state.sh==='list'){d.hidden=true}else show();
+  for(const ev of ['pointerdown','keydown','scroll','touchstart'])document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
+  setInterval(studyTick,5000);document.addEventListener('visibilitychange',()=>{tickAt=Date.now()});
+  if(!A.LS.get('pte-home-guide',0))setTimeout(()=>guide(0),600);
+}
+window.HOME={show,render,studyMs:()=>studyGet().ms,guide};
+if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
+})();

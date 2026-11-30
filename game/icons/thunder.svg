@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>雷</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 5L10 28H21L18 43L38 19H26L30 5Z" fill="#F3CF67"/>
+    <path d="M29 12H35M33 35H39" fill="none" stroke="#8866C5"/>
+  </g>
+</svg>

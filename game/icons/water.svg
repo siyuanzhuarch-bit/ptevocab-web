@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>水</title>
+  <g stroke="#282538" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 6Q17 14 11 23Q5 33 14 40Q24 47 34 40Q43 33 37 23Q31 14 24 6Z" fill="#7BCCDE"/>
+    <path d="M16 28Q14 34 19 37" fill="none" stroke="#E5FAFC"/>
+  </g>
+</svg>

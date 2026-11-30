@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>炭圈虫</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M27 90Q22 99 31 104H89Q106 103 109 89L103 75Z" fill="#A84939"/>
+    <path d="M70 84Q58 104 35 94Q12 84 19 57Q23 37 44 34Q69 28 79 55L92 75Z" fill="#F68E51"/>
+    <path d="M61 72Q58 90 39 82Q26 76 31 61Q37 46 51 52Q60 57 53 67Q49 71 44 67" fill="none" stroke-width="2.4"/>
+    <path d="M64 87L64 62Q63 42 79 43Q98 43 102 57L105 82Q95 94 64 87Z" fill="#F68E51"/>
+    <path d="M87 45Q84 33 96 26Q102 36 95 48Z" fill="#F8BD49"/>
+    <ellipse cx="70" cy="67" rx="3.3" ry="1.6" fill="#FFF0BB" stroke="none" opacity=".83"/>
+    <ellipse cx="74" cy="61" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="73.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="92" cy="67" rx="3.3" ry="1.6" fill="#FFF0BB" stroke="none" opacity=".83"/>
+    <ellipse cx="88" cy="61" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="87.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M78 66Q81 71 84 66" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

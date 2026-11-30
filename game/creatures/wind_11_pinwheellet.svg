@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>风轮螺</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M29 86L21 104L42 104L53 95ZM77 94L89 109L106 104L98 90Z" fill="#54998C"/>
+    <path d="M57 37Q31 15 25 24L27 45L13 58L29 69L20 96L44 92L55 108L73 87L95 96L96 69L114 56L97 43L104 24L80 31L68 15Z" fill="#B8D788"/>
+    <path d="M44 75Q33 67 39 50Q47 33 67 39Q88 43 87 59Q106 63 105 82Q106 105 81 107Q55 108 44 94Z" fill="#8DC59D"/>
+    <path d="M46 62Q43 50 58 48Q72 47 73 58Q75 65 65 68Q56 69 55 61" fill="none" stroke-width="2.4"/>
+    <ellipse cx="66" cy="84" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="70" cy="78" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="69.5" cy="76.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="90" cy="84" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="86" cy="78" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="85.5" cy="76.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M75 83Q78 88 81 83" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

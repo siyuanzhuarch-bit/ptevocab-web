@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>曦钟灵</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 31L64 14L69 31L84 21L84 37L103 35L98 49L114 56L102 68L111 83L94 85L93 104L76 97L64 113L52 97L34 105L32 87L16 84L25 68L13 55L30 49L25 33L44 37L43 21Z" fill="#F3AE50"/>
+    <path d="M39 82L35 99L51 107L64 97L79 107L94 98L89 81Z" fill="#A94961"/>
+    <path d="M39 44Q63 25 90 46L100 74L91 86Q64 102 37 87L28 73Z" fill="#ED716F"/>
+    <path d="M34 75Q62 89 94 75L89 85Q61 99 38 85Z" fill="#FFB9A2"/>
+    <path d="M60 39L64 35L68 39L64 43Z" fill="#FFE6BB"/>
+    <ellipse cx="50" cy="65" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M51.5 60Q54 55.5 56.5 60" fill="none" stroke-width="2.3"/>
+    <ellipse cx="78" cy="65" rx="3.3" ry="1.6" fill="#FFE6BB" stroke="none" opacity=".83"/>
+    <path d="M71.5 60Q74 55.5 76.5 60" fill="none" stroke-width="2.3"/>
+    <path d="M61.4 64L64 65.7L66.6 64" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

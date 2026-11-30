@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>墨水母</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M44 84Q38 100 46 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M57 84Q51 100 59 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M71 84Q65 100 73 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#282538" stroke-width="7.5"/>
+    <path d="M84 84Q78 100 86 112" fill="none" stroke="#ACE1DB" stroke-width="3.2"/>
+    <path d="M91.8 61.0Q96.0 66.0 97.0 71.0Q98.0 75.9 94.0 80.2Q90.0 84.4 84.1 87.2Q78.1 90.0 71.0 91.0Q64.0 92.0 57.0 91.0Q49.9 90.0 43.9 87.2Q38.0 84.4 34.0 80.2Q30.0 75.9 31.0 71.0Q32.0 66.0 36.2 61.0Q40.3 56.1 43.1 51.8Q45.9 47.6 50.1 44.8Q54.2 42.0 59.1 41.0Q64.0 40.0 68.9 41.0Q73.8 42.0 77.9 44.8Q82.1 47.6 84.9 51.8Q87.7 56.1 91.8 61.0Z" fill="#65BBCF"/>
+    <path d="M64 46L70 52L64 58L58 52Z" fill="#7B9ADF" stroke-width="2.6"/>
+    <ellipse cx="56.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="52.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="51.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="72.0" cy="68.0" rx="3.30" ry="1.60" fill="#D9FAFE" stroke="none" opacity=".83"/>
+    <ellipse cx="76.0" cy="62.0" rx="2.10" ry="3.60" fill="#282538" stroke="none"/>
+    <ellipse cx="75.5" cy="60.9" rx="0.60" ry="0.75" fill="#FFF7DE" stroke="none"/>
+    <path d="M59.0 69.0Q61.5 72.0 64.0 69.0Q66.5 72.0 69.0 69.0" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

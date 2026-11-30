@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>壤团仔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 86L30 102L48 107L58 97ZM76 95L85 107L101 102L95 88Z" fill="#95674E"/>
+    <path d="M28 61L40 44L58 38L80 41L96 54L105 77L96 97L75 107L48 104L28 92L21 77Z" fill="#D1A27B"/>
+    <path d="M63 43L53 31L39 30Q34 14 52 17Q64 20 67 33Q74 19 92 20L86 33L74 42Z" fill="#AFC77F"/>
+    <path d="M35 84L47 81L54 92L44 99L35 94Z" fill="#F0CBA5"/>
+    <ellipse cx="51" cy="78" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="55" cy="72" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="54.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="77" cy="78" rx="3.3" ry="1.6" fill="#FFE4B5" stroke="none" opacity=".83"/>
+    <ellipse cx="73" cy="72" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="72.5" cy="70.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M61 77Q64 82 67 77" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

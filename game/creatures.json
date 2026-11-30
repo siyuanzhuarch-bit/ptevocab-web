@@ -1,0 +1,1902 @@
+[
+ {
+  "id": "fire_01",
+  "name": "窑咬仔",
+  "nameEn": "Kilnibble",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_01_kilnibble.svg",
+  "base": {
+   "atk": 13,
+   "hp": 58,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "kiln_guard",
+  "desc": "把难词烤成暖乎乎的词块。"
+ },
+ {
+  "id": "fire_02",
+  "name": "炭圈虫",
+  "nameEn": "Cindercoil",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_02_cindercoil.svg",
+  "base": {
+   "atk": 14,
+   "hp": 52,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.085,
+   "hp": 1.08
+  },
+  "skill": "burn",
+  "desc": "把听来的音节卷在壳上。"
+ },
+ {
+  "id": "fire_03",
+  "name": "灯芯芽",
+  "nameEn": "Wicksprig",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_03_wicksprig.svg",
+  "base": {
+   "atk": 12,
+   "hp": 60,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.079,
+   "hp": 1.087
+  },
+  "skill": "heat_rush",
+  "desc": "听见重音时会抖亮叶尖。"
+ },
+ {
+  "id": "fire_04",
+  "name": "爆栗团",
+  "nameEn": "Umberpop",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_04_umberpop.svg",
+  "base": {
+   "atk": 14,
+   "hp": 53,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.086,
+   "hp": 1.08
+  },
+  "skill": "flash_flare",
+  "desc": "背熟一个词就啪地开瓣。"
+ },
+ {
+  "id": "fire_05",
+  "name": "暖涡仔",
+  "nameEn": "Emberwhorl",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_05_emberwhorl.svg",
+  "base": {
+   "atk": 12,
+   "hp": 65,
+   "spd": 9
+  },
+  "growth": {
+   "atk": 1.08,
+   "hp": 1.088
+  },
+  "skill": "kindle",
+  "desc": "把记混的词分进两道暖流。"
+ },
+ {
+  "id": "fire_06",
+  "name": "暖盏蛾",
+  "nameEn": "Lanterlum",
+  "element": "fire",
+  "rarity": 2,
+  "img": "creatures/fire_06_lanterlum.svg",
+  "base": {
+   "atk": 16,
+   "hp": 63,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.089,
+   "hp": 1.088
+  },
+  "skill": "warm_veil",
+  "desc": "用腹灯给生词照亮小路。"
+ },
+ {
+  "id": "fire_07",
+  "name": "炉鳍鱼",
+  "nameEn": "Forgefin",
+  "element": "fire",
+  "rarity": 2,
+  "img": "creatures/fire_07_forgefin.svg",
+  "base": {
+   "atk": 17,
+   "hp": 63,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.086
+  },
+  "skill": "fin_flare",
+  "desc": "甩尾时会抖落多余音节。"
+ },
+ {
+  "id": "fire_08",
+  "name": "灰囊獾",
+  "nameEn": "Ashpocket",
+  "element": "fire",
+  "rarity": 2,
+  "img": "creatures/fire_08_ashpocket.svg",
+  "base": {
+   "atk": 14,
+   "hp": 78,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.084,
+   "hp": 1.093
+  },
+  "skill": "ash_lash",
+  "desc": "肚兜里收着没记牢的词。"
+ },
+ {
+  "id": "fire_09",
+  "name": "釉尾鼬",
+  "nameEn": "Glazetail",
+  "element": "fire",
+  "rarity": 2,
+  "img": "creatures/fire_09_glazetail.svg",
+  "base": {
+   "atk": 15,
+   "hp": 70,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "glaze_burst",
+  "desc": "亮尾在复习结束时变暖。"
+ },
+ {
+  "id": "fire_10",
+  "name": "熔盏花",
+  "nameEn": "Crucibloom",
+  "element": "fire",
+  "rarity": 3,
+  "img": "creatures/fire_10_crucibloom.svg",
+  "base": {
+   "atk": 19,
+   "hp": 74,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.093,
+   "hp": 1.09
+  },
+  "skill": "melt_glow",
+  "desc": "花心按每个音节亮一次。"
+ },
+ {
+  "id": "fire_11",
+  "name": "炉跃螽",
+  "nameEn": "Hearthhopper",
+  "element": "fire",
+  "rarity": 3,
+  "img": "creatures/fire_11_hearthhopper.svg",
+  "base": {
+   "atk": 17,
+   "hp": 87,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.095
+  },
+  "skill": "kiln_leap",
+  "desc": "用敲击节拍提醒词的重音。"
+ },
+ {
+  "id": "fire_12",
+  "name": "曦钟灵",
+  "nameEn": "Solarchime",
+  "element": "fire",
+  "rarity": 4,
+  "img": "creatures/fire_12_solarchime.svg",
+  "base": {
+   "atk": 21,
+   "hp": 91,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "dawn_bell",
+  "desc": "用一圈暖光守住长词尾音。"
+ },
+ {
+  "id": "fire_13",
+  "name": "炉幕织皇",
+  "nameEn": "Mantleloom",
+  "element": "fire",
+  "rarity": 5,
+  "img": "creatures/fire_13_mantleloom.svg",
+  "base": {
+   "atk": 23,
+   "hp": 119,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.097,
+   "hp": 1.099
+  },
+  "skill": "furnace_veil",
+  "desc": "用火帘隔开相似词的回音。"
+ },
+ {
+  "id": "fire_14",
+  "name": "煅词窑王",
+  "nameEn": "Smeltermaw",
+  "element": "fire",
+  "rarity": 5,
+  "img": "creatures/fire_14_smeltermaw.svg",
+  "base": {
+   "atk": 25,
+   "hp": 107,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.099,
+   "hp": 1.096
+  },
+  "skill": "kiln_blaze",
+  "desc": "把散开的词块熔成一炉。"
+ },
+ {
+  "id": "fire_15",
+  "name": "烙纹壳卫",
+  "nameEn": "Brandcarapace",
+  "element": "fire",
+  "rarity": 5,
+  "img": "creatures/fire_15_brandcarapace.svg",
+  "base": {
+   "atk": 22,
+   "hp": 130,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.095,
+   "hp": 1.101
+  },
+  "skill": "brand_rage",
+  "desc": "壳上每条烙痕都是一道题。"
+ },
+ {
+  "id": "water_01",
+  "name": "露汲仔",
+  "nameEn": "Dewfetch",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_01_dewfetch.svg",
+  "base": {
+   "atk": 12,
+   "hp": 62,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "dewdrop",
+  "desc": "用小勺接住清晨的漏词。"
+ },
+ {
+  "id": "water_02",
+  "name": "醒石鳐",
+  "nameEn": "Pebblewake",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_02_pebblewake.svg",
+  "base": {
+   "atk": 13,
+   "hp": 56,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.085,
+   "hp": 1.08
+  },
+  "skill": "still_surface",
+  "desc": "从池底捎来昨天的错词。"
+ },
+ {
+  "id": "water_03",
+  "name": "漱流鹭",
+  "nameEn": "Siplume",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_03_siplume.svg",
+  "base": {
+   "atk": 11,
+   "hp": 64,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.079,
+   "hp": 1.087
+  },
+  "skill": "salt_current",
+  "desc": "用水纹记下容易漏掉的尾音。"
+ },
+ {
+  "id": "water_04",
+  "name": "泡绒团",
+  "nameEn": "Bubbleburr",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_04_bubbleburr.svg",
+  "base": {
+   "atk": 13,
+   "hp": 57,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.086,
+   "hp": 1.08
+  },
+  "skill": "brine_snap",
+  "desc": "遇到生词就多吐一个泡。"
+ },
+ {
+  "id": "water_05",
+  "name": "潮足仔",
+  "nameEn": "Tidestep",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_05_tidestep.svg",
+  "base": {
+   "atk": 11,
+   "hp": 69,
+   "spd": 9
+  },
+  "growth": {
+   "atk": 1.08,
+   "hp": 1.088
+  },
+  "skill": "tidal_mend",
+  "desc": "每迈一步都复述一个拼写。"
+ },
+ {
+  "id": "water_06",
+  "name": "鳃页鲵",
+  "nameEn": "Gillfolio",
+  "element": "water",
+  "rarity": 2,
+  "img": "creatures/water_06_gillfolio.svg",
+  "base": {
+   "atk": 15,
+   "hp": 67,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.089,
+   "hp": 1.088
+  },
+  "skill": "gill_breath",
+  "desc": "翻动两侧的页鳃筛出近义词。"
+ },
+ {
+  "id": "water_07",
+  "name": "雨线蜗",
+  "nameEn": "Rainspool",
+  "element": "water",
+  "rarity": 2,
+  "img": "creatures/water_07_rainspool.svg",
+  "base": {
+   "atk": 16,
+   "hp": 67,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.086
+  },
+  "skill": "rain_thread",
+  "desc": "把零散释义缠成一根雨线。"
+ },
+ {
+  "id": "water_08",
+  "name": "霜筏豚",
+  "nameEn": "Frostfloat",
+  "element": "water",
+  "rarity": 2,
+  "img": "creatures/water_08_frostfloat.svg",
+  "base": {
+   "atk": 13,
+   "hp": 82,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.084,
+   "hp": 1.093
+  },
+  "skill": "frost_mend",
+  "desc": "冻住易错词等下一轮融化。"
+ },
+ {
+  "id": "water_09",
+  "name": "井纹蚌",
+  "nameEn": "Wellpurl",
+  "element": "water",
+  "rarity": 2,
+  "img": "creatures/water_09_wellpurl.svg",
+  "base": {
+   "atk": 14,
+   "hp": 74,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "deep_siphon",
+  "desc": "把读过的单词扣进贝壳里。"
+ },
+ {
+  "id": "water_10",
+  "name": "礁笔海马",
+  "nameEn": "Reefquill",
+  "element": "water",
+  "rarity": 3,
+  "img": "creatures/water_10_reefquill.svg",
+  "base": {
+   "atk": 18,
+   "hp": 78,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.093,
+   "hp": 1.09
+  },
+  "skill": "reef_sip",
+  "desc": "用软笔描一遍听到的词。"
+ },
+ {
+  "id": "water_11",
+  "name": "棱浪鲸",
+  "nameEn": "Prismswell",
+  "element": "water",
+  "rarity": 3,
+  "img": "creatures/water_11_prismswell.svg",
+  "base": {
+   "atk": 16,
+   "hp": 91,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.095
+  },
+  "skill": "wave_soothe",
+  "desc": "在背脊上折出五种元音。"
+ },
+ {
+  "id": "water_12",
+  "name": "月汊灵",
+  "nameEn": "Moonestuary",
+  "element": "water",
+  "rarity": 4,
+  "img": "creatures/water_12_moonestuary.svg",
+  "base": {
+   "atk": 20,
+   "hp": 95,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "moon_tide",
+  "desc": "让混在一起的韵尾各归一支。"
+ },
+ {
+  "id": "water_13",
+  "name": "洄湾螯王",
+  "nameEn": "Siltregent",
+  "element": "water",
+  "rarity": 5,
+  "img": "creatures/water_13_siltregent.svg",
+  "base": {
+   "atk": 22,
+   "hp": 123,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.097,
+   "hp": 1.099
+  },
+  "skill": "claw_clamp",
+  "desc": "从深泥里翻出最顽固的错词。"
+ },
+ {
+  "id": "water_14",
+  "name": "琉潮巨魟",
+  "nameEn": "Glassundertow",
+  "element": "water",
+  "rarity": 5,
+  "img": "creatures/water_14_glassundertow.svg",
+  "base": {
+   "atk": 24,
+   "hp": 111,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.099,
+   "hp": 1.096
+  },
+  "skill": "glass_erode",
+  "desc": "长翼下藏着成串的连读。"
+ },
+ {
+  "id": "water_15",
+  "name": "渊盏母",
+  "nameEn": "Tidegrotto",
+  "element": "water",
+  "rarity": 5,
+  "img": "creatures/water_15_tidegrotto.svg",
+  "base": {
+   "atk": 21,
+   "hp": 134,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.095,
+   "hp": 1.101
+  },
+  "skill": "abyss_cup",
+  "desc": "从伞缘滴下排列整齐的词。"
+ },
+ {
+  "id": "wind_01",
+  "name": "风籽仔",
+  "nameEn": "Seeddraft",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_01_seeddraft.svg",
+  "base": {
+   "atk": 12,
+   "hp": 54,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "lift_off",
+  "desc": "沿着听写的停顿轻轻打转。"
+ },
+ {
+  "id": "wind_02",
+  "name": "翼豆崽",
+  "nameEn": "Glidebean",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_02_glidebean.svg",
+  "base": {
+   "atk": 13,
+   "hp": 48,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.085,
+   "hp": 1.08
+  },
+  "skill": "air_slice",
+  "desc": "贴着句子轻轻滑到末尾。"
+ },
+ {
+  "id": "wind_03",
+  "name": "哨伞菇",
+  "nameEn": "Whistlecap",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_03_whistlecap.svg",
+  "base": {
+   "atk": 11,
+   "hp": 56,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.079,
+   "hp": 1.087
+  },
+  "skill": "cross_breeze",
+  "desc": "字母排齐时吹一声短哨。"
+ },
+ {
+  "id": "wind_04",
+  "name": "苇卷灵",
+  "nameEn": "Reedtwist",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_04_reedtwist.svg",
+  "base": {
+   "atk": 13,
+   "hp": 49,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.086,
+   "hp": 1.08
+  },
+  "skill": "reed_flash",
+  "desc": "把乱序字母顺着苇管吹齐。"
+ },
+ {
+  "id": "wind_05",
+  "name": "浮絮团",
+  "nameEn": "Driftwisp",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_05_driftwisp.svg",
+  "base": {
+   "atk": 11,
+   "hp": 61,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.08,
+   "hp": 1.088
+  },
+  "skill": "fluff_guard",
+  "desc": "把相近的读音吹成一簇小绒。"
+ },
+ {
+  "id": "wind_06",
+  "name": "纸鸢鼯",
+  "nameEn": "Kitedindle",
+  "element": "wind",
+  "rarity": 2,
+  "img": "creatures/wind_06_kitedindle.svg",
+  "base": {
+   "atk": 15,
+   "hp": 59,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.089,
+   "hp": 1.088
+  },
+  "skill": "kite_swoop",
+  "desc": "用尾结记住换气的位置。"
+ },
+ {
+  "id": "wind_07",
+  "name": "折风鸮",
+  "nameEn": "Papergust",
+  "element": "wind",
+  "rarity": 2,
+  "img": "creatures/wind_07_papergust.svg",
+  "base": {
+   "atk": 16,
+   "hp": 59,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.086
+  },
+  "skill": "updraft",
+  "desc": "把长句折成能一口念完的段。"
+ },
+ {
+  "id": "wind_08",
+  "name": "绒旋貂",
+  "nameEn": "Gustpurl",
+  "element": "wind",
+  "rarity": 2,
+  "img": "creatures/wind_08_gustpurl.svg",
+  "base": {
+   "atk": 13,
+   "hp": 74,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.084,
+   "hp": 1.093
+  },
+  "skill": "last_flight",
+  "desc": "绕着长词跑圈直到能拼全。"
+ },
+ {
+  "id": "wind_09",
+  "name": "云舵鹿",
+  "nameEn": "Cloudtiller",
+  "element": "wind",
+  "rarity": 2,
+  "img": "creatures/wind_09_cloudtiller.svg",
+  "base": {
+   "atk": 14,
+   "hp": 66,
+   "spd": 17
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "cloud_helm",
+  "desc": "用岔角给多义词逐个分路。"
+ },
+ {
+  "id": "wind_10",
+  "name": "旋笛鹬",
+  "nameEn": "Flurryflute",
+  "element": "wind",
+  "rarity": 3,
+  "img": "creatures/wind_10_flurryflute.svg",
+  "base": {
+   "atk": 18,
+   "hp": 70,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.093,
+   "hp": 1.09
+  },
+  "skill": "flute_howl",
+  "desc": "用空心喙吹出刚听过的词。"
+ },
+ {
+  "id": "wind_11",
+  "name": "风轮螺",
+  "nameEn": "Pinwheellet",
+  "element": "wind",
+  "rarity": 3,
+  "img": "creatures/wind_11_pinwheellet.svg",
+  "base": {
+   "atk": 16,
+   "hp": 83,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.095
+  },
+  "skill": "gust_wheel",
+  "desc": "每转一格就校对一个字母。"
+ },
+ {
+  "id": "wind_12",
+  "name": "云岬守",
+  "nameEn": "Zephyrcairn",
+  "element": "wind",
+  "rarity": 4,
+  "img": "creatures/wind_12_zephyrcairn.svg",
+  "base": {
+   "atk": 20,
+   "hp": 87,
+   "spd": 17
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "cape_guard",
+  "desc": "让散在高处的音节重新落地。"
+ },
+ {
+  "id": "wind_13",
+  "name": "风涡织魁",
+  "nameEn": "Tempestwhorl",
+  "element": "wind",
+  "rarity": 5,
+  "img": "creatures/wind_13_tempestwhorl.svg",
+  "base": {
+   "atk": 22,
+   "hp": 115,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.097,
+   "hp": 1.099
+  },
+  "skill": "vortex_reel",
+  "desc": "把乱飘的短句织进风眼。"
+ },
+ {
+  "id": "wind_14",
+  "name": "裂云长羽",
+  "nameEn": "Skybraider",
+  "element": "wind",
+  "rarity": 5,
+  "img": "creatures/wind_14_skybraider.svg",
+  "base": {
+   "atk": 24,
+   "hp": 103,
+   "spd": 18
+  },
+  "growth": {
+   "atk": 1.099,
+   "hp": 1.096
+  },
+  "skill": "long_plume",
+  "desc": "每根长羽都藏着一个听写词。"
+ },
+ {
+  "id": "wind_15",
+  "name": "倒流风龟",
+  "nameEn": "Inverturn",
+  "element": "wind",
+  "rarity": 5,
+  "img": "creatures/wind_15_inverturn.svg",
+  "base": {
+   "atk": 21,
+   "hp": 126,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.095,
+   "hp": 1.101
+  },
+  "skill": "backflow",
+  "desc": "逆风游过还没写对的句子。"
+ },
+ {
+  "id": "thunder_01",
+  "name": "跳弧仔",
+  "nameEn": "Sparkpip",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_01_sparkpip.svg",
+  "base": {
+   "atk": 13,
+   "hp": 55,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "static_bite",
+  "desc": "找对释义时短短跳一下。"
+ },
+ {
+  "id": "thunder_02",
+  "name": "咔光螨",
+  "nameEn": "Clickmote",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_02_clickmote.svg",
+  "base": {
+   "atk": 14,
+   "hp": 49,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.085,
+   "hp": 1.08
+  },
+  "skill": "arc_jump",
+  "desc": "认出熟词就用小脚敲一下。"
+ },
+ {
+  "id": "thunder_03",
+  "name": "弧荚虫",
+  "nameEn": "Arcpod",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_03_arcpod.svg",
+  "base": {
+   "atk": 12,
+   "hp": 57,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.079,
+   "hp": 1.087
+  },
+  "skill": "charged_edge",
+  "desc": "把一句话的意群装进荚里。"
+ },
+ {
+  "id": "thunder_04",
+  "name": "鸣锡鼹",
+  "nameEn": "Tinbuzz",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_04_tinbuzz.svg",
+  "base": {
+   "atk": 14,
+   "hp": 50,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.086,
+   "hp": 1.08
+  },
+  "skill": "rebound_arc",
+  "desc": "摘下听漏的词放进锡袋。"
+ },
+ {
+  "id": "thunder_05",
+  "name": "叩铃蜥",
+  "nameEn": "Knockbolt",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_05_knockbolt.svg",
+  "base": {
+   "atk": 12,
+   "hp": 62,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.08,
+   "hp": 1.088
+  },
+  "skill": "storm_clock",
+  "desc": "用尾尖敲出词里的辅音。"
+ },
+ {
+  "id": "thunder_06",
+  "name": "回声晶鹿",
+  "nameEn": "Echoquartz",
+  "element": "thunder",
+  "rarity": 2,
+  "img": "creatures/thunder_06_echoquartz.svg",
+  "base": {
+   "atk": 16,
+   "hp": 60,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.089,
+   "hp": 1.088
+  },
+  "skill": "echo_crack",
+  "desc": "用晶角复响一次猜错的音。"
+ },
+ {
+  "id": "thunder_07",
+  "name": "驰极兔",
+  "nameEn": "Rushdiode",
+  "element": "thunder",
+  "rarity": 2,
+  "img": "creatures/thunder_07_rushdiode.svg",
+  "base": {
+   "atk": 17,
+   "hp": 60,
+   "spd": 14
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.086
+  },
+  "skill": "pole_rush",
+  "desc": "听见句末就收住双耳。"
+ },
+ {
+  "id": "thunder_08",
+  "name": "转电蛛",
+  "nameEn": "Stormspindle",
+  "element": "thunder",
+  "rarity": 2,
+  "img": "creatures/thunder_08_stormspindle.svg",
+  "base": {
+   "atk": 14,
+   "hp": 75,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.084,
+   "hp": 1.093
+  },
+  "skill": "spin_arc",
+  "desc": "把断开的连读缠回同一股。"
+ },
+ {
+  "id": "thunder_09",
+  "name": "离光花灵",
+  "nameEn": "Ionpetal",
+  "element": "thunder",
+  "rarity": 2,
+  "img": "creatures/thunder_09_ionpetal.svg",
+  "base": {
+   "atk": 15,
+   "hp": 67,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "split_light",
+  "desc": "把短暂的注意力收进花瓣。"
+ },
+ {
+  "id": "thunder_10",
+  "name": "响芯犀",
+  "nameEn": "Thunderpith",
+  "element": "thunder",
+  "rarity": 3,
+  "img": "creatures/thunder_10_thunderpith.svg",
+  "base": {
+   "atk": 19,
+   "hp": 71,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.093,
+   "hp": 1.09
+  },
+  "skill": "core_peal",
+  "desc": "记下每个意群最响的一个词。"
+ },
+ {
+  "id": "thunder_11",
+  "name": "线圈鸦",
+  "nameEn": "Coilrook",
+  "element": "thunder",
+  "rarity": 3,
+  "img": "creatures/thunder_11_coilrook.svg",
+  "base": {
+   "atk": 17,
+   "hp": 84,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.095
+  },
+  "skill": "coil_mark",
+  "desc": "羽轴里响着整句听写。"
+ },
+ {
+  "id": "thunder_12",
+  "name": "余闪织皇",
+  "nameEn": "Afterflash",
+  "element": "thunder",
+  "rarity": 4,
+  "img": "creatures/thunder_12_afterflash.svg",
+  "base": {
+   "atk": 21,
+   "hp": 88,
+   "spd": 16
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "after_flash",
+  "desc": "光散后仍能复述上一句话。"
+ },
+ {
+  "id": "thunder_13",
+  "name": "雷塔鸣卫",
+  "nameEn": "Stormbelfry",
+  "element": "thunder",
+  "rarity": 5,
+  "img": "creatures/thunder_13_stormbelfry.svg",
+  "base": {
+   "atk": 23,
+   "hp": 116,
+   "spd": 15
+  },
+  "growth": {
+   "atk": 1.097,
+   "hp": 1.099
+  },
+  "skill": "tower_peal",
+  "desc": "钟声一响就把词序校回来。"
+ },
+ {
+  "id": "thunder_14",
+  "name": "流弧巨螈",
+  "nameEn": "Vaultfulgur",
+  "element": "thunder",
+  "rarity": 5,
+  "img": "creatures/thunder_14_vaultfulgur.svg",
+  "base": {
+   "atk": 25,
+   "hp": 104,
+   "spd": 17
+  },
+  "growth": {
+   "atk": 1.099,
+   "hp": 1.096
+  },
+  "skill": "flow_arc",
+  "desc": "沿着塔壁收集回弹的重音。"
+ },
+ {
+  "id": "thunder_15",
+  "name": "鸣线壳侯",
+  "nameEn": "Staticloom",
+  "element": "thunder",
+  "rarity": 5,
+  "img": "creatures/thunder_15_staticloom.svg",
+  "base": {
+   "atk": 22,
+   "hp": 127,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.095,
+   "hp": 1.101
+  },
+  "skill": "wire_call",
+  "desc": "牵起相隔很远的两个词。"
+ },
+ {
+  "id": "earth_01",
+  "name": "壤团仔",
+  "nameEn": "Loamnub",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_01_loamnub.svg",
+  "base": {
+   "atk": 11,
+   "hp": 67,
+   "spd": 9
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "clay_plate",
+  "desc": "把还不熟的词种进软土。"
+ },
+ {
+  "id": "earth_02",
+  "name": "页岩蹄",
+  "nameEn": "Shaleshoe",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_02_shaleshoe.svg",
+  "base": {
+   "atk": 12,
+   "hp": 61,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.085,
+   "hp": 1.08
+  },
+  "skill": "stone_echo",
+  "desc": "走一步把一个词搬回原位。"
+ },
+ {
+  "id": "earth_03",
+  "name": "苔扣仔",
+  "nameEn": "Mossbutton",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_03_mossbutton.svg",
+  "base": {
+   "atk": 10,
+   "hp": 69,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.079,
+   "hp": 1.087
+  },
+  "skill": "ground_hold",
+  "desc": "熟词压一压就变成一粒苔扣。"
+ },
+ {
+  "id": "earth_04",
+  "name": "掘泥獾",
+  "nameEn": "Digsnout",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_04_digsnout.svg",
+  "base": {
+   "atk": 12,
+   "hp": 62,
+   "spd": 8
+  },
+  "growth": {
+   "atk": 1.086,
+   "hp": 1.08
+  },
+  "skill": "deep_root",
+  "desc": "从错题成堆处拱出冷门词。"
+ },
+ {
+  "id": "earth_05",
+  "name": "陶尘团",
+  "nameEn": "Claypuff",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_05_claypuff.svg",
+  "base": {
+   "atk": 10,
+   "hp": 74,
+   "spd": 7
+  },
+  "growth": {
+   "atk": 1.08,
+   "hp": 1.088
+  },
+  "skill": "clay_flake",
+  "desc": "给拖错位置的词留一个土印。"
+ },
+ {
+  "id": "earth_06",
+  "name": "根篮灵",
+  "nameEn": "Rootcradle",
+  "element": "earth",
+  "rarity": 2,
+  "img": "creatures/earth_06_rootcradle.svg",
+  "base": {
+   "atk": 14,
+   "hp": 72,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.089,
+   "hp": 1.088
+  },
+  "skill": "root_draw",
+  "desc": "把搭配词一起放进根篮。"
+ },
+ {
+  "id": "earth_07",
+  "name": "粉岩羬",
+  "nameEn": "Chalkram",
+  "element": "earth",
+  "rarity": 2,
+  "img": "creatures/earth_07_chalkram.svg",
+  "base": {
+   "atk": 15,
+   "hp": 72,
+   "spd": 10
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.086
+  },
+  "skill": "powder_rock",
+  "desc": "用角尖在石上描一次拼写。"
+ },
+ {
+  "id": "earth_08",
+  "name": "苔印龟",
+  "nameEn": "Lichenstamp",
+  "element": "earth",
+  "rarity": 2,
+  "img": "creatures/earth_08_lichenstamp.svg",
+  "base": {
+   "atk": 12,
+   "hp": 87,
+   "spd": 8
+  },
+  "growth": {
+   "atk": 1.084,
+   "hp": 1.093
+  },
+  "skill": "moss_seal",
+  "desc": "在复习过的词旁盖上苔印。"
+ },
+ {
+  "id": "earth_09",
+  "name": "泥砌蝎",
+  "nameEn": "Siltmason",
+  "element": "earth",
+  "rarity": 2,
+  "img": "creatures/earth_09_siltmason.svg",
+  "base": {
+   "atk": 13,
+   "hp": 79,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "mud_wall",
+  "desc": "把近义词砌成一排土砖。"
+ },
+ {
+  "id": "earth_10",
+  "name": "层岩驹",
+  "nameEn": "Stratahoof",
+  "element": "earth",
+  "rarity": 3,
+  "img": "creatures/earth_10_stratahoof.svg",
+  "base": {
+   "atk": 17,
+   "hp": 83,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.093,
+   "hp": 1.09
+  },
+  "skill": "strata_stand",
+  "desc": "绕着词根踩出一圈浅蹄印。"
+ },
+ {
+  "id": "earth_11",
+  "name": "纹玛瑙刺",
+  "nameEn": "Agatebur",
+  "element": "earth",
+  "rarity": 3,
+  "img": "creatures/earth_11_agatebur.svg",
+  "base": {
+   "atk": 15,
+   "hp": 96,
+   "spd": 9
+  },
+  "growth": {
+   "atk": 1.09,
+   "hp": 1.095
+  },
+  "skill": "new_shoot",
+  "desc": "每层纹路记录一次想起来。"
+ },
+ {
+  "id": "earth_12",
+  "name": "壤庭守",
+  "nameEn": "Orchardvault",
+  "element": "earth",
+  "rarity": 4,
+  "img": "creatures/earth_12_orchardvault.svg",
+  "base": {
+   "atk": 19,
+   "hp": 100,
+   "spd": 12
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "court_soil",
+  "desc": "背上有一小块会呼吸的词田。"
+ },
+ {
+  "id": "earth_13",
+  "name": "阶田石皇",
+  "nameEn": "Terracegolem",
+  "element": "earth",
+  "rarity": 5,
+  "img": "creatures/earth_13_terracegolem.svg",
+  "base": {
+   "atk": 21,
+   "hp": 128,
+   "spd": 11
+  },
+  "growth": {
+   "atk": 1.097,
+   "hp": 1.099
+  },
+  "skill": "terrace_feed",
+  "desc": "按难度把词种在一层层台地。"
+ },
+ {
+  "id": "earth_14",
+  "name": "垒石巨犰",
+  "nameEn": "Morainebrute",
+  "element": "earth",
+  "rarity": 5,
+  "img": "creatures/earth_14_morainebrute.svg",
+  "base": {
+   "atk": 23,
+   "hp": 116,
+   "spd": 13
+  },
+  "growth": {
+   "atk": 1.099,
+   "hp": 1.096
+  },
+  "skill": "rampart_fall",
+  "desc": "把最容易忘的词裹在硬甲里。"
+ },
+ {
+  "id": "earth_15",
+  "name": "盘穴根侯",
+  "nameEn": "Burrowcrown",
+  "element": "earth",
+  "rarity": 5,
+  "img": "creatures/earth_15_burrowcrown.svg",
+  "base": {
+   "atk": 20,
+   "hp": 139,
+   "spd": 9
+  },
+  "growth": {
+   "atk": 1.095,
+   "hp": 1.101
+  },
+  "skill": "coiled_root",
+  "desc": "把旧词从更深的根孔翻出来。"
+ },
+ {
+  "id": "fire_16",
+  "name": "灯芯鼠",
+  "nameEn": "Wickmouse",
+  "element": "fire",
+  "rarity": 1,
+  "img": "creatures/fire_16_wickmouse.svg",
+  "base": {
+   "atk": 12.2,
+   "hp": 54,
+   "spd": 12.0
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "wick_spark",
+  "desc": "尾巴上的小火苗只在你记住一个词时才变亮。"
+ },
+ {
+  "id": "fire_17",
+  "name": "烤栗狸",
+  "nameEn": "Chestnox",
+  "element": "fire",
+  "rarity": 2,
+  "img": "creatures/fire_17_chestnox.svg",
+  "base": {
+   "atk": 15.1,
+   "hp": 68,
+   "spd": 11.9
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "sap_glare",
+  "desc": "把难记的词烤得香香脆脆再递给你。"
+ },
+ {
+  "id": "fire_18",
+  "name": "熔铃龟",
+  "nameEn": "Moltbell",
+  "element": "fire",
+  "rarity": 3,
+  "img": "creatures/fire_18_moltbell.svg",
+  "base": {
+   "atk": 18.3,
+   "hp": 88,
+   "spd": 12.8
+  },
+  "growth": {
+   "atk": 1.092,
+   "hp": 1.093
+  },
+  "skill": "molten_toll",
+  "desc": "背上的铃一响，忘掉的词就会回来。"
+ },
+ {
+  "id": "fire_19",
+  "name": "焰羽雀王",
+  "nameEn": "Pyreplume",
+  "element": "fire",
+  "rarity": 4,
+  "img": "creatures/fire_19_pyreplume.svg",
+  "base": {
+   "atk": 21.1,
+   "hp": 92,
+   "spd": 14.0
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "flame_plume",
+  "desc": "羽毛每燃起一次，就照亮一个长难句。"
+ },
+ {
+  "id": "fire_20",
+  "name": "烛龙幼",
+  "nameEn": "Candlewyrm",
+  "element": "fire",
+  "rarity": 4,
+  "img": "creatures/fire_20_candlewyrm.svg",
+  "base": {
+   "atk": 18.7,
+   "hp": 88,
+   "spd": 14.3
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "crack_mark",
+  "desc": "蜷在烛台里长大，吐出的火能刻字。"
+ },
+ {
+  "id": "water_16",
+  "name": "泡泡蝌",
+  "nameEn": "Bubtad",
+  "element": "water",
+  "rarity": 1,
+  "img": "creatures/water_16_bubtad.svg",
+  "base": {
+   "atk": 11.8,
+   "hp": 54,
+   "spd": 11.2
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "bubble_mend",
+  "desc": "吐出的泡泡里各装着一个单词。"
+ },
+ {
+  "id": "water_17",
+  "name": "墨水母",
+  "nameEn": "Inkjelly",
+  "element": "water",
+  "rarity": 2,
+  "img": "creatures/water_17_inkjelly.svg",
+  "base": {
+   "atk": 15.4,
+   "hp": 76,
+   "spd": 12.6
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "mire_step",
+  "desc": "墨色触须会把敌人的词意搅乱。"
+ },
+ {
+  "id": "water_18",
+  "name": "潮笛獭",
+  "nameEn": "Tidefife",
+  "element": "water",
+  "rarity": 3,
+  "img": "creatures/water_18_tidefife.svg",
+  "base": {
+   "atk": 18.2,
+   "hp": 78,
+   "spd": 13.5
+  },
+  "growth": {
+   "atk": 1.092,
+   "hp": 1.093
+  },
+  "skill": "tide_flute",
+  "desc": "吹一支潮笛，句子就顺着水流排好。"
+ },
+ {
+  "id": "water_19",
+  "name": "珠贝鲸",
+  "nameEn": "Pearlwhale",
+  "element": "water",
+  "rarity": 4,
+  "img": "creatures/water_19_pearlwhale.svg",
+  "base": {
+   "atk": 19.2,
+   "hp": 88,
+   "spd": 14.2
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "chill_mist",
+  "desc": "贝壳里养着一颗会背书的珍珠。"
+ },
+ {
+  "id": "water_20",
+  "name": "雾鳍龙",
+  "nameEn": "Mistfin",
+  "element": "water",
+  "rarity": 4,
+  "img": "creatures/water_20_mistfin.svg",
+  "base": {
+   "atk": 20.3,
+   "hp": 99,
+   "spd": 14.3
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "fog_lock",
+  "desc": "藏在晨雾里，替你挡住相似词的回声。"
+ },
+ {
+  "id": "wind_16",
+  "name": "绒蒲兔",
+  "nameEn": "Puffbun",
+  "element": "wind",
+  "rarity": 1,
+  "img": "creatures/wind_16_puffbun.svg",
+  "base": {
+   "atk": 12.2,
+   "hp": 55,
+   "spd": 12.3
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "puff_hop",
+  "desc": "一吹就散成满天的生词，再一个个落回来。"
+ },
+ {
+  "id": "wind_17",
+  "name": "叶帆蛾",
+  "nameEn": "Leafsail",
+  "element": "wind",
+  "rarity": 2,
+  "img": "creatures/wind_17_leafsail.svg",
+  "base": {
+   "atk": 14.8,
+   "hp": 75,
+   "spd": 13.4
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "leaf_screen",
+  "desc": "翅膀上的叶脉写着词根。"
+ },
+ {
+  "id": "wind_18",
+  "name": "风铃鹭",
+  "nameEn": "Chimeheron",
+  "element": "wind",
+  "rarity": 3,
+  "img": "creatures/wind_18_chimeheron.svg",
+  "base": {
+   "atk": 16.0,
+   "hp": 87,
+   "spd": 12.6
+  },
+  "growth": {
+   "atk": 1.092,
+   "hp": 1.093
+  },
+  "skill": "bell_farewell",
+  "desc": "风一过，它就把读音摇成铃声。"
+ },
+ {
+  "id": "wind_19",
+  "name": "旋叶狐",
+  "nameEn": "Whirlfox",
+  "element": "wind",
+  "rarity": 4,
+  "img": "creatures/wind_19_whirlfox.svg",
+  "base": {
+   "atk": 19.9,
+   "hp": 99,
+   "spd": 14.6
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "headwind",
+  "desc": "尾巴卷起的旋风能把词序吹对。"
+ },
+ {
+  "id": "wind_20",
+  "name": "天翎鹿",
+  "nameEn": "Skystag",
+  "element": "wind",
+  "rarity": 4,
+  "img": "creatures/wind_20_skystag.svg",
+  "base": {
+   "atk": 20.8,
+   "hp": 90,
+   "spd": 14.1
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "dread_howl",
+  "desc": "角上停着会唱拼写的羽毛。"
+ },
+ {
+  "id": "thunder_16",
+  "name": "电珠虫",
+  "nameEn": "Sparkgrub",
+  "element": "thunder",
+  "rarity": 1,
+  "img": "creatures/thunder_16_sparkgrub.svg",
+  "base": {
+   "atk": 11.1,
+   "hp": 62,
+   "spd": 11.6
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "volt_bead",
+  "desc": "一节一节亮起来，像正在加载的单词。"
+ },
+ {
+  "id": "thunder_17",
+  "name": "弧光猫",
+  "nameEn": "Arccat",
+  "element": "thunder",
+  "rarity": 2,
+  "img": "creatures/thunder_17_arccat.svg",
+  "base": {
+   "atk": 14.6,
+   "hp": 66,
+   "spd": 13.4
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "arc_requiem",
+  "desc": "炸毛时会噼啪念出重音。"
+ },
+ {
+  "id": "thunder_18",
+  "name": "雷鼓蛙",
+  "nameEn": "Drumfrog",
+  "element": "thunder",
+  "rarity": 3,
+  "img": "creatures/thunder_18_drumfrog.svg",
+  "base": {
+   "atk": 16.3,
+   "hp": 85,
+   "spd": 13.6
+  },
+  "growth": {
+   "atk": 1.092,
+   "hp": 1.093
+  },
+  "skill": "static_field",
+  "desc": "鼓声一响，敌人就慢了半拍。"
+ },
+ {
+  "id": "thunder_19",
+  "name": "霹雳隼",
+  "nameEn": "Boltfalcon",
+  "element": "thunder",
+  "rarity": 4,
+  "img": "creatures/thunder_19_boltfalcon.svg",
+  "base": {
+   "atk": 19.2,
+   "hp": 97,
+   "spd": 14.9
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "thunder_dive",
+  "desc": "快得只看见一道闪电和一个词。"
+ },
+ {
+  "id": "thunder_20",
+  "name": "磁角兽",
+  "nameEn": "Magnohorn",
+  "element": "thunder",
+  "rarity": 4,
+  "img": "creatures/thunder_20_magnohorn.svg",
+  "base": {
+   "atk": 18.4,
+   "hp": 87,
+   "spd": 15.6
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "break_guard",
+  "desc": "磁角会吸住所有拼错的字母。"
+ },
+ {
+  "id": "earth_16",
+  "name": "石丸鼹",
+  "nameEn": "Pebblemole",
+  "element": "earth",
+  "rarity": 1,
+  "img": "creatures/earth_16_pebblemole.svg",
+  "base": {
+   "atk": 11.4,
+   "hp": 61,
+   "spd": 11.3
+  },
+  "growth": {
+   "atk": 1.082,
+   "hp": 1.084
+  },
+  "skill": "pebble_shake",
+  "desc": "在词典的地底挖隧道。"
+ },
+ {
+  "id": "earth_17",
+  "name": "苔背蜗",
+  "nameEn": "Mossnail",
+  "element": "earth",
+  "rarity": 2,
+  "img": "creatures/earth_17_mossnail.svg",
+  "base": {
+   "atk": 15.6,
+   "hp": 67,
+   "spd": 12.6
+  },
+  "growth": {
+   "atk": 1.087,
+   "hp": 1.089
+  },
+  "skill": "moss_shell",
+  "desc": "慢慢爬，但读过的词一个也不丢。"
+ },
+ {
+  "id": "earth_18",
+  "name": "晶甲犰",
+  "nameEn": "Geodillo",
+  "element": "earth",
+  "rarity": 3,
+  "img": "creatures/earth_18_geodillo.svg",
+  "base": {
+   "atk": 16.3,
+   "hp": 78,
+   "spd": 12.8
+  },
+  "growth": {
+   "atk": 1.092,
+   "hp": 1.093
+  },
+  "skill": "crystal_hide",
+  "desc": "甲片里嵌着亮晶晶的词形变化。"
+ },
+ {
+  "id": "earth_19",
+  "name": "岩冠熊",
+  "nameEn": "Cragbear",
+  "element": "earth",
+  "rarity": 4,
+  "img": "creatures/earth_19_cragbear.svg",
+  "base": {
+   "atk": 20.8,
+   "hp": 96,
+   "spd": 13.5
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "crown_roar",
+  "desc": "一掌下去，敌人的护盾碎成词块。"
+ },
+ {
+  "id": "earth_20",
+  "name": "古根龟",
+  "nameEn": "Rootback",
+  "element": "earth",
+  "rarity": 4,
+  "img": "creatures/earth_20_rootback.svg",
+  "base": {
+   "atk": 20.1,
+   "hp": 99,
+   "spd": 14.2
+  },
+  "growth": {
+   "atk": 1.096,
+   "hp": 1.097
+  },
+  "skill": "ancient_root",
+  "desc": "背上的古树每年长出一圈新词。"
+ }
+]

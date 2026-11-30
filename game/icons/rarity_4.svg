@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>传说</title>
+  <g stroke="#282538" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="5" y="5" width="38" height="38" rx="6" fill="none" stroke="#C7852E" stroke-width="2.5"/>
+    <path d="M5 12L12 5L16 5L8 13ZM43 12L36 5L32 5L40 13ZM5 36L12 43L16 43L8 35ZM43 36L36 43L32 43L40 35Z" fill="#FFDD8F"/>
+  </g>
+</svg>

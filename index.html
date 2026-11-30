@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTE 生词本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study companion, one card per word, nothing crowded
+   IDEA: the user's own word-book app, re-made as a long vertical card stack
+   PICTURE: the stack itself — each word a white index card on warm peach
+   COLOUR: peach ground, white cards, blue word ink, yellow highlighter for phrases
+   TYPE: Inter for English, Noto Sans SC for Chinese; LAYOUT: single 560px column */
+:root{--bg:#fbe9dc;--card:#ffffff;--ink:#2a1f1a;--soft:#8a766b;--line:#f0d9c8;--blue:#1f5fd1;--bluebg:#e6efff;--hl:#fff1a6;--red:#c2402a;--green:#2f8a5b;--chip:#f7e3d3;--sub:#5e4c42}
+@supports (color: light-dark(white, black)){:root{color-scheme:light dark;
+--bg:light-dark(#fbe9dc,#1d1714);--card:light-dark(#ffffff,#2a221e);--ink:light-dark(#2a1f1a,#f3e9e2);
+--soft:light-dark(#8a766b,#b7a397);--line:light-dark(#f0d9c8,#3b302a);--blue:light-dark(#1f5fd1,#8db4ff);
+--bluebg:light-dark(#e6efff,#1f2b45);--hl:light-dark(#fff1a6,#5a4c10);--red:light-dark(#c2402a,#ff9b85);
+--green:light-dark(#2f8a5b,#7fd6a6);--chip:light-dark(#f7e3d3,#3a2e28);--sub:light-dark(#5e4c42,#cdbdb2)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:600px;margin:0 auto;padding:0 10px 60px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 10px 7px;margin:0 -10px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 6px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:13px;color:var(--soft);font-weight:400}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.tabs button{height:36px;padding:0;font-size:13.5px!important;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:600 14px Inter,"Noto Sans SC",sans-serif}
+.tabs button.on{background:var(--blue);color:#fff}
+.tabs.many{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs.many::-webkit-scrollbar{display:none}.tabs.many button{flex:none;padding:0 12px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tools button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink);font:500 13px "Noto Sans SC",sans-serif}
+.tools button.on{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.tools input{flex:1 1 110px;height:32px;border:1px solid var(--line);border-radius:17px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.intro{margin:10px 0 4px;padding:10px 13px;border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}
+.intro b{color:var(--blue)}
+.intro p{margin:3px 0}
+.req{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+.req span{font-size:12.5px;padding:1px 8px;border-radius:9px;background:var(--bluebg);color:var(--blue);font-weight:600}
+.gh{margin:16px 2px 6px;font-size:15.5px;font-weight:700;display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap}
+.gh .r{color:var(--blue);font-family:Inter,sans-serif}
+.gh .m{font-weight:600}
+.gh .n{margin-left:auto;font-size:12.5px;color:var(--soft);font-weight:400}
+.w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) 32px;column-gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:10px 10px 10px 13px;margin:0 0 6px;box-shadow:0 1px 0 var(--line)}
+.w.known{opacity:.45}
+.l{position:relative}
+.no{position:absolute;left:-2px;top:-7px;font:10.5px Inter,sans-serif;color:var(--soft)}
+.en{font:700 19px/1.2 Inter,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden;padding-top:3px}
+.ipa{color:var(--sub);font:14px/1.35 "Noto Sans",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.also{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.also:empty{display:none}
+.cn{font:500 17.5px/1.4 "Noto Sans SC",sans-serif;color:var(--ink);padding-top:2px;border-left:2px solid var(--line);padding-left:10px;align-self:stretch;display:flex;align-items:center}
+.btns{display:flex;flex-direction:column;gap:4px}
+.say,.ok{width:32px;height:30px;border-radius:15px;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;padding:0}
+.ok{font:600 12px "Noto Sans SC",sans-serif}
+.w.known .ok{background:var(--green);color:#fff}
+.say svg{width:15px;height:15px}
+.say.playing{background:var(--blue);color:#fff}
+.ex{grid-column:1/-1;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);display:grid;gap:4px}
+.col{font-size:15px}
+.col span{background:var(--hl);padding:1px 6px;border-radius:4px;font-family:Inter,"Noto Sans SC",sans-serif;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.br{font-size:15px;line-height:1.45;color:var(--sub)}
+.nt{font-size:15px;line-height:1.45;color:var(--red);font-weight:500}
+.t{font:600 10.5px Inter,sans-serif;padding:1px 6px;border-radius:7px;color:#fff}
+.t-DRAG{background:#8a7a6e}.t-RA{background:#d9792b}.t-FIB{background:#7c5cc4}.t-WFD{background:#1f8a83}.t-SST{background:#c2407a}
+/* section emphasis */
+.m-ra .ipa{font-size:16px;color:var(--ink)}
+.m-sp .nt{font-weight:600}
+.row .ok{display:none}
+/* masks */
+.hidecn .w:not(.rev) .cn,.hidecn .w:not(.rev) .col{filter:blur(6px);user-select:none}
+.hideen .w:not(.rev) .en,.hideen .w:not(.rev) .br,.hideen .w:not(.rev) .nt,.hideen .w:not(.rev) .col{filter:blur(7px);user-select:none}
+.rule{font-size:14px;margin:-2px 2px 8px;color:var(--sub)}
+.more{display:block;width:100%;height:44px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);font:600 14px "Noto Sans SC",sans-serif;margin:6px 0 20px}
+.empty{padding:40px 0;text-align:center;color:var(--soft)}
+@media(max-width:360px){.w{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;column-gap:8px}.en{font-size:17.5px}.cn{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.w{transition:opacity .2s}}
+body{padding-bottom:76px}
+.w.now{outline:2px solid var(--blue);outline-offset:-2px}
+/* bottom sheets */
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;display:none;background:rgba(20,12,8,.42)}
+.sheet.open{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:0 14px 28px}
+.pbar-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:var(--bg);padding:12px 0 8px;margin-bottom:2px}
+.pbar-top .grab{position:absolute;left:50%;top:5px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+.pbar-top h2{flex:1;margin:0;font-size:16px;font-weight:700;text-align:center}
+.ib{height:36px;min-width:36px;padding:0 12px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);font:600 13.5px "Noto Sans SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.ib.pri{background:var(--blue);color:#fff}
+.ib svg{width:16px;height:16px}
+.ib[hidden]{display:none}
+/* word detail */
+.dw{background:var(--card);border-radius:14px;padding:14px 14px 12px}
+.dw-en{font:700 30px/1.15 Inter,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden}
+.dw-r{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+.dw-l{flex:1;min-width:0}
+.dw-btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.dw-btns .ib{width:84px;height:40px;padding:0;font-size:13.5px}
+.dw-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dw-t .also{margin:0}
+.dw-t .ib svg{width:14px;height:14px}
+.dw-ipa{font:17px/1.4 "Noto Sans",Inter,sans-serif;color:var(--ink);margin-top:4px}
+.dw-cn{font:500 19px/1.45 "Noto Sans SC",sans-serif;margin-top:4px}
+.dw .ex{margin-top:10px}
+.sec{margin:16px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sec h3{margin:0;font-size:15.5px;font-weight:700}
+.sec .r{color:var(--blue);font:700 15.5px Inter,sans-serif}
+.sec .m{font-size:14.5px;color:var(--sub)}
+.sec .n{margin-left:auto;font-size:12.5px;color:var(--soft)}
+.sent{background:var(--card);border-radius:14px;padding:13px 14px}
+.sent-en{font:500 18px/1.6 Inter,"Noto Sans SC",sans-serif}
+.sent-en b{color:var(--blue);background:var(--bluebg);padding:0 3px;border-radius:4px}
+.sent-en a{color:inherit;text-decoration:underline 2px;text-underline-offset:4px;cursor:pointer}
+.sent-en a.k-DRAG{text-decoration-color:#8a7a6e}.sent-en a.k-RA{text-decoration-color:#d9792b}.sent-en a.k-FIB{text-decoration-color:#7c5cc4}.sent-en a.k-WFD{text-decoration-color:#1f8a83}.sent-en a.k-SST{text-decoration-color:#c2407a}
+.sent-zh{font-size:15.5px;color:var(--sub);margin-top:6px}
+.sent-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:11px;padding:9px 12px;margin:0 0 5px;cursor:pointer}
+.mini .me{font:700 16.5px/1.25 Inter,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden}
+.mini .mc{font-size:15.5px;line-height:1.35}
+.mini .tags{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.mini.self{outline:2px solid var(--bluebg)}
+.hint{font-size:14px;color:var(--sub);margin:-2px 2px 8px}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.navrow .ib{height:44px;font-size:14.5px}
+/* player bar */
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(80,40,20,.08)}
+.pbar-in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.pb-play{width:46px;height:46px;border-radius:23px;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.pb-play svg{width:20px;height:20px}
+.pb-info{flex:1;min-width:0;cursor:pointer}
+.pb-w{font:700 16px/1.2 Inter,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-c{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-s{font-size:11.5px;color:var(--soft)}
+.pb-b{width:38px;height:38px;border-radius:19px;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;flex:none}
+.pb-b svg{width:17px;height:17px}
+.pb-b.on{background:var(--blue);color:#fff}
+.me .spk{width:15px;height:15px;margin-left:5px;vertical-align:-2px;opacity:.55}
+.me.playing{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:92vw;background:#2a1f1a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.45;z-index:9500;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pipv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--blue)}
+/* settings */
+.set h4{margin:18px 2px 8px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+.seg button{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 14px/1.25 "Noto Sans SC",sans-serif}
+.seg button small{display:block;font-size:11.5px;color:var(--soft)}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg button.on small{color:#dbe6ff}
+.rng{background:var(--card);border-radius:12px;padding:10px 12px}
+.rng label{display:flex;justify-content:space-between;font-size:14px}
+.rng label b{color:var(--blue)}
+.rng input{width:100%;accent-color:#1f5fd1;height:28px}
+.tog{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14.5px}
+.tog input{width:22px;height:22px;accent-color:#1f5fd1}
+.note2{font-size:13px;color:var(--soft);margin:12px 2px 0;line-height:1.5}
+.vr{font-size:14px;line-height:1.45;color:var(--sub)}
+.vr b{font-family:Inter,sans-serif;color:var(--ink);font-weight:600;margin-right:4px}
+.vr .t{margin-left:4px;vertical-align:1px}
+.hideen .w:not(.rev) .vr b{filter:blur(6px)}
+.var{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:11px;padding:8px 12px;margin:0 0 5px}
+.var .ve{font:700 16px Inter,sans-serif}
+.var .vi{font-size:13.5px;color:var(--sub)}
+.var .vl{font-size:14.5px}
+.say{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1{align-items:center!important;gap:8px}
+h1 .ttl{flex:none}
+.tchip{height:30px;min-width:76px;padding:0 10px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:600 13.5px Inter,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tchip:focus{outline:none}
+.tchip.run{background:var(--blue);border-color:var(--blue);color:#fff}
+.tchip.pz{border-color:var(--blue);color:var(--blue)}
+h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tclock{background:var(--card);border-radius:16px;padding:14px 14px 12px;text-align:center}
+.tlab{font-size:15px;color:var(--sub);font-weight:600}
+.tbig{font:700 58px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);margin:2px 0 10px}
+.tbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.tbar i{display:block;height:100%;width:0;background:var(--blue);transition:width .6s}
+.tsub{font-size:13.5px;color:var(--soft);margin-top:8px}
+.tact{display:grid;gap:8px;margin-top:10px}
+.tact .ib{height:50px;font-size:15.5px}
+.tdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:110px;background:var(--card);border-radius:12px;padding:10px 8px 6px}
+.tdays div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--soft);gap:3px}
+.tdays i{display:block;width:62%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.tdays .td i{background:var(--green)}
+.tdays b{font-weight:600;color:var(--ink);font-size:10.5px;font-variant-numeric:tabular-nums}
+.swipe-anim{transition:transform .2s ease,opacity .2s ease}
+.wrap,#wsp,.pbar{touch-action:pan-y}
+.hbs{display:flex;gap:6px;flex:none}.hb{height:30px;padding:0 11px;border:none;border-radius:15px;background:var(--blue);color:#fff;font:700 13.5px Inter,"Noto Sans SC",sans-serif}
+.hb+.hb{background:#7a4fd0}
+.ib.fol{height:32px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none}
+.ib.fol.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rgate{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 8px;text-align:center}.rgate .ib{height:44px;min-width:200px}
+.askm{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:rgba(10,8,20,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px}
+.askb{background:var(--card,#fff);border-radius:16px;padding:16px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.askt{font:600 15px/1.6 'Noto Sans SC',sans-serif;color:var(--ink);white-space:pre-line}
+.aska{display:flex;justify-content:flex-end;margin-top:14px}.aska .ib{margin-left:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span class="hbs"><button class="hb" id="qzOpen">闯关</button><button class="hb" id="gmOpen">词灵</button></span><button class="tchip" id="tChip" aria-label="学习计时">⏱ 计时</button><small id="stat"></small></h1>
+  <nav class="tabs" id="tabs">
+    <button data-t="ra">RA</button><button data-t="fib">FIB</button><button data-t="wfd">WFD</button><button data-t="sst">SST</button><button data-t="drag">拖拽</button><button data-t="roots">词根</button><button data-t="spell">拼写</button>
+  </nav>
+  <div class="tools">
+    <button id="bCn">遮中文</button>
+    <button id="bEn">遮单词</button>
+    <button id="bSort">按词根</button>
+    <button id="bKnown">隐藏已熟</button>
+    <input id="q" type="search" placeholder="搜索英文或中文" autocomplete="off">
+  </div>
+</header>
+<div id="intro"></div>
+<div id="list"></div>
+</div>
+<div class="sheet" id="ws" aria-hidden="true">
+  <div class="panel" id="wsp">
+    <div class="pbar-top"><span class="grab"></span><button class="ib" id="wsBack" hidden>‹ 返回</button><h2 id="wsTitle">单词详情</h2><button class="ib fol" id="wsFollow" hidden>跟随播放</button><button class="ib" id="wsClose" aria-label="关闭">✕</button></div>
+    <div id="wsBody"></div>
+  </div>
+</div>
+<div class="sheet" id="ts" aria-hidden="true">
+  <div class="panel" id="tsp">
+    <div class="pbar-top"><span class="grab"></span><button class="ib" id="tsRst" style="visibility:hidden">重置</button><h2>学习计时</h2><button class="ib" id="tsClose" aria-label="关闭">✕</button></div>
+    <div class="set" id="tsBody"></div>
+  </div>
+</div>
+<div class="sheet" id="ps" aria-hidden="true">
+  <div class="panel">
+    <div class="pbar-top"><span class="grab"></span><button class="ib" id="psReset">重置</button><h2>播放设置</h2><button class="ib" id="psClose" aria-label="关闭">✕</button></div>
+    <div class="set" id="psBody"></div>
+  </div>
+</div>
+<div class="pbar" id="pbar">
+  <div class="prog"><i id="pProg"></i></div>
+  <div class="pbar-in">
+    <button class="pb-play" id="pPlay" aria-label="播放"></button>
+    <div class="pb-info" id="pInfo"><div class="pb-w" id="pW">随身听 · 点 ▶ 开始</div><div class="pb-c" id="pC">英文 + 中文意思连续播放</div><div class="pb-s" id="pS"></div></div>
+    <button class="pb-b" id="pPrev" aria-label="上一个"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="pb-b" id="pNext" aria-label="下一个"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button class="pb-b" id="pPip" aria-label="悬浮字幕"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v14H3zm2 2v10h14V7zm6 4h7v5h-7z"/></svg></button>
+    <button class="pb-b" id="pSet" aria-label="播放设置"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h11v2H3zm0 5h7v2H3zm0 5h11v2H3zm14-11h2v3h2v2h-2v3h-2zm-4 6h8v2h-8z"/></svg></button>
+  </div>
+</div>
+<script src="v2-store.js"></script>
+<script>
+CilingStore.boot().then(()=>{
+const TABS={
+ ra:{key:'RA',mode:'m-ra',req:['会听','会读','懂意思'],tip:n=>`<p>来源：<b>我的单词本</b>。去重合并后共 ${n} 个词条（同一个词出现在多个板块时，只放在要求最高的板块，WFD &gt; SST &gt; RA &gt; FIB &gt; 拖拽，其他板块用小标签提示）。</p><p>点单词卡打开详情：例句、同根词、形近词。底部随身听可以连续播放。</p>`},
+ fib:{key:'FIB',mode:'m-fib',req:['懂意思','认搭配'],tip:n=>`<p>来源：<b>阅读 FIB 下拉必备词汇</b>，去重合并后 ${n} 个词条。黄色高亮是常考搭配。</p><p>刷法：打开“遮中文”，看到单词 1 秒内说出意思，点卡片核对，再点一次看详情。</p>`},
+ wfd:{key:'WFD',mode:'m-sp',req:['会听','会拼','懂意思'],tip:n=>`<p>来源：<b>WFD</b>，去重合并后 ${n} 个词条。红字“拼：”是拼写陷阱。小字列出的变形（复数、过去式、派生词）也要会拼。</p><p>刷法：打开“遮单词”，点 ▶ 听音，心里拼一遍，再点卡片看答案。</p>`},
+ sst:{key:'SST',mode:'m-sp',req:['会听','会拼','懂意思'],tip:n=>`<p>来源：<b>sst</b>（已更新到 300 词），去重合并后 ${n} 个词条。要求和 WFD 一样：听到能写出来。</p><p>刷法：打开“遮单词”，点 ▶ 听音默写；拼写规律集中在“拼写”页。</p>`},
+ drag:{key:'DRAG',mode:'m-fib',req:['懂意思','空闲时补充'],tip:n=>`<p>来源：<b>阅读 FIB 拖拽必备词汇</b> 741 条。按你现有生词的难度，删掉了基础词和一看就懂的合成词、短语，只留 ${n} 个词条（另有一些并进了前面板块的同根词条）。</p><p>只需要认识意思，空闲时刷。</p>`},
+ roots:{req:['所有板块合并'],tip:n=>`<p>全部 ${n} 个词条按词根合并成家族，一个家族一起记。彩色标签表示出现在哪个板块：<span class="t t-WFD">WFD</span> <span class="t t-SST">SST</span> <span class="t t-RA">RA</span> <span class="t t-FIB">FIB</span> <span class="t t-DRAG">DRAG</span>。</p><p>WFD/SST 标签的词要会拼，其余认识即可。</p>`},
+ spell:{req:['只含 WFD + SST'],tip:n=>`<p>只收需要拼写的 WFD 和 SST 词条（${n} 个），按最容易拼错的规律分组。一个词可能出现在多组。</p><p>刷法：打开“遮单词”，看中文点 ▶ 听音，默拼后点开核对。</p>`}
+};
+const THEME={'@phr':'固定搭配 · 短语','@society':'社会 · 法律 · 经济','@nature':'自然 · 天文 · 科学','@life':'生活 · 日常','@animal':'动物','@body':'身体 · 健康','@name':'人名 · 地名','@misc':'其他常用词（整词记）'};
+const THEME_ORDER=['@phr','@society','@nature','@body','@animal','@life','@name','@misc'];
+const SPELL=[
+ ['双写辅音','听不出双写，最常丢分。重点看 cc / mm / ss / pp / rr / ll / tt',w=>/([bcdfgklmnprstz])\1/.test(w)&&!/\s/.test(w)],
+ ['-tion / -sion / -ssion','t 前常是 a/i/u/c/p；s 前多是 l/n/r；ss 来自 mit/cess/press 这类词根',w=>/(tion|sion)s?$/.test(w)],
+ ['-ance / -ancy / -ant','词根带 a 或动词结尾 -ate/-y 时多用 a：assist→assistance',w=>/(ance|ances|ancy|ant|ants)$/.test(w)&&w.length>5],
+ ['-ence / -ency / -ent','con-sist-ent、-cede 系列多用 e：consequence, emergence',w=>/(ence|ences|ency|ent|ents)$/.test(w)&&w.length>5&&!/ment(s)?$/.test(w)],
+ ['-able / -ible','完整单词 + able（afford-able）；残缺词根 + ible（feas-ible, elig-ible）',w=>/(able|ible|ably|ibly)$/.test(w)],
+ ['-ous / -ious / -eous','发 /iəs/ 时注意中间的 i 或 e：spontan-eous, prest-igious',w=>/ous(ly)?$/.test(w)],
+ ['-ally / -ically','-ic 结尾的形容词加 -ally：automatic → automatically',w=>/ally$/.test(w)],
+ ['-ment / -ity / -ize','词尾 e 一般保留在 -ment 前（advancement），在 -ity / -ize 前去掉',w=>/(ments?|ity|ities|ize[sd]?|izing|ization)$/.test(w)],
+ ['我标过“拼：”的词','这些词有专门的拼写提醒，逐个过',null]
+];
+const PREFIX={con:'con- / com- / col- / cor- = 共同、加强',com:'con',col:'con',cor:'con',co:'con',pre:'pre- = 预先、在前',pro:'pro- = 向前、在前',re:'re- = 回、再',de:'de- = 向下、去除',dis:'dis- / di- = 分开、否定',di:'dis',ex:'ex- / e- / ef- = 出',e:'ex',ef:'ex',in:'in- / im- = 进入 或 不',im:'in',inter:'inter- = 之间、相互',trans:'trans- = 穿过、转变',sub:'sub- / sup- / sus- = 在下',sup:'sub',sus:'sub',un:'un- = 不、相反',over:'over- = 过度',under:'under- = 在下',out:'out- = 超出',mis:'mis- = 错误',multi:'multi- = 多',uni:'uni- = 一',anti:'anti- = 反、提前',auto:'auto- = 自己',bi:'bi- = 二',para:'para- = 旁边、相反',per:'per- = 完全、贯穿',ad:'ad- / ac- / ap- / at- / as- / af- = 向、加强',ac:'ad',ap:'ad',at:'ad',as:'ad',af:'ad',ar:'ad',ob:'ob- / op- / oc- = 朝向、反对',op:'ob',oc:'ob',en:'en- / em- = 使、进入',em:'en',a:'a- = 不、离开',ana:'ana- = 彻底',circum:'circum- = 环绕',syn:'syn- / sym- / syl- = 共同',sym:'syn',syl:'syn',sy:'syn',tele:'tele- = 远',micro:'micro- = 小',post:'post- = 之后',infra:'infra- = 下面',omni:'omni- = 全部',cata:'cata- = 向下',hypo:'hypo- = 在下',non:'non- = 非',self:'self- = 自我'};
+const pfxKey=p=>{const v=PREFIX[p];return v&&!v.includes('=')?v:p};
+let follow=false,fNav=false;
+let D,cur='ra',grouped=true,hideCn=false,hideEn=false,hideKnown=false,q='',limit=120,viewWords=[];
+const LS=CilingStore.ls;
+let known=LS.get('pte-known',{});
+const saveKnown=()=>LS.set('pte-known',known);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const where={};
+const slugOf=w=>w.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'};
+const tagsOf=(w,skip)=>(where[w]||[]).filter(o=>o!==skip).map(o=>`<span class="t t-${o}">${o}</span>`).join('');
+
+/* ---------- list ---------- */
+// 3.0: lists can hold words from the dictionary or an imported module (VOCAB entries), not only the built-in book
+const E=w=>D.W[w]||(window.VOCAB&&VOCAB.entry(w))||[w,'','','','','','','','','',[],[]];
+function card(w,i,tabKey){
+ const [d,ipa,cn,k,br,nt,col]=E(w);const VS=E(w)[10]||[];
+ const tg=tagsOf(w,tabKey);
+ return `<div class="w${known[w]?' known':''}" data-w="${esc(w)}">
+ <div class="l">${i!=null?`<span class="no">${i}</span>`:''}<div class="en fit">${esc(d)}</div>${ipa?`<div class="ipa">/${esc(ipa)}/</div>`:''}${tg?`<div class="also">${tg}</div>`:''}</div>
+ <div class="cn">${esc(cn)}</div>
+ <div class="btns"><button class="say" aria-label="朗读">${ICON.play}</button><button class="ok" aria-label="标记已熟">熟</button></div>
+ ${col||br||nt||VS.length?`<div class="ex">${VS.map(v=>`<div class="vr"><b>${esc(v[0])}</b>${esc(v[2])}${v[3].filter(x=>x==='WFD'||x==='SST').length&&tabKey!=='WFD'&&tabKey!=='SST'?'':''}</div>`).join('')}${col?`<div class="col"><span>${esc(col)}</span></div>`:''}${br?`<div class="br">${esc(br)}</div>`:''}${nt?`<div class="nt">${esc(nt)}</div>`:''}</div>`:''}
+ </div>`;
+}
+function row(w){
+ const [d,ipa,cn]=E(w);
+ return `<div class="w row${known[w]?' known':''}" data-w="${esc(w)}"><div class="l"><div class="en fit">${esc(d)}</div>${ipa?`<div class="ipa">/${esc(ipa)}/</div>`:''}<div class="also">${tagsOf(w)}</div></div><div class="cn">${esc(cn)}</div><div class="btns"><button class="say" aria-label="朗读">${ICON.play}</button></div></div>`;
+}
+function match(w){
+ if(hideKnown&&known[w])return false;
+ if(!q)return true;
+ const r=E(w);return w.includes(q)||String(r[2]).includes(q)||String(r[6]||'').toLowerCase().includes(q)||(r[10]||[]).some(v=>v[0].toLowerCase().includes(q));
+}
+function famHead(k,n){
+ if(k.startsWith('@'))return `<div class="gh"><span class="m">${THEME[k]}</span><span class="n">${n} 个</span></div>`;
+ if(k==='_one')return `<div class="gh"><span class="m">其他词根（一根一词，看拆解记）</span><span class="n">${n} 个</span></div>`;
+ const f=D.F[k];return `<div class="gh"><span class="r">${esc(f[0])}</span><span class="m">= ${esc(f[1])}</span><span class="n">${n} 个</span></div>`;
+}
+function groupWords(ws){
+ const g={};ws.forEach(w=>{let k=E(w)[3]||'';(g[k]=g[k]||[]).push(w)});
+ const fams=[],ones=[],themes={};
+ for(const [k,arr] of Object.entries(g)){
+  if(k.startsWith('@'))themes[k]=arr;
+  else if(arr.length>=2&&D.F[k])fams.push([k,arr]);
+  else ones.push(...arr);
+ }
+ fams.sort((a,b)=>b[1].length-a[1].length);
+ const out=fams;
+ if(ones.length)out.push(['_one',ones.sort()]);
+ THEME_ORDER.forEach(k=>{if(themes[k])out.push([k,themes[k].sort()])});
+ return out;
+}
+let pending=[];
+function fitAll(root){(root||document).querySelectorAll('.fit').forEach(el=>{if(el.dataset.fs){el.style.fontSize=''}const base=parseFloat(getComputedStyle(el).fontSize);el.dataset.fs=base;let f=base;let n=0;while(el.scrollWidth>el.clientWidth+1&&f>11&&n<40){f-=1;el.style.fontSize=f+'px';n++}})}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>fitAll(),150)});
+function render(){
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===cur);if(b.dataset.t===cur&&$('tabs').classList.contains('many')){const tb=$('tabs'),l=b.offsetLeft,r=l+b.offsetWidth;if(l<tb.scrollLeft||r>tb.scrollLeft+tb.clientWidth)tb.scrollLeft=l-tb.clientWidth/2+b.offsetWidth/2}});
+ const T=TABS[cur];
+ $('bSort').style.display=(cur==='roots'||cur==='spell')?'none':'';
+ $('bSort').textContent=grouped?'按词根':'原顺序';
+ $('bCn').classList.toggle('on',hideCn);$('bEn').classList.toggle('on',hideEn);$('bKnown').classList.toggle('on',hideKnown);
+ $('intro').innerHTML=`<div class="intro"><div class="req">${T.req.map(r=>`<span>${r}</span>`).join('')}</div>${T.tip(secWords().length)}</div>`;
+ const L=$('list');L.className=(T.mode||'')+(hideCn?' hidecn':'')+(hideEn?' hideen':'');
+ let parts=[];viewWords=[];
+ const add=(w,html)=>{viewWords.push(w);parts.push(html)};
+ if(T.key||T.book){
+  const ws=T.key?D.L[T.key]:VOCAB.modById(T.book)?VOCAB.modById(T.book).words:[];
+  if(grouped){for(const [k,arr] of groupWords(ws.filter(match))){parts.push(famHead(k,arr.length));arr.forEach(w=>add(w,card(w,null,T.key)))}}
+  else ws.forEach((w,i)=>{if(match(w))add(w,card(w,i+1,T.key))});
+ }else if(cur==='roots'){
+  for(const [k,arr] of groupWords(Object.keys(D.W).filter(match))){parts.push(famHead(k,arr.length));arr.forEach(w=>add(w,row(w)))}
+ }else{
+  const sp=[...new Set([...D.L.WFD,...D.L.SST])].filter(match);
+  SPELL.forEach(([name,rule,fn])=>{
+   const arr=(fn?sp.filter(w=>fn(w)):sp.filter(w=>/^(拼|辨)/.test(D.W[w][5])||D.W[w][5].includes('拼：'))).sort();
+   if(!arr.length)return;
+   parts.push(`<div class="gh"><span class="m">${name}</span><span class="n">${arr.length} 个</span></div><div class="rule">${rule}</div>`);
+   arr.forEach(w=>add(w,card(w,null,null)));
+  });
+ }
+ if(q&&window.DICT)parts.push(`<button class="more" data-dictq style="margin-top:8px">📖 在词典里查「${esc(q)}」</button>`);
+ pending=parts;
+ L.innerHTML=parts.length?'':'<div class="empty">没有符合条件的词</div>';
+ flush();markNow();stat();
+}
+function flush(){
+ const L=$('list');const old=document.getElementById('more');if(old){io.unobserve(old);old.remove()}
+ const before=L.children.length;L.insertAdjacentHTML('beforeend',pending.splice(0,limit).join(''));requestAnimationFrame(()=>[...L.children].slice(before).forEach(c=>fitAll(c)));
+ if(pending.length){L.insertAdjacentHTML('beforeend','<button class="more" id="more">继续加载</button>');io.observe(document.getElementById('more'))}
+}
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&pending.length)flush()},{rootMargin:'900px'});
+
+/* ---------- audio ---------- */
+const A=new Audio();A.preload='auto';
+const setVol=()=>{try{A.volume=Math.min(1,(P.vol||100)/100)}catch(e){}};
+const BANK={snd:{},zsnd:{},ssnd:{}},BANKP={snd:{},zsnd:{},ssnd:{}};
+function loadChunk(kind,c){
+ if(BANKP[kind][c])return BANKP[kind][c];
+ return BANKP[kind][c]=fetch(kind+'/'+c+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{BANK[kind][c]=j;return j}).catch(e=>{delete BANKP[kind][c];throw e});
+}
+function urlNow(kind,slug){
+ const j=BANK[kind][slug[0]];if(!j||!j[slug])return null;
+ const key='_u_'+slug;
+ if(!j[key]){const bin=atob(j[slug]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);j[key]=URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}))}
+ return j[key];
+}
+async function urlFor(kind,w){const s=slugOf(w);let u=urlNow(kind,s);if(u)return u;await loadChunk(kind,s[0]);return urlNow(kind,s)}
+const SIL={};
+function silenceMs(ms){ms=Math.round(ms/50)*50;if(SIL[ms])return SIL[ms];const sr=8000,n=Math.max(1,Math.round(sr*ms/1000)),b=new ArrayBuffer(44+n*2),v=new DataView(b);const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);return SIL[ms]=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const gap=(ms,t)=>ms>=50?playUrl(silenceMs(ms),1,t):Promise.resolve();
+let silentUrl=null;
+function silence(){if(silentUrl)return silentUrl;const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);return silentUrl=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlock(){try{A.src=silence();const p=A.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let tok=0,btnOn=null;
+function playUrl(url,rate,t){
+ return new Promise((res,rej)=>{
+  if(t!==tok)return rej('stop');
+  curRej=rej;A.onended=()=>{curRej=null;res(true)};A.onerror=()=>{curRej=null;res(false)};
+  A.src=url;A.playbackRate=rate||1;setVol();
+  const p=A.play();if(p&&p.catch)p.catch(err=>rej(err));
+ });
+}
+let stops=[],curRej=null;
+const wait=(ms,t)=>new Promise((res,rej)=>{if(t!==tok)return rej('stop');const f=()=>{clearTimeout(id);rej('stop')};const id=setTimeout(()=>{stops=stops.filter(x=>x!==f);t===tok?res():rej('stop')},ms);stops.push(f)});
+function stopAll(){tok++;try{if(window.speechSynthesis)speechSynthesis.cancel();if(window.PTEApp&&PTEApp.ttsStop)PTEApp.ttsStop()}catch(e){}if(curRej){const r=curRej;curRej=null;r('stop')}stops.forEach(f=>{try{f()}catch(e){}});stops=[];try{A.pause()}catch(e){}if(btnOn){btnOn.classList.remove('playing');btnOn=null}}
+// 3.0: a word without a recording (dictionary / imported words) is read by the system voice
+function tts(text,t){return new Promise(res=>{
+ if(window.PTEApp&&PTEApp.tts){try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
+ const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
+ try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
+async function sayOnce(kind,w,btn){
+ if(P.on)pausePlayer();
+ stopAll();const t=tok;unlock();
+ if(btn){btn.classList.add('playing');btnOn=btn}
+ let ok=false,u=null;
+ try{u=await urlFor(kind,w);if(u)ok=await playUrl(u,1,t)}catch(e){}
+ if(!u&&kind==='snd'&&t===tok&&!D.W[w])ok=await tts(w,t);
+ if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}
+ return ok===true&&t===tok;
+}
+// true only when the recording played to its end in the foreground (no error, not interrupted, page stayed visible)
+async function sayFull(kind,w,btn){let hidden=false;const f=()=>{if(document.visibilityState!=='visible')hidden=true};document.addEventListener('visibilitychange',f);
+ try{const ok=await sayOnce(kind,w,btn);return ok&&!hidden}finally{document.removeEventListener('visibilitychange',f)}}
+
+/* ---------- book-word detection in sentences ---------- */
+let FORMS=null,PHRASES=[];
+function buildForms(){
+ FORMS={};const put=(f,k)=>{if(!FORMS[f])FORMS[f]=k};
+ for(const k of Object.keys(D.W)){
+  D.W[k][10].forEach(v=>put(v[0].toLowerCase(),k));
+  if(k.includes(' ')){PHRASES.push(k);continue}
+  put(k,k);
+  if(k.length<3)continue;
+  const fs=[k+'s',k+'es',k+'d',k+'ed',k+'ing',k+'ly',k+'er',k+'ers'];
+  if(k.endsWith('e'))fs.push(k.slice(0,-1)+'ing',k.slice(0,-1)+'ed');
+  if(k.endsWith('y'))fs.push(k.slice(0,-1)+'ies',k.slice(0,-1)+'ied',k.slice(0,-1)+'ily');
+  if(/[^aeiou][aeiou][bdgmnprt]$/.test(k))fs.push(k+k.slice(-1)+'ed',k+k.slice(-1)+'ing');
+  if(k.endsWith('s')&&k.length>4)fs.push(k.slice(0,-1));
+  fs.forEach(f=>put(f,k));
+ }
+ PHRASES.sort((a,b)=>b.length-a.length);
+}
+function markSentence(text,self){
+ const segs=text.split(/\*([^*]+)\*/);let html='';const found=[];
+ segs.forEach((seg,i)=>{
+  if(i%2){html+=`<b>${esc(seg)}</b>`;return}
+  const low=seg.toLowerCase(),R=[];
+  PHRASES.forEach(p=>{if(p===self)return;let at=low.indexOf(p);if(at>=0&&!R.some(r=>at<r[1]&&at+p.length>r[0]))R.push([at,at+p.length,p])});
+  const re=/[A-Za-z][A-Za-z'-]*/g;let m;
+  while(m=re.exec(seg)){
+   const a=m.index,b=a+m[0].length;if(R.some(r=>a<r[1]&&b>r[0]))continue;
+   let tk=m[0].toLowerCase().replace(/'s$/,''),k=FORMS[tk];
+   if(!k&&tk.includes('-'))k=FORMS[tk.split('-').pop()];
+   if(k&&k!==self)R.push([a,b,k]);
+  }
+  R.sort((x,y)=>x[0]-y[0]);let pos=0;
+  R.forEach(([a,b,k])=>{html+=esc(seg.slice(pos,a))+`<a data-go="${esc(k)}" class="k-${(where[k]||['RA'])[0]}">${esc(seg.slice(a,b))}</a>`;pos=b;if(!found.includes(k))found.push(k)});
+  html+=esc(seg.slice(pos));
+ });
+ return {html,found};
+}
+
+/* ---------- detail sheet ---------- */
+let stack=[],navList=[];
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function lookalikes(w){
+ const k=D.W[w][3],out=[];
+ for(const o of Object.keys(D.W)){
+  if(o===w||o.includes(' ')||(D.W[o][3]===k&&!k.startsWith('@')))continue;
+  let cp=0;while(cp<o.length&&cp<w.length&&o[cp]===w[cp])cp++;
+  const d=lev(w,o);
+  if((cp>=5&&cp>=Math.min(w.length,o.length)-3)||(w.length>=5&&d<=2))out.push([o,d-cp/3]);
+ }
+ return out.sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
+}
+const pfxOf=w=>{const m=/^([a-z]+)[(+]/.exec(D.W[w][4]||'');return m&&PREFIX[m[1]]?pfxKey(m[1]):null};
+function miniRow(w,self){const r=D.W[w];return `<div class="mini${w===self?' self':''}" data-go="${esc(w)}"><span class="me fit" title="点英文听读音">${esc(r[0])}<svg class="spk" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span><span class="mc">${esc(r[7])}</span><span class="tags">${tagsOf(w)}</span></div>`}
+// the most recently opened sheet always sits on top (quiz opened from the game, detail opened from the quiz, ...)
+let zTop=30;function raise(id){$(id).style.zIndex=String(++zTop)}
+function openWord(w,push){
+ if(!D.W[w]){if(window.VOCAB&&VOCAB.has(w))VOCAB.showEntry(w);return}
+ if(!fNav)follow=false;
+ const wasOpen=$('ws').classList.contains('open');
+ if(push===true){if(stack[stack.length-1]!==w){stack.push(w);try{history.pushState({sh:'ws',w},'')}catch(e){}}}
+ else if(push==='pop'||push==='rerender'){}
+ else if(push==='replace'){stack=[w];try{history.replaceState({sh:'ws',w},'')}catch(e){}}
+ else{stack=[w];try{wasOpen?history.replaceState({sh:'ws',w},''):history.pushState({sh:'ws',w},'')}catch(e){}}
+ const [d,ipa,cn,k,br,nt,col,sh,sen,szh]=D.W[w];
+ const S=markSentence(sen,w);
+ let h=`<div class="dw" data-w="${esc(w)}"><div class="dw-en fit">${esc(d)}</div>
+ <div class="dw-r"><div class="dw-l">${ipa?`<div class="dw-ipa">/${esc(ipa)}/</div>`:''}<div class="dw-cn">${esc(cn)}</div><div class="also" style="margin-top:8px">${tagsOf(w)}</div></div>
+ <div class="dw-btns"><button class="ib" data-from aria-label="从这里开始连续播放">从这播放</button><button class="ib${known[w]?' pri':''}" data-known>${known[w]?'已熟':'熟'}</button><button class="ib pri" data-say="snd" aria-label="朗读单词">${ICON.play}</button></div></div>
+ ${col||br||nt?`<div class="ex">${col?`<div class="col"><span>${esc(col)}</span></div>`:''}${br?`<div class="br">${esc(br)}</div>`:''}${nt?`<div class="nt">${esc(nt)}</div>`:''}</div>`:''}</div>`;
+ const VS=D.W[w][10];
+ if(VS.length)h+=`<div class="sec"><h3>其他形式</h3><span class="m">已合并到这个词条，点 ▶ 听发音</span></div>`+VS.map(v=>`<div class="var"><div><span class="ve">${esc(v[0])}</span> ${v[1]?`<span class="vi">/${esc(v[1])}/</span>`:''}<div class="vl">${esc(v[2])} ${v[3].map(o=>`<span class="t t-${o}">${o}</span>`).join(' ')}</div></div><button class="ib" data-sayw="${esc(v[0])}" aria-label="朗读">${ICON.play}</button></div>`).join('');
+ h+=`<div class="sec"><h3>例句</h3><span class="m">下划线是单词本里的其他词，点它跳转</span></div>
+ <div class="sent"><div class="sent-en">${S.html}</div><div class="sent-zh">${esc(szh)}</div>
+ <div class="sent-act"><button class="ib pri" data-say="ssnd">${ICON.play}<span>&nbsp;听例句</span></button><button class="ib" data-dict>听写模式</button></div></div>`;
+ if(S.found.length)h+=`<div class="sec"><h3>句中其他生词</h3><span class="n">${S.found.length} 个</span></div>`+S.found.map(x=>miniRow(x)).join('');
+ const fam=!k.startsWith('@')&&D.F[k]?Object.keys(D.W).filter(o=>D.W[o][3]===k):[];
+ if(fam.length>1)h+=`<div class="sec"><h3>同根家族</h3><span class="r">${esc(D.F[k][0])}</span><span class="m">= ${esc(D.F[k][1])}</span><span class="n">${fam.length} 个</span></div><div class="hint">词根相同，一起记：意思都和“${esc(D.F[k][1])}”有关。</div>`+fam.map(o=>miniRow(o,w)).join('');
+ const SG=(D.S||[]).filter(g=>g[1].includes(w));
+ if(SG.length){h+=`<div class="sec"><h3>同义 / 近义家族</h3><span class="n">${SG.reduce((a,g)=>a+g[1].length-1,0)} 个</span></div><div class="hint">意思相近，FIB 和写作里常互相替换，注意语气和搭配的差别。</div>`;
+  SG.forEach(g=>{h+=`<div class="sec" style="margin:8px 2px 6px"><span class="r" style="font-family:'Noto Sans SC',sans-serif">≈ ${esc(g[0])}</span></div>`+g[1].filter(o=>o!==w).map(o=>miniRow(o)).join('')})}
+ const lk=lookalikes(w);
+ if(lk.length)h+=`<div class="sec"><h3>形近词</h3><span class="m">拼写相似，注意区分</span></div>`+lk.map(o=>miniRow(o)).join('');
+ const pf=pfxOf(w);
+ if(pf){const ps=Object.keys(D.W).filter(o=>o!==w&&pfxOf(o)===pf&&!fam.includes(o));
+  if(ps.length){const pick=ps.sort(()=>Math.random()-.5).slice(0,8);h+=`<div class="sec"><h3>同前缀</h3><span class="r">${esc(PREFIX[pf].split(' = ')[0])}</span><span class="m">= ${esc(PREFIX[pf].split(' = ')[1]||'')}</span><span class="n">共 ${ps.length} 个</span></div>`+pick.map(o=>miniRow(o)).join('')}}
+ if(k.startsWith('@')){const th=Object.keys(D.W).filter(o=>o!==w&&D.W[o][3]===k);if(th.length){const pick=th.sort(()=>Math.random()-.5).slice(0,8);h+=`<div class="sec"><h3>同主题</h3><span class="m">${THEME[k]}</span><span class="n">共 ${th.length} 个</span></div>`+pick.map(o=>miniRow(o)).join('')}}
+ let NL=viewWords.includes(w)?viewWords:(P.queue&&P.queue.includes(w)?P.queue:viewWords);navList=NL;
+ const i=NL.indexOf(w);
+ if(i>=0)h+=`<div class="navrow"><button class="ib" data-nav="-1"${i<=0?' disabled':''}>‹ 上一个</button><button class="ib" data-nav="1"${i>=NL.length-1?' disabled':''}>下一个 ›</button></div><p class="note2" style="text-align:center;margin-top:8px">在卡片中间左右滑，也能切换上一个 / 下一个</p>`;
+ if(window.VOCAB&&VOCAB.ready){h+=`<div class="sec"><h3>所在模块</h3><span class="m">点一下加入或移出</span></div>${VOCAB.modChips(w)}`+(window.DICT?`<button class="ib" data-dictw style="margin:2px 0 8px">📖 在词典里看：考纲、词形、同根词 ›</button>`:'');h+=VOCAB.profileHtml(w);if(push!=='rerender')VOCAB.lookup(w,'detail')}
+ // stele reading: the word page must stay open and visible for 3 s before “完成阅读” unlocks
+ const RG=window.READGATE;if(RG&&RG.w===w)h=`<div class="rgate"><button class="ib pri" id="rgBtn" disabled>请先读一读（3 秒）</button></div>`+h;
+ $('wsBody').innerHTML=h;$('wsTitle').textContent=i>=0?`${i+1} / ${NL.length}`:'单词详情';
+ $('wsBack').hidden=stack.length<2;
+ if(!wasOpen||+$('ws').style.zIndex<zTop)raise('ws');$('ws').classList.add('open');$('ws').setAttribute('aria-hidden','false');$('wsp').scrollTop=0;requestAnimationFrame(()=>fitAll($('wsBody')));
+ const rb=$('rgBtn');if(rb){const RG=window.READGATE;let left=Math.ceil(RG.ms/1000);const tick=()=>{if(!$('rgBtn')||!$('ws').classList.contains('open'))return;if(document.visibilityState==='visible')left--;if(left<=0){rb.disabled=false;rb.textContent='✓ 完成阅读';rb.onclick=()=>{const g=window.READGATE;if(g&&g.w===w){g.cb();}rb.disabled=true;rb.textContent='已完成';setTimeout(closeWS,500)};return}rb.textContent=`请先读一读（${left} 秒）`;setTimeout(tick,1000)};setTimeout(tick,1000)}
+}
+function closeSheet(id){$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');if(id==='ws')follow=false}
+$('ws').addEventListener('click',e=>{
+ if(e.target.id==='ws'){closeWS();return}
+ const me=e.target.closest('.mini .me');if(me){sayOnce('snd',me.closest('.mini').dataset.go,me);return}
+ const go=e.target.closest('[data-go]');if(go){openWord(go.dataset.go,true);return}
+ if(e.target.closest('[data-from]')){const cw=stack[stack.length-1];closeWS();if(!viewWords.includes(cw)&&P.queue.includes(cw)){P.idx=P.queue.indexOf(cw);if(P.order==='shuffle')P.order='list';saveP();startPlayerKeep()}else{const i=viewWords.indexOf(cw);playFromView(i<0?0:i)}return}
+ if(e.target.closest('[data-dictw]')&&window.DICT){DICT.open(stack[stack.length-1],'',true);return}
+ const sw=e.target.closest('[data-sayw]');if(sw){sayOnce('snd',sw.dataset.sayw.toLowerCase(),sw);return}
+ const sb=e.target.closest('[data-say]');const w=stack[stack.length-1];
+ if(sb){sayOnce(sb.dataset.say,w,sb);return}
+ if(e.target.closest('[data-dict]')){const s=$('wsBody').querySelector('.sent');s.classList.toggle('dict');const en=s.querySelector('.sent-en');en.style.filter=s.classList.contains('dict')?'blur(7px)':'';if(s.classList.contains('dict'))sayOnce('ssnd',w,null);return}
+ if(e.target.closest('.sent-en')&&e.target.closest('.sent').classList.contains('dict')){const s=e.target.closest('.sent');s.classList.remove('dict');s.querySelector('.sent-en').style.filter='';return}
+ if(e.target.closest('[data-known]')){if(known[w])delete known[w];else known[w]=1;saveKnown();stat();openWord(w,'rerender');document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]));return}
+ const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){const j=navList.indexOf(w)+(+nv.dataset.nav);if(navList[j])openWord(navList[j],'replace')}
+});
+function closeWS(){const n=stack.length;if(history.state&&history.state.sh==='ws'&&n>0){try{history.go(-n);return}catch(e){}}closeSheet('ws');stack=[]}
+$('wsClose').onclick=closeWS;
+$('wsBack').onclick=()=>{try{history.back()}catch(e){}};
+window.addEventListener('popstate',e=>{
+ const st=e.state||{};
+ if($('ps').classList.contains('open')&&st.sh!=='ps')closeSheet('ps');
+ if($('ts').classList.contains('open')&&st.sh!=='ts')closeSheet('ts');
+ if($('ws').classList.contains('open')){
+  if(st.sh==='ws'&&st.w){while(stack.length&&stack[stack.length-1]!==st.w)stack.pop();if(!stack.length)stack=[st.w];openWord(st.w,'pop')}
+  else{closeSheet('ws');stack=[]}
+ }
+});
+/* pull down on the top bar to close a sheet */
+document.querySelectorAll('.sheet .panel').forEach(pn=>{
+ let sx=0,sy=0,st=0;
+ pn.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=pn.scrollTop},{passive:true});
+ pn.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(dy>120&&st<=0&&Math.abs(dx)<60&&sy<pn.getBoundingClientRect().top+120){const id=pn.parentNode.id;id==='ws'?closeWS():id==='ts'?tClose():closePS()}
+ },{passive:true});
+});
+/* horizontal swipes, like turning pages in a novel app.
+   Touches that start within EDGE px of either screen edge are ignored, so the system back gesture keeps working. */
+const EDGE=32;
+function hSwipe(el,o){
+ let sx=0,sy=0,lock=0,act=false,dx=0,t0=0;
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];act=e.touches.length===1&&t.clientX>EDGE&&t.clientX<innerWidth-EDGE&&(!o.ok||o.ok(e,t));sx=t.clientX;sy=t.clientY;lock=0;dx=0;t0=Date.now()},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!act)return;if(e.touches.length>1){if(lock===1)o.end(0,false);act=false;return}const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
+  if(!lock){if(Math.abs(x)<12&&Math.abs(y)<12)return;lock=Math.abs(x)>Math.abs(y)*1.5?1:2}
+  if(lock===1){dx=x;o.move&&o.move(dx)}},{passive:true});
+ el.addEventListener('touchend',e=>{if(act&&!lock){const t=e.changedTouches[0],x=t.clientX-sx,y=t.clientY-sy;if(Math.abs(x)>40&&Math.abs(x)>Math.abs(y)*1.5){lock=1;dx=x}}if(act&&lock===1){const v=Math.abs(dx)/Math.max(1,Date.now()-t0);o.end(dx,Math.abs(dx)>70||(Math.abs(dx)>40&&v>0.45))}act=false;lock=0},{passive:true});
+ el.addEventListener('touchcancel',()=>{if(act&&lock===1)o.end(0,false);act=false;lock=0},{passive:true});
+}
+function dragTo(els,dx){els.forEach(x=>{x.style.transform=`translateX(${dx*0.9}px)`;x.style.opacity=String(1-Math.min(.5,Math.abs(dx)/700))})}
+function springBack(els){els.forEach(x=>{x.classList.add('swipe-anim');x.style.transform='';x.style.opacity='';setTimeout(()=>x.classList.remove('swipe-anim'),220)})}
+function slideSwap(els,dir,swap){ // dir -1 = slide out to the left (next)
+ els.forEach(x=>{x.classList.add('swipe-anim');x.style.transform=`translateX(${dir*100}%)`;x.style.opacity='0'});
+ setTimeout(()=>{swap();els.forEach(x=>{x.classList.remove('swipe-anim');x.style.transform=`translateX(${-dir*35}%)`;x.style.opacity='0';void x.offsetWidth;x.classList.add('swipe-anim');x.style.transform='';x.style.opacity='';setTimeout(()=>x.classList.remove('swipe-anim'),220)})},190);
+}
+hSwipe($('wsp'),{
+ move:dx=>dragTo([$('wsBody')],dx),
+ end:(dx,ok)=>{const w=stack[stack.length-1],i=navList.indexOf(w),j=i+(dx<0?1:-1);
+  if(ok&&i>=0&&navList[j])slideSwap([$('wsBody')],dx<0?-1:1,()=>openWord(navList[j],'replace'));
+  else{springBack([$('wsBody')]);if(ok&&i>=0)toast(dx<0?'已经是最后一个':'已经是第一个',1200)}}
+});
+const TAB_ORDER=['ra','fib','wfd','sst','drag','roots','spell']; // rebuilt from the modules by buildTabs()
+hSwipe(document.querySelector('.wrap'),{
+ ok:e=>!document.querySelector('.sheet.open')&&!e.target.closest('input,.tools'),
+ move:dx=>dragTo([$('intro'),$('list')],dx),
+ end:(dx,ok)=>{const i=TAB_ORDER.indexOf(cur)+(dx<0?1:-1);
+  if(ok&&TAB_ORDER[i])slideSwap([$('intro'),$('list')],dx<0?-1:1,()=>setTab(TAB_ORDER[i]));
+  else{springBack([$('intro'),$('list')]);if(ok)toast(dx<0?'已经是最后一个板块':'已经是第一个板块',1200)}}
+});
+hSwipe($('pbar'),{
+ ok:(e,t)=>t.clientY<innerHeight-30&&!e.target.closest('#pPlay'),
+ move:dx=>dragTo([$('pInfo')],dx*0.6),
+ end:(dx,ok)=>{springBack([$('pInfo')]);if(ok)step(dx<0?1:-1)}
+});
+
+/* ---------- player ---------- */
+const PDEF={scope:'RA',order:'list',rep:1,content:'enzh',gap:2,gapIn:0.6,rate:1,sleep:0,vol:100,mix:'mix',skipKnown:false,follow:true,subSize:60,subIpa:true,subBg:'dark',subShape:'strip'};
+const NATIVE=!!window.PTEApp;
+const natSettings=()=>JSON.stringify({content:P.content,order:P.order,rep:P.rep,gap:P.gap,gapIn:P.gapIn,rate:P.rate,sleep:P.sleep,vol:P.vol,mix:P.mix});
+const TABNAME={ra:'RA',fib:'FIB',wfd:'WFD',sst:'SST',drag:'拖拽',roots:'词根',spell:'拼写'};
+const P=Object.assign({},PDEF,LS.get('pte-player',{}),{on:false,idx:LS.get('pte-player-idx',0),queue:[],cur:null,sleepAt:0});
+const saveP=()=>LS.set('pte-player',{scope:P.scope,order:P.order,rep:P.rep,content:P.content,gap:P.gap,gapIn:P.gapIn,rate:P.rate,sleep:P.sleep,skipKnown:P.skipKnown,follow:P.follow,viewName:P.viewName,subSize:P.subSize,subIpa:P.subIpa,subBg:P.subBg,subShape:P.subShape});
+let SCOPES=[];const mkScopes=()=>{SCOPES=[['WFD',TABNAME.wfd,D.L.WFD.length],['SST',TABNAME.sst,D.L.SST.length],['RA',TABNAME.ra,D.L.RA.length],['FIB',TABNAME.fib,D.L.FIB.length],['DRAG',TABNAME.drag,D.L.DRAG.length],['ALL','全部',Object.keys(D.W).length],['VIEW','当前列表','含筛选']]};
+const ORDERS=[['list','列表循环'],['one','单词循环'],['shuffle','随机播放']];
+const REPS=[1,2,3,5];
+const CONTENT=[['en','只听英文',''],['enzh','英文 + 中文','最常用'],['enzhen','英 + 中 + 英','加深印象'],['enzhsen','英 + 中 + 例句','联想记忆']];
+function buildQueue(){
+ let ws=P.scope==='ALL'?Object.keys(D.W):P.scope==='VIEW'?(P.viewList||viewWords).slice():D.L[P.scope].slice();
+ ws=ws.filter(w=>D.W[w]); // the player reads recordings, which only the built-in book has
+ if(grouped&&P.scope!=='VIEW')ws=groupWords(ws).flatMap(g=>g[1]);
+ if(P.skipKnown)ws=ws.filter(w=>!known[w]);
+ if(P.order==='shuffle'){for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}}
+ P.queue=ws;if(P.idx>=ws.length)P.idx=0;
+}
+function setBar(){
+ $('pPlay').innerHTML=P.on?ICON.pause:ICON.play;$('pPlay').setAttribute('aria-label',P.on?'暂停':'播放');
+ const w=P.cur;
+ if(w){$('pW').textContent=D.W[w][0];$('pC').textContent=D.W[w][7]}
+ const sc=P.scope==='VIEW'?`当前列表·${P.viewName||TABNAME[cur]}`:(SCOPES.find(s=>s[0]===P.scope)||['','RA'])[1],od=ORDERS.find(o=>o[0]===P.order)[1];
+ let s=`${sc} · ${od} · ×${P.rep}`;if(P.queue.length)s=`${P.idx+1}/${P.queue.length} · `+s;
+ if(P.sleepAt){const m=Math.max(0,Math.ceil((P.sleepAt-Date.now())/60000));s+=` · ${m} 分钟后停止`}
+ $('pS').textContent=s;
+ $('pProg').style.width=P.queue.length?((P.idx+1)/P.queue.length*100)+'%':'0';
+ if(typeof drawSub==='function')try{drawSub()}catch(e){}
+ if(typeof tLinkWeb==='function')tLinkWeb();
+ if(typeof followTick==='function')followTick();
+}
+function markNow(){document.querySelectorAll('#list .w.now').forEach(c=>c.classList.remove('now'));if(!P.cur)return;const c=document.querySelector(`#list .w[data-w="${CSS.escape(P.cur)}"]`);if(c){c.classList.add('now');if(P.on&&P.follow)c.scrollIntoView({block:'center',behavior:'smooth'})}}
+function media(w){try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:D.W[w][0],artist:D.W[w][7],album:'PTE 生词本'});}}catch(e){}}
+async function runLoop(){
+ const t=tok;
+ while(P.on&&t===tok){
+  if(!P.queue.length){pausePlayer();return}
+  if(P.sleepAt&&Date.now()>=P.sleepAt){P.sleepAt=0;pausePlayer();return}
+  const w=P.queue[P.idx];P.cur=w;LS.set('pte-player-idx',P.idx);setBar();markNow();media(w);
+  try{
+   const en=await urlFor('snd',w);
+   const zh=P.content!=='en'?await urlFor('zsnd',w).catch(()=>null):null;
+   const se=P.content==='enzhsen'?await urlFor('ssnd',w).catch(()=>null):null;
+   for(let r=0;r<P.rep;r++){
+    if(en)await playUrl(en,P.rate,t);
+    if(zh){await gap(P.gapIn*1000,t);await playUrl(zh,1,t)}
+    if(P.content==='enzhen'&&en){await gap(P.gapIn*1000,t);await playUrl(en,P.rate,t)}
+    if(se){await gap(P.gapIn*1000,t);await playUrl(se,P.rate,t)}
+    if(r<P.rep-1)await gap(Math.max(700,P.gapIn*1000),t);
+   }
+   await gap(P.gap*1000,t);
+  }catch(e){if(t!==tok)return;if(e&&e.name==='NotAllowedError'){pausePlayer();$('pC').textContent='浏览器拦截了自动播放，请再点一次 ▶';return}await new Promise(r=>setTimeout(r,800));if(!P.on||t!==tok)return}
+  if(P.order!=='one'){P.idx=(P.idx+1)%P.queue.length;if(P.idx===0&&P.order==='shuffle')buildQueue()}
+ }
+}
+function playFromView(i){
+ P.scope='VIEW';P.viewName=TABNAME[cur];if(P.order==='shuffle')P.order='list';
+ const target=viewWords[Math.max(0,i)];P.viewList=viewWords.slice();buildQueue();
+ P.idx=Math.max(0,P.queue.indexOf(target));saveP();startPlayer();
+}
+function startPlayerKeep(){const q=P.queue.slice(),i=P.idx;stopAll();unlock();P.queue=q;P.idx=i;if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}P.on=true;setBar();runLoop()}
+function startPlayer(){
+ stopAll();unlock();buildQueue();if(!P.queue.length){$('pW').textContent='这个范围没有可播放的词';return}
+ if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}
+ P.on=true;if(P.sleep&&!P.sleepAt)P.sleepAt=Date.now()+P.sleep*60000;setBar();runLoop();
+ const cs=[...new Set(P.queue.map(w=>slugOf(w)[0]))];cs.forEach(c=>{loadChunk('snd',c).catch(()=>{});if(P.content!=='en')loadChunk('zsnd',c).catch(()=>{});if(P.content==='enzhsen')loadChunk('ssnd',c).catch(()=>{})});
+ try{navigator.mediaSession.playbackState='playing'}catch(e){}
+}
+function pausePlayer(){if(NATIVE){PTEApp.pause();P.on=false;setBar();return}P.on=false;stopAll();setBar();try{navigator.mediaSession.playbackState='paused'}catch(e){}}
+function step(d){if(NATIVE&&P.nq){PTEApp.step(d);return}if(!P.queue.length)buildQueue();if(!P.queue.length)return;P.idx=(P.idx+d+P.queue.length)%P.queue.length;P.cur=P.queue[P.idx];if(P.on){stopAll();unlock();runLoop()}else{setBar();markNow();sayOnce('snd',P.cur,null)}}
+$('pPlay').onclick=()=>P.on?pausePlayer():startPlayer();
+$('pNext').onclick=()=>step(1);$('pPrev').onclick=()=>step(-1);
+$('pInfo').onclick=()=>{if(P.cur){openWord(P.cur,false);follow=true;drawFollow()}else openSettings()};
+/* follow playback: the detail sheet opened from the player bar moves along with the audio.
+   Scrolling down to read, swiping, or opening another word stops following; the pill jumps back to the current word. */
+function drawFollow(){const b=$('wsFollow');const show=$('ws').classList.contains('open')&&!!P.cur&&P.queue.length>0;b.hidden=!show;if(!show)return;
+ const at=stack[stack.length-1]===P.cur;b.classList.toggle('on',follow);b.textContent=follow?'● 跟随播放':at?'跟随播放':'追上播放 ›'}
+function followTick(){if(follow&&$('ws').classList.contains('open')&&P.cur&&stack[stack.length-1]!==P.cur){fNav=true;try{slideSwap([$('wsBody')],-1,()=>{fNav=true;openWord(P.cur,'replace');fNav=false;drawFollow()})}finally{fNav=false}}drawFollow()}
+$('wsFollow').onclick=()=>{follow=true;if(stack[stack.length-1]!==P.cur){fNav=true;openWord(P.cur,'replace');fNav=false}drawFollow()};
+$('wsp').addEventListener('scroll',()=>{if(follow&&$('wsp').scrollTop>90){follow=false;drawFollow()}},{passive:true});
+try{navigator.mediaSession.setActionHandler('play',()=>startPlayer());navigator.mediaSession.setActionHandler('pause',()=>pausePlayer());navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}
+setInterval(()=>{if(P.sleepAt)setBar()},30000);
+
+/* ---------- settings ---------- */
+function segHtml(name,items,val){return `<div class="seg" data-k="${name}">${items.map(([v,l,s])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
+function openSettings(){
+ $('psBody').innerHTML=`<h4>播放范围</h4>${segHtml('scope',SCOPES,P.scope)}
+ <h4>循环方式</h4>${segHtml('order',ORDERS,P.order)}
+ <h4>播放内容</h4>${segHtml('content',CONTENT,P.content)}
+ <h4>每个单词整组播放几遍</h4><p class="hint" style="margin:-4px 2px 8px">按上面选的内容整组重复，例如“英 + 中 + 英”选 ×3，就是英中英连播三轮</p>${segHtml('rep',REPS.map(r=>[r,'×'+r]),P.rep)}
+ <h4>英文语速</h4>${segHtml('rate',[[0.8,'慢 0.8'],[1,'正常'],[1.15,'快 1.15']],P.rate)}
+ <h4>单词音量（和手机音量分开调）</h4>
+ <p class="hint" style="margin:-4px 2px 8px">${NATIVE?'边刷视频边听：手机音量键管视频，这里单独管单词。超过 100% 是额外增强，视频声音大的时候也能听清单词。':'只能在手机音量的基础上调小。'}</p>
+ <div class="rng"><label>单词音量 <b id="vVol">${P.vol}%</b></label><input type="range" id="rVol" min="5" max="${NATIVE?300:100}" step="5" value="${Math.min(P.vol,NATIVE?300:100)}"></div>
+ ${NATIVE?`<h4>和其他 App 的声音</h4>${segHtml('mix',[['mix','一起播放','视频照常响'],['duck','读词时压低','视频自动变小'],['excl','独占','别的 App 会暂停']],P.mix)}
+ <p class="note2" style="margin-top:6px">“读词时压低”：每读一个词，视频声音会自动降一下，读完马上恢复。少数视频 App 遇到这种情况会直接暂停，那就改用“一起播放”，再用上面的单词音量调大小。打电话时随身听会自动停一下。</p>`:''}
+ <h4>间隔</h4>
+ <div class="rng"><label>单词之间 <b id="vGap">${P.gap} 秒</b></label><input type="range" id="rGap" min="0" max="20" step="0.5" value="${P.gap}"></div>
+ <div class="rng" style="margin-top:6px"><label>英文和中文之间 <b id="vGapIn">${P.gapIn} 秒</b></label><input type="range" id="rGapIn" min="0" max="5" step="0.1" value="${P.gapIn}"></div>
+ <h4>定时关闭</h4>
+ <div class="rng"><label>播放多久后停止 <b id="vSleep">${P.sleep?P.sleep+' 分钟':'不限'}</b></label><input type="range" id="rSleep" min="0" max="120" step="5" value="${P.sleep}"></div>
+ ${NATIVE?natOverlayHtml():`<h4>悬浮字幕（底部 ▢ 按钮开启）</h4>
+ <div class="rng"><label>字号 <b id="vSub">${P.subSize}</b></label><input type="range" id="rSub" min="32" max="96" step="4" value="${P.subSize}"></div>
+ <div style="height:6px"></div>${segHtml('subShape',[['strip','细长条','遮挡最少'],['box','标准','字更大']],P.subShape)}
+ <div style="height:6px"></div>${segHtml('subBg',[['dark','黑底'],['navy','深蓝底'],['light','白底']],P.subBg)}
+ <label class="tog" style="margin-top:6px">悬浮字幕显示音标<input type="checkbox" id="cSubIpa"${P.subIpa?' checked':''}></label>`}
+ <h4>其他</h4>
+ <label class="tog">跳过已标“熟”的词<input type="checkbox" id="cSkip"${P.skipKnown?' checked':''}></label>
+ <label class="tog">列表跟随播放位置滚动<input type="checkbox" id="cFollow"${P.follow?' checked':''}></label>
+ <button class="ib pri" id="psFrom0" style="width:100%;height:46px;margin-top:4px">从当前列表开头播放（${TABNAME[cur]} · ${viewWords.length} 个）</button>
+ <p class="note2" style="margin-top:8px">想从中间开始：在列表里长按某个词的 ▶，或者打开单词详情点“从这里连播”。</p>
+ <p class="note2">“当前列表”按你现在页面上的顺序播放，搜索、隐藏已熟这些筛选都会生效。中文读的是最常用的一个意思。${NATIVE?'在 App 里，随身听由系统后台服务播放，切到别的 App、锁屏都会继续，通知栏可以暂停和切词。':'单词之间的停顿现在用静音音频来填。网页版在后台可能会被浏览器暂停，想稳定后台播放请用安卓 App。'}</p>`;
+ if(!$('ps').classList.contains('open')){try{history.pushState({sh:'ps'},'')}catch(e){}}
+ raise('ps');$('ps').classList.add('open');$('ps').setAttribute('aria-hidden','false');
+}
+function closePS(){if(history.state&&history.state.sh==='ps'){try{history.back();return}catch(e){}}closeSheet('ps')}
+function applyChange(restart){saveP();if(NATIVE&&P.on&&!restart)PTEApp.update(natSettings());if(P.on&&restart){P.idx=0;startPlayer()}else{buildQueue();setBar()}}
+$('psBody').addEventListener('click',e=>{
+ const b=e.target.closest('.seg button');
+ if(b){const k=b.parentNode.dataset.k;let v=b.dataset.v;if(k==='rep'||k==='rate')v=+v;if(k==='mix'){P.mix=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));saveP();if(NATIVE)PTEApp.update(natSettings());return}if(k==='subShape'||k==='subBg'){P[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));saveP();pipSetup(true);return}if(k==='scope'&&v==='VIEW'){P.viewName=TABNAME[cur];P.viewList=viewWords.slice()}const restart=(k==='scope'||k==='order')&&P[k]!==v;if(restart)P.idx=0;P[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyChange(restart);return}
+ if(e.target.id==='psFrom0'){closePS();playFromView(0)}
+});
+$('psBody').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='rVol'){P.vol=+t.value;$('vVol').textContent=P.vol+'%';setVol();saveP();if(NATIVE)PTEApp.update(natSettings());return}
+ if(t.id==='rGap'){P.gap=+t.value;$('vGap').textContent=P.gap+' 秒'}
+ if(t.id==='rGapIn'){P.gapIn=+t.value;$('vGapIn').textContent=P.gapIn+' 秒'}
+ if(t.id==='rSleep'){P.sleep=+t.value;$('vSleep').textContent=P.sleep?P.sleep+' 分钟':'不限';P.sleepAt=P.sleep&&P.on?Date.now()+P.sleep*60000:0}
+ if(t.id==='cSkip'){P.skipKnown=t.checked;P.idx=0;if(P.on)startPlayer()}
+ if(t.id==='cFollow')P.follow=t.checked;
+ if(t.id==='rSub'){P.subSize=+t.value;$('vSub').textContent=P.subSize;drawSub()}
+ if(t.id==='cSubIpa'){P.subIpa=t.checked;drawSub()}
+ saveP();setBar();if(NATIVE&&P.on)PTEApp.update(natSettings());
+});
+$('psReset').onclick=()=>{Object.assign(P,PDEF);P.idx=0;P.sleepAt=0;saveP();openSettings();applyChange(true)};
+$('psClose').onclick=closePS;
+$('ps').addEventListener('click',e=>{if(e.target.id==='ps')closePS()});
+$('pSet').onclick=openSettings;
+
+/* ---------- native app bridge ---------- */
+let NO={};
+function natOverlayHtml(){
+ try{NO=JSON.parse(PTEApp.getOverlay())}catch(e){NO={fontSize:22,bgAlpha:45,textAlpha:100,showIpa:false,showZh:true,locked:false,theme:'dark'}}
+ return `<h4>悬浮字幕</h4>
+ <label class="tog">离开 App 时自动显示字幕（回到 App 自动隐藏）<input type="checkbox" id="oAuto"${NO.autoShow!==false?' checked':''}></label>
+ <div class="rng"><label>字号 <b id="vOF">${NO.fontSize}</b></label><input type="range" id="oFont" min="12" max="40" step="1" value="${NO.fontSize}"></div>
+ <div class="rng" style="margin-top:6px"><label>背景不透明度 <b id="vOB">${NO.bgAlpha}%</b></label><input type="range" id="oBg" min="0" max="100" step="5" value="${NO.bgAlpha}"></div>
+ <div class="rng" style="margin-top:6px"><label>整体不透明度（含文字） <b id="vOT">${NO.textAlpha}%</b></label><input type="range" id="oTxt" min="30" max="100" step="5" value="${NO.textAlpha}"></div>
+ <div style="height:6px"></div>${segHtml('oTheme',[['dark','深色'],['light','浅色']],NO.theme)}
+ <label class="tog" style="margin-top:6px">显示中文<input type="checkbox" id="oZh"${NO.showZh?' checked':''}></label>
+ <label class="tog">显示音标<input type="checkbox" id="oIpa"${NO.showIpa?' checked':''}></label>
+ <label class="tog">锁定字幕（点击穿透到下面的 App）<input type="checkbox" id="oLock"${NO.locked?' checked':''}></label>
+ <p class="note2" style="margin-top:4px">没锁定时：拖动字幕可以换位置，点一下字幕显示按钮，里面的“设置”可以直接调字号、透明度、遍数、间隔等。锁定后字幕不挡手指，在通知栏点“解锁字幕”恢复。</p>`;
+}
+function natSet(o){Object.assign(NO,o);try{PTEApp.setOverlay(JSON.stringify(o))}catch(e){}}
+window.__native=function(st){
+ if(st.tm)tAdopt(st.tm);
+ if('on' in st)P.on=!!st.on;
+ if(st.set){Object.assign(P,st.set);saveP()}
+ if(st.qlen)P.nq=true;
+ if(st.w&&D&&D.W[st.w]){P.cur=st.w;P.idx=st.idx;LS.set('pte-player-idx',P.idx)}
+ $('pPip').classList.toggle('on',!!st.overlay);
+ if(D)setBar();
+ if(st.prep)$('pC').textContent='正在准备音频…（第一次播放需要几秒）';
+ if(D)markNow();
+};
+if(NATIVE){
+ $('psBody').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='oFont'){$('vOF').textContent=t.value;natSet({fontSize:+t.value})}
+  if(t.id==='oBg'){$('vOB').textContent=t.value+'%';natSet({bgAlpha:+t.value})}
+  if(t.id==='oTxt'){$('vOT').textContent=t.value+'%';natSet({textAlpha:+t.value})}
+  if(t.id==='oZh')natSet({showZh:t.checked});
+  if(t.id==='oIpa')natSet({showIpa:t.checked});
+  if(t.id==='oLock')natSet({locked:t.checked});
+  if(t.id==='oAuto'){natSet({autoShow:t.checked});$('pPip').classList.toggle('on',t.checked)}
+ });
+ $('psBody').addEventListener('click',e=>{const b=e.target.closest('.seg[data-k=oTheme] button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));natSet({theme:b.dataset.v});e.stopPropagation()},true);
+}
+
+/* ---------- floating subtitle (Picture-in-Picture) ---------- */
+let pipV=null,pipC=null,pipCtx=null,pipSelf=false;
+// in-page confirm: the browser's confirm() is blocked inside sandboxed frames (the web version) and returned false silently
+function ask(msg,okText,cancelText){return new Promise(res=>{const m=document.createElement('div');m.className='askm';
+  m.innerHTML=`<div class="askb"><div class="askt">${esc(msg)}</div><div class="aska"><button class="ib" data-n>${esc(cancelText||'取消')}</button><button class="ib pri" data-y>${esc(okText||'确定')}</button></div></div>`;
+  document.body.appendChild(m);const done=v=>{m.remove();res(v)};m.onclick=e=>{if(e.target.closest('[data-y]'))done(true);else if(e.target===m||e.target.closest('[data-n]'))done(false)}})}
+function toast(msg,ms){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||3500)}
+function pipSetup(redrawOnly){
+ const W=960,H=P.subShape==='strip'?400:540;
+ if(!pipC){pipC=document.createElement('canvas');pipCtx=pipC.getContext('2d')}
+ if(pipC.width!==W||pipC.height!==H){pipC.width=W;pipC.height=H}
+ drawSub();
+}
+function fitFont(ctx,text,weight,size,family,maxW){let f=size;ctx.font=`${weight} ${f}px ${family}`;while(f>14&&ctx.measureText(text).width>maxW){f-=2;ctx.font=`${weight} ${f}px ${family}`}return f}
+function drawSub(){
+ if(!pipCtx)return;const c=pipCtx,W=pipC.width,H=pipC.height;
+ const th={dark:['#111','#9cc0ff','#ffffff','#9a9a9a'],navy:['#0f1d3a','#a8c6ff','#ffffff','#8fa0c0'],light:['#fbfaf8','#1f5fd1','#1d1712','#7a6e66']}[P.subBg]||['#111','#9cc0ff','#fff','#999'];
+ c.fillStyle=th[0];c.fillRect(0,0,W,H);
+ const w=P.cur;
+ if(!w){c.fillStyle=th[3];c.font='500 40px "Noto Sans SC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('点 ▶ 开始播放',W/2,H/2);return}
+ const r=D.W[w],S=P.subSize*(P.subShape==='strip'?1:1.2);
+ c.textAlign='center';c.textBaseline='alphabetic';
+ const lines=[];
+ lines.push(['700','Inter, sans-serif',r[0],th[1],S*1.15]);
+ if(P.subIpa&&r[1])lines.push(['400','"Noto Sans", Inter, sans-serif','/'+r[1]+'/',th[3],S*0.55]);
+ lines.push(['500','"Noto Sans SC", sans-serif',r[7],th[2],S]);
+ const sizes=lines.map(l=>fitFont(c,l[2],l[0],l[4],l[1],W-60));
+ const gapY=S*0.22,total=sizes.reduce((a,b)=>a+b,0)+gapY*(lines.length-1);
+ let y=(H-total)/2;
+ lines.forEach((l,i)=>{y+=sizes[i];c.font=`${l[0]} ${sizes[i]}px ${l[1]}`;c.fillStyle=l[3];c.fillText(l[2],W/2,y-sizes[i]*0.12);y+=gapY});
+ c.font='500 24px Inter, sans-serif';c.fillStyle=th[3];c.textAlign='right';
+ if(P.queue.length)c.fillText(`${P.idx+1}/${P.queue.length}`,W-20,H-16);
+ c.textAlign='left';c.fillText(P.on?'▶':'❚❚',20,H-16);
+}
+async function togglePip(){
+ try{
+  if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
+  if(!('pictureInPictureEnabled' in document)||!document.pictureInPictureEnabled){toast('这个浏览器或页面不允许画中画小窗，悬浮字幕用不了。可以试试用 Chrome 直接打开这个页面。');return}
+  pipSetup();
+  if(!pipV){pipV=document.createElement('video');pipV.className='pipv';pipV.muted=true;pipV.playsInline=true;document.body.appendChild(pipV);
+   pipV.srcObject=pipC.captureStream();
+   pipV.addEventListener('enterpictureinpicture',()=>$('pPip').classList.add('on'));
+   pipV.addEventListener('leavepictureinpicture',()=>$('pPip').classList.remove('on'));
+   pipV.addEventListener('pause',()=>{if(pipSelf)return;if(P.on)pausePlayer();setTimeout(()=>{pipSelf=true;pipV.play().catch(()=>{}).finally(()=>pipSelf=false)},50)});
+  }
+  pipSelf=true;await pipV.play();pipSelf=false;
+  await pipV.requestPictureInPicture();
+  if(!P.on)toast('悬浮字幕已开启。点 ▶ 开始播放后，切到别的 App，小窗会一直显示当前单词。小窗可以拖动，也可以双指缩小。');
+ }catch(e){pipSelf=false;toast('没能打开悬浮小窗：'+(e&&e.name==='NotAllowedError'?'当前页面不允许画中画，可以试试用 Chrome 直接打开这个页面。':(e&&e.message||e)))}
+}
+$('pPip').onclick=()=>NATIVE?PTEApp.toggleOverlay():togglePip();
+setInterval(()=>{if(document.pictureInPictureElement)drawSub()},1000);
+
+/* ---------- study timer: count up, countdown, pomodoro, interval reminders ---------- */
+const TDEF={mode:'up',down:25,work:25,brk:5,lbrk:15,rounds:4,remind:0,link:false,endStop:false,ovl:true,sound:true,vib:true,goal:60};
+let T=Object.assign({},TDEF,{acc:0,base:0,running:false,done:false,mark:0,logged:0,segs:[],at:0},LS.get('pte-timer',{}));
+const MIN=60000;
+function tSegs(){
+ if(T.mode==='down')return [['倒计时',T.down*MIN]];
+ if(T.mode==='pomo'){const s=[];for(let i=1;i<=T.rounds;i++){s.push([`专注 ${i}/${T.rounds}`,T.work*MIN]);if(i<T.rounds&&T.brk>0)s.push(['休息',T.brk*MIN])}if(T.lbrk>0)s.push(['长休息',T.lbrk*MIN]);return s}
+ return [];
+}
+if(T.mode!=='up'&&!(T.segs&&T.segs.length))T.segs=tSegs();
+const tTot=()=>T.segs.reduce((a,x)=>a+x[1],0);
+function tEl(){const e=T.acc+(T.running?Date.now()-T.base:0),t=tTot();return t?Math.min(e,t):e}
+function tSeg(el){let a=0;for(let i=0;i<T.segs.length;i++){const d=T.segs[i][1];if(el<a+d)return{i,lab:T.segs[i][0],rem:a+d-el,dur:d,start:a};a+=d}return null}
+const tFmt=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+function tView(){const el=tEl();if(!T.segs.length)return{big:tFmt(el),lab:'正计时',p:(el%(60*MIN))/(60*MIN)};const x=tSeg(el);if(!x)return{big:'00:00',lab:T.mode==='pomo'?'番茄钟全部完成':'倒计时结束',p:1};return{big:tFmt(x.rem+999),lab:x.lab,p:(el-x.start)/x.dur,seg:x}}
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function tLog(){const el=tEl(),d=el-T.logged;if(d>0){const lg=LS.get('pte-tlog',{}),k=dayKey();lg[k]=(lg[k]||0)+d;LS.set('pte-tlog',lg)}T.logged=el}
+const todayMs=()=>(LS.get('pte-tlog',{})[dayKey()]||0)+Math.max(0,tEl()-T.logged);
+function tSave(){LS.set('pte-timer',T)}
+function tPush(){T.at=Date.now();tSave();if(NATIVE)try{PTEApp.timer(JSON.stringify(T))}catch(e){}tDraw()}
+function tStart(){if(T.done)tReset(true);if(!T.running){T.base=Date.now();T.running=true}T.mark=tEl();tPush()}
+function tPause(){if(T.running){tLog();T.acc=tEl();T.running=false}T.mark=tEl();tPush()}
+function tToggle(){T.running?tPause():tStart()}
+function tReset(quiet){tLog();T.acc=0;T.running=false;T.done=false;T.mark=0;T.logged=0;T.segs=tSegs();if(!quiet)tPush()}
+function tPlus(m){if(!T.segs.length)return;const x=tSeg(tEl()),i=x?x.i:T.segs.length-1;T.segs[i]=[T.segs[i][0],T.segs[i][1]+m*MIN];T.done=false;T.mark=tEl();tPush()}
+function tSkip(){const x=tSeg(tEl());if(!x)return;tLog();const e=x.start+x.dur;T.acc=e;T.logged=e;T.mark=e;if(T.running)T.base=Date.now();if(e>=tTot()){T.running=false;T.done=true}tPush()}
+function tAdopt(n){const lg=T.logged;Object.assign(T,n);T.logged=Math.min(lg,tEl());tLog();tSave();tDraw();if($('ts').classList.contains('open'))tDays()}
+let tAC=null;
+function tBeep(n){try{tAC=tAC||new (window.AudioContext||window.webkitAudioContext)();const t0=tAC.currentTime;for(let i=0;i<n;i++){const o=tAC.createOscillator(),g=tAC.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t0+i*0.35);g.gain.exponentialRampToValueAtTime(0.35,t0+i*0.35+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.35+0.25);o.connect(g).connect(tAC.destination);o.start(t0+i*0.35);o.stop(t0+i*0.35+0.3)}}catch(e){}}
+function tAlert(msg,big){if(T.sound)tBeep(big?3:2);if(T.vib)try{navigator.vibrate&&navigator.vibrate([250,150,250])}catch(e){}toast('⏱ '+msg,5000)}
+function tCheck(){ // browser only; inside the app the system service does this so it also works with the screen off
+ const el=tEl(),m=T.mark;let msg=null,big=false,a=0;
+ for(let i=0;i<T.segs.length;i++){a+=T.segs[i][1];if(a>m&&a<=el){if(i+1<T.segs.length)msg=`${T.segs[i][0]} 结束，开始${T.segs[i+1][0]} ${Math.round(T.segs[i+1][1]/MIN)} 分钟`;else{msg=T.mode==='pomo'?'番茄钟全部完成':'倒计时结束';big=true}}}
+ const R=T.remind*MIN;if(R&&!msg){const k=Math.floor(el/R);if(k>0&&k*R>m)msg=`已经学习 ${k*R/MIN} 分钟`}
+ T.mark=el;
+ const tot=tTot();if(tot&&el>=tot&&T.running){tLog();T.acc=tot;T.running=false;T.done=true;if(T.endStop&&P.on)pausePlayer();tPush()}
+ if(msg)tAlert(msg,big);
+}
+let tLastOn=false;
+function tLinkWeb(){if(NATIVE||!T.link){tLastOn=P.on;return}if(P.on!==tLastOn){tLastOn=P.on;if(P.on&&!T.running&&!T.done)tStart();else if(!P.on&&T.running)tPause()}}
+let tN=0;
+function tTick(){if(!T.running)return;if(!NATIVE)tCheck();if(++tN%20===0){tLog();tSave()}tDraw()}
+function tDraw(){
+ const c=$('tChip'),v=tView(),started=T.running||T.acc>0;
+ c.classList.toggle('run',T.running);c.classList.toggle('pz',!T.running&&started&&!T.done);
+ c.textContent=T.done?'✓ 完成':T.running?'⏱ '+v.big:started?'❚❚ '+v.big:'⏱ 计时';
+ if(!$('tBig'))return;
+ $('tLab').textContent=v.lab+(T.running?'':started&&!T.done?' · 已暂停':'');$('tBig').textContent=v.big;$('tBar').style.width=(v.p*100).toFixed(1)+'%';
+ const el=tEl();let sub='';
+ if(T.mode==='up')sub=T.remind?`每 ${T.remind} 分钟提醒一次`:'不限时，随时暂停';
+ else if(T.mode==='down')sub=`共 ${Math.round(tTot()/MIN)} 分钟 · 已过 ${tFmt(el)}`;
+ else sub=`第 ${v.seg?v.seg.i+1:T.segs.length} / ${T.segs.length} 段 · 全部剩余 ${tFmt(tTot()-el)}`;
+ $('tSub').textContent=sub;
+ $('tGo').textContent=T.running?'暂停':T.done?'再来一次':started?'继续':'开始';$('tGo').classList.toggle('pri',!T.running);
+ const td=todayMs();$('tToday').textContent=`今天已学 ${Math.floor(td/MIN)} 分钟，目标 ${T.goal} 分钟`+(td>=T.goal*MIN?' ✓ 达成':'');$('tGoal').style.width=Math.min(100,td/(T.goal*MIN)*100).toFixed(1)+'%';
+}
+function tDays(){
+ const lg=LS.get('pte-tlog',{}),days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([dayKey(d),i===0?'今天':'日一二三四五六'[d.getDay()]])}
+ const vals=days.map(([k],i)=>(lg[k]||0)+(i===6?Math.max(0,tEl()-T.logged):0)),mx=Math.max(T.goal*MIN,...vals);
+ $('tDays').innerHTML=days.map(([k,l],i)=>`<div class="${i===6?'td':''}"><b>${Math.floor(vals[i]/MIN)}</b><i style="height:${(vals[i]/mx*62).toFixed(1)}px"></i>${l}</div>`).join('');
+}
+function tRender(){
+ const MODES=[['up','正计时','从 0 开始'],['down','倒计时','到点提醒'],['pomo','番茄钟','专注 + 休息']];
+ const btns=T.mode==='up'?['tRst2']:T.mode==='down'?['tPlus','tRst2']:['tSkip','tRst2'];
+ const lab={tRst2:'重置',tPlus:'+1 分钟',tSkip:'跳过这段'};
+ const rng=(id,l,min,max,st,val,unit)=>`<div class="rng" style="margin-top:6px"><label>${l} <b id="v${id}">${val===0&&id==='Tl'?'不要':val+' '+unit}</b></label><input type="range" id="r${id}" min="${min}" max="${max}" step="${st}" value="${val}"></div>`;
+ $('tsBody').innerHTML=`<div class="tclock"><div class="tlab" id="tLab"></div><div class="tbig" id="tBig"></div><div class="tbar"><i id="tBar"></i></div><div class="tsub" id="tSub"></div></div>
+ <div class="tact" style="grid-template-columns:${btns.length===1?'2fr 1fr':'2fr 1fr 1fr'}"><button class="ib pri" id="tGo"></button>${btns.map(b=>`<button class="ib" id="${b}">${lab[b]}</button>`).join('')}</div>
+ <h4>模式</h4>${segHtml('tmode',MODES,T.mode)}
+ ${T.mode==='down'?`<h4>倒计时时长</h4>${segHtml('tdown',[5,10,15,20,25,30,45,60].map(m=>[m,m+' 分']),T.down)}${rng('Td','自定义',1,180,1,T.down,'分钟')}`:''}
+ ${T.mode==='pomo'?`<h4>番茄钟</h4>${rng('Tw','每段专注',5,90,5,T.work,'分钟')}${rng('Tb','短休息',1,30,1,T.brk,'分钟')}${rng('Tl','最后长休息',0,45,5,T.lbrk,'分钟')}${rng('Tr','专注轮数',1,8,1,T.rounds,'轮')}`:''}
+ <h4>间隔提醒</h4><p class="hint" style="margin:-4px 2px 8px">每隔一段时间响一下，告诉你已经学了多久</p>${segHtml('tremind',[[0,'不提醒'],[10,'10 分'],[15,'15 分'],[20,'20 分'],[30,'30 分'],[60,'60 分']],T.remind)}
+ <label class="tog" style="margin-top:6px">提示音<input type="checkbox" id="tcSound"${T.sound?' checked':''}></label>
+ <label class="tog">振动<input type="checkbox" id="tcVib"${T.vib?' checked':''}></label>
+ <h4>联动</h4>
+ <label class="tog">跟随随身听：播放时自动计时，暂停时计时也暂停<input type="checkbox" id="tcLink"${T.link?' checked':''}></label>
+ ${T.mode!=='up'?`<label class="tog">时间到了自动暂停随身听<input type="checkbox" id="tcEnd"${T.endStop?' checked':''}></label>`:''}
+ ${NATIVE?`<label class="tog">悬浮字幕上显示计时（点开字幕按钮可以暂停 / 继续）<input type="checkbox" id="tcOvl"${T.ovl?' checked':''}></label>`:''}
+ <h4>今日学习</h4>
+ <div class="rng"><label>每日目标 <b id="vTg">${T.goal} 分钟</b></label><input type="range" id="rTg" min="10" max="300" step="10" value="${T.goal}"></div>
+ <div class="tbar" style="margin:10px 0 4px;height:8px"><i id="tGoal" style="background:var(--green)"></i></div><div class="tsub" id="tToday" style="text-align:left;margin-top:4px"></div>
+ <h4>最近 7 天（分钟）</h4><div class="tdays" id="tDays"></div>
+ <p class="note2">长按顶部的计时按钮可以直接暂停 / 继续，不用打开这里。今日学习时长只统计计时器走过的时间。${NATIVE?'计时由系统后台服务负责，锁屏、切到别的 App 也会按时提醒；通知栏会显示计时。':'在浏览器里锁屏后提醒可能不响，建议用 App。'}</p>`;
+ tDays();tDraw();
+}
+function tOpen(){tRender();raise('ts');if(!$('ts').classList.contains('open')){try{history.pushState({sh:'ts'},'')}catch(e){}}$('ts').classList.add('open');$('ts').setAttribute('aria-hidden','false')}
+function tClose(){if(history.state&&history.state.sh==='ts'){try{history.back();return}catch(e){}}closeSheet('ts')}
+$('tsClose').onclick=tClose;
+$('tsRst').onclick=()=>{tReset();tRender()};
+$('ts').addEventListener('click',e=>{
+ if(e.target.id==='ts'){tClose();return}
+ const id=e.target.id;
+ if(id==='tGo'){tToggle();return}
+ if(id==='tRst2'){tReset();tRender();return}
+ if(id==='tPlus'){tPlus(1);return}
+ if(id==='tSkip'){tSkip();return}
+ const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;
+ if(k==='tmode'){if(v===T.mode)return;tReset(true);T.mode=v;T.segs=tSegs();tPush();tRender();return}
+ if(k==='tdown'){T.down=+v;T.segs=tSegs();T.done=tTot()<=tEl()&&tEl()>0;tPush();tRender();return}
+ if(k==='tremind'){T.remind=+v;T.mark=tEl();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tPush()}
+});
+$('ts').addEventListener('input',e=>{const t=e.target,v=+t.value;
+ const seg=()=>{T.segs=tSegs();if(tTot()&&tEl()>=tTot()&&tEl()>0){T.running=false;T.done=true}};
+ if(t.id==='rTd'){T.down=v;$('vTd').textContent=v+' 分钟';seg();$('tsBody').querySelectorAll('.seg[data-k=tdown] button').forEach(x=>x.classList.toggle('on',+x.dataset.v===v))}
+ if(t.id==='rTw'){T.work=v;$('vTw').textContent=v+' 分钟';seg()}
+ if(t.id==='rTb'){T.brk=v;$('vTb').textContent=v+' 分钟';seg()}
+ if(t.id==='rTl'){T.lbrk=v;$('vTl').textContent=v?v+' 分钟':'不要';seg()}
+ if(t.id==='rTr'){T.rounds=v;$('vTr').textContent=v+' 轮';seg()}
+ if(t.id==='rTg'){T.goal=v;$('vTg').textContent=v+' 分钟';tDays()}
+ if(t.id==='tcSound')T.sound=t.checked;
+ if(t.id==='tcVib')T.vib=t.checked;
+ if(t.id==='tcLink'){T.link=t.checked;tLastOn=!t.checked?P.on:!P.on;if(!NATIVE)tLinkWeb();}
+ if(t.id==='tcEnd')T.endStop=t.checked;
+ if(t.id==='tcOvl')T.ovl=t.checked;
+ T.mark=tEl();tPush();
+});
+{let lp=null,fired=false;const c=$('tChip');
+ c.addEventListener('pointerdown',()=>{fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;tToggle();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast(T.running?'计时继续':'计时已暂停',1200)},550)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>clearTimeout(lp)));
+ c.addEventListener('contextmenu',e=>e.preventDefault());
+ c.addEventListener('click',()=>{if(fired){fired=false;return}tOpen()});
+}
+if(NATIVE){try{const s=PTEApp.getTimer();if(s){const n=JSON.parse(s);if((n.at||0)>(T.at||0))tAdopt(n)}}catch(e){}try{PTEApp.timer(JSON.stringify(T))}catch(e){}}
+tLastOn=P.on;tDraw();setInterval(tTick,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tDraw()}else{tLog();tSave()}});
+
+/* ---------- listening time (feeds the idle bank of the game) ---------- */
+/* browser version only: count time while a word is actually sounding (gaps, silence clips and pauses do not count).
+   Flushed every 10 s so the save snapshot is not rewritten every second. */
+if(!NATIVE){
+  let since=null;
+  function flushListen(stop){
+    if(since===null)return;
+    const now=performance.now(),elapsed=now-since;
+    since=stop?null:now;
+    if(elapsed>0&&elapsed<600000)LS.set('pte-listen-ms',(LS.get('pte-listen-ms',0)||0)+elapsed);
+  }
+  A.addEventListener('playing',()=>{if(P.on&&since===null&&A.currentSrc!==silentUrl&&!Object.values(SIL).includes(A.currentSrc))since=performance.now()});
+  for(const event of ['waiting','pause','ended','error','seeking','emptied'])A.addEventListener(event,()=>flushListen(true));
+  setInterval(()=>flushListen(false),10000);
+  window.addEventListener('pagehide',()=>flushListen(true));
+}
+// NaN means the bridge could not be read; callers must not treat that as zero.
+function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){return NaN}}return LS.get('pte-listen-ms',0)||0}
+/* ---------- API for quiz.js and game.js ---------- */
+// open a word page from an answer option and read the word once (2.6)
+function openWordSay(w){openWord(w,true);if(D.W[w]&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
+window.PTE={get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+ markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
+/* ---------- list events ---------- */
+$('list').addEventListener('click',e=>{
+ if(e.target.id==='more'){flush();return}
+ if(e.target.closest('[data-dictq]')){DICT.open(q);return}
+ const c=e.target.closest('[data-w]');if(!c)return;const w=c.dataset.w;
+ const sb=e.target.closest('.say');if(sb){if(lpFired){lpFired=false;return}sayOnce('snd',w,sb);return}
+ if(e.target.closest('.ok')){if(known[w])delete known[w];else known[w]=1;saveKnown();c.classList.toggle('known',!!known[w]);stat();return}
+ if((hideCn||hideEn)&&!c.classList.contains('rev')){c.classList.add('rev');return}
+ openWord(w,false);
+});
+let lpT=null,lpFired=false;
+$('list').addEventListener('pointerdown',e=>{const b=e.target.closest('.say');if(!b)return;const c=b.closest('[data-w]');lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;const i=viewWords.indexOf(c.dataset.w);playFromView(i<0?0:i);try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}},550)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('list').addEventListener(ev,()=>clearTimeout(lpT)));
+$('list').addEventListener('contextmenu',e=>{if(e.target.closest('.say'))e.preventDefault()});
+function setTab(t){cur=t;try{history.replaceState(history.state,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTab(b.dataset.t)});
+$('bCn').onclick=()=>{hideCn=!hideCn;if(hideCn)hideEn=false;render()};
+$('bEn').onclick=()=>{hideEn=!hideEn;if(hideEn)hideCn=false;render()};
+$('bSort').onclick=()=>{grouped=!grouped;render()};
+$('bKnown').onclick=()=>{hideKnown=!hideKnown;render()};
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},200)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ps').classList.contains('open'))closePS();else if($('ws').classList.contains('open'))closeWS()}});
+function secWords(){const T=TABS[cur];return T.key?D.L[T.key]:T.book?((window.VOCAB&&VOCAB.modById(T.book))||{words:[]}).words:cur==='roots'?Object.keys(D.W):[...new Set([...D.L.WFD,...D.L.SST])]}
+function stat(){if(!D)return;const ws=secWords(),k=ws.filter(w=>known[w]).length,shown=new Set(viewWords).size;$('stat').textContent=`${TABNAME[cur]} ${ws.length} 词`+(shown!==ws.length?` · 显示 ${shown}`:'')+` · 熟 ${k}`}
+function fromHash(){const h=location.hash.slice(1);if(TABS[h])cur=h}
+// 3.0: tabs follow the modules (names, order, hidden, the user's own modules), then 词根 and 拼写
+const SEC_TAB={RA:'ra',FIB:'fib',WFD:'wfd',SST:'sst',DRAG:'drag'},SEC_DEFN={ra:'RA',fib:'FIB',wfd:'WFD',sst:'SST',drag:'拖拽'};
+let SETS0=null;
+let tabsBuilt=false;
+function buildTabs(){const V=window.VOCAB,ms=V&&V.ready?V.modules():null,tabs=[];
+ for(const k in TABS)if(TABS[k].book)delete TABS[k];
+ if(!ms)tabs.push('ra','fib','wfd','sst','drag');
+ else for(const x of ms){if(x.kind==='sec'){const t=SEC_TAB[x.id];TABNAME[t]=x.name;if(!x.hidden)tabs.push(t);continue}
+  const t='bk-'+x.id;TABS[t]={book:x.id,mode:'m-fib',req:[V.FOCUS_NAME[x.focus||'']==='均衡'?'我的模块':V.FOCUS_NAME[x.focus]],tip:n=>`<p>我的模块「<b>${esc(x.name)}</b>」，${n} 个词。在“词书·模块”里可以改名、隐藏、调顺序、增删和移动单词；查词典时也能一键加进来。</p><p><a href="#" onclick="VOCAB.openManager('${x.id}');return false">编辑这个模块 ›</a>　<a href="#" onclick="DICT.open('','${x.id}');return false">从词典加词 ›</a></p>`};
+  TABNAME[t]=x.name;if(!x.hidden)tabs.push(t)}
+ tabs.push('roots','spell');TAB_ORDER.length=0;TAB_ORDER.push(...tabs);
+ const tb=$('tabs');tb.innerHTML=tabs.map(t=>`<button data-t="${t}">${esc(TABNAME[t]||t)}</button>`).join('');
+ // up to 7 tabs share one row; more (the user's own modules) scroll sideways
+ const many=tabs.length>7||tabs.some(t=>String(TABNAME[t]||'').length>4);tb.classList.toggle('many',many);tb.style.gridTemplateColumns=many?'':`repeat(${tabs.length},minmax(0,1fr))`;
+ if(ms&&!tabsBuilt){tabsBuilt=true;const h=location.hash.slice(1);if(tabs.includes(h))cur=h}
+ if(!tabs.includes(cur)){cur=tabs[0];try{history.replaceState(history.state,'','#'+cur)}catch(e){}}}
+// section tags on each card follow the current lists (a word moved from WFD to RA is tagged RA)
+function recomputeWhere(){const V=window.VOCAB;if(!V||!V.L0)return;const sets={},orig={};for(const s of V.SECS){sets[s]=new Set(D.L[s]);orig[s]=new Set(V.L0[s])}
+ for(const w in where)delete where[w];
+ for(const w in D.W){const a=D.W[w][11].filter(s=>!(orig[s]&&orig[s].has(w)&&!sets[s].has(w)));for(const s of V.SECS)if(sets[s].has(w)&&!a.includes(s))a.unshift(s);where[w]=a}
+ for(const s of V.SECS)for(const w of D.L[s])if(!D.W[w]){(where[w]=where[w]||[]).includes(s)||where[w].push(s)}}
+function modsChanged(){buildTabs();recomputeWhere();mkScopes();render();stat();if(typeof setBar==='function')setBar()}
+window.addEventListener('vocab-ready',modsChanged);window.addEventListener('vocab-mods',modsChanged);
+window.addEventListener('hashchange',()=>{fromHash();render()});
+function prefetch(){const cs=[...new Set(Object.keys(D.W).map(w=>slugOf(w)[0]))];let i=0;const next=()=>{if(i<cs.length)loadChunk('snd',cs[i++]).catch(()=>{}).then(()=>setTimeout(next,300))};next()}
+setBar();
+fetch('words2.json').then(r=>r.json()).then(j=>{
+ D=j;for(const w in D.W)where[w]=D.W[w][11];
+ mkScopes();buildForms();fromHash();stat();render();
+ if(P.idx){buildQueue();P.cur=P.queue[P.idx]||null;setBar()}
+ setTimeout(prefetch,2500);
+ window.__pteReady=true;window.dispatchEvent(new Event('pte-ready'));
+}).catch(()=>{$('list').innerHTML='<div class="empty">词表加载失败，请刷新页面</div>'});
+}).catch(e=>{document.body.replaceChildren();const msg=document.createElement("p");msg.textContent=e.message;const b=document.createElement("button");b.textContent="导出存档";b.onclick=CilingStore.download;document.body.append(msg,b)});
+
+</script>
+<script src="game/gi.js"></script>
+<script src="world.js"></script>
+<script src="vocab.js"></script>
+<script src="dict.js"></script>
+<script src="plan.js"></script>
+<script src="learn.js"></script>
+<script src="quiz.js"></script>
+<script src="game.js"></script>
+<script src="home.js"></script>
+<script src="sync-merge.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

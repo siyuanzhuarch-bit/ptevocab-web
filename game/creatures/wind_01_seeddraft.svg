@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>风籽仔</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M43 90L34 105L50 105L58 94ZM79 93L87 105L101 98L90 88Z" fill="#6B9D68"/>
+    <path d="M37 50Q56 36 76 43Q100 51 103 71Q107 100 69 104Q36 110 25 87Q18 67 37 50Z" fill="#ACCE77"/>
+    <path d="M54 44L56 35Q31 31 19 15Q46 14 61 29Q76 13 103 15Q91 31 68 37L66 44Z" fill="#8CD7B2"/>
+    <path d="M36 85Q47 90 55 94L49 100L39 97Z" fill="#E0E8A5"/>
+    <ellipse cx="49" cy="77" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="53" cy="71" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="52.5" cy="69.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="75" cy="77" rx="3.3" ry="1.6" fill="#F3F5CF" stroke="none" opacity=".83"/>
+    <ellipse cx="71" cy="71" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="70.5" cy="69.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M59 76Q62 81 65 76" fill="none" stroke-width="2.05"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
+  <title>史诗</title>
+  <g stroke="#282538" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="#8961CC" stroke-width="2.5"/>
+    <path d="M24 2L27 5L24 8L21 5ZM24 40L27 43L24 46L21 43Z" fill="#D8C6F3"/>
+  </g>
+</svg>

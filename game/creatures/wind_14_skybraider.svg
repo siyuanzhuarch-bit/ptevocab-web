@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>裂云长羽</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 76L23 99L41 99L40 112L58 103L64 116L71 103L89 112L88 99L106 99L80 75Z" fill="#54998C"/>
+    <path d="M49 59L12 30L17 61L29 78L44 83ZM78 59L116 30L111 61L100 78L84 83Z" fill="#B8D788"/>
+    <path d="M35 69L42 46L51 39L50 25L64 33L79 25L78 39L88 46L95 68L82 92L64 103L46 92Z" fill="#8DC59D"/>
+    <path d="M18 47L37 63L33 72M110 47L91 63L95 72" fill="none" stroke-width="2.4"/>
+    <path d="M60 78L64 73L68 78L64 85Z" fill="#EBFAED"/>
+    <ellipse cx="50" cy="67" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="54" cy="61" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="53.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M56 55L51 53" fill="none" stroke-width="2.2"/>
+    <ellipse cx="78" cy="67" rx="3.3" ry="1.6" fill="#EBFAED" stroke="none" opacity=".83"/>
+    <ellipse cx="74" cy="61" rx="2.3" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="73.5" cy="59.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M72 55L77 53" fill="none" stroke-width="2.2"/>
+    <ellipse cx="64" cy="67" rx="2.25" ry="2.45" fill="#282538" stroke="none"/>
+  </g>
+</svg>

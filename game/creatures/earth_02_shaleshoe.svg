@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>页岩蹄</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M31 85L21 99L36 106L52 98ZM78 88L83 107L103 103L100 88Z" fill="#966A64"/>
+    <path d="M15 76L23 56L42 44L64 42L72 53L96 54L110 73L104 93L86 102H37L18 91Z" fill="#C89985"/>
+    <path d="M48 43L39 34L59 24L83 29L95 48L78 55L66 50Z" fill="#F1CCB9"/>
+    <path d="M74 57L91 50L102 64L95 75L79 71Z" fill="#B3CA84"/>
+    <path d="M36 89L50 94L66 91" fill="none" stroke-width="2.4"/>
+    <ellipse cx="41" cy="71" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="45" cy="65" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="44.5" cy="63.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="67" cy="71" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="63" cy="65" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="62.5" cy="63.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M51.4 70L54 71.7L56.6 70" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>

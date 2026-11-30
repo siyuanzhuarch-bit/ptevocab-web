@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img">
+  <title>陶尘团</title>
+  <g stroke="#282538" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 89L38 106L51 108L59 98L72 98L80 108L94 104L93 88Z" fill="#966A64"/>
+    <path d="M25 64Q13 53 24 40Q36 31 47 39Q61 25 76 36Q94 28 103 43Q112 56 102 66Q117 79 104 93Q98 103 83 99Q67 111 52 101Q30 107 20 92Q12 79 25 64Z" fill="#C89985"/>
+    <path d="M37 58Q44 48 56 48L51 55L43 59Z" fill="#F1CCB9"/>
+    <path d="M74 39L78 29L91 20L99 23L96 31L85 43Z" fill="#B3CA84"/>
+    <ellipse cx="51" cy="73" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="55" cy="67" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="54.5" cy="65.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <ellipse cx="77" cy="73" rx="3.3" ry="1.6" fill="#FFEAC7" stroke="none" opacity=".83"/>
+    <ellipse cx="73" cy="67" rx="2" ry="3.6" fill="#282538" stroke="none"/>
+    <ellipse cx="72.5" cy="65.9" rx="0.58" ry="0.74" fill="#FFF7DE" stroke="none"/>
+    <path d="M61.4 72L64 73.7L66.6 72" fill="none" stroke-width="1.9"/>
+  </g>
+</svg>
