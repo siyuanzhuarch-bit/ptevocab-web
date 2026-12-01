@@ -15,8 +15,12 @@ const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const uid=()=>'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isWord=w=>/^[a-z]{3,12}$/i.test(w);
-const TYPE_NAME={mean:'词义识别',rev:'中译英',listen:'听音识义',tiles:'点字母拼词',col:'搭配连线',fib:'例句填空',form:'词形变化',vn:'词形互换'};
-const DIM={mean:'mean',rev:'mean',listen:'listen',tiles:'ortho',col:'col',fib:'ctx',form:'form',vn:'form'};
+const TYPE_NAME={mean:'词义识别',rev:'中译英',listen:'听音识义',tiles:'点字母拼词',col:'搭配连线',fib:'例句填空',form:'词形变化',vn:'词形互换',cz:'搭配填空'};
+const DIM={mean:'mean',rev:'mean',listen:'listen',tiles:'ortho',col:'col',fib:'ctx',form:'form',vn:'form',cz:'col'};
+// 3.2 FIB 固定搭配: a collocation entry (transform into, at the heart of) and its source sentences
+const fxOf=w=>window.VOCAB&&VOCAB.fxOf?VOCAB.fxOf(w):null;
+const isPhrase=w=>!builtIn(w)&&!!fxOf(w);
+const phrases=()=>window.VOCAB&&VOCAB.fxKeys?VOCAB.fxKeys().filter(x=>!builtIn(x)&&W(x)):[];
 
 /* ---------- distractors ---------- */
 // every word class listed in the entry ("n. …；v. …" → n, v); vt/vi count as v
@@ -24,7 +28,7 @@ const POSALL=w=>{const s=new Set();String((W(w)||[])[2]||'').replace(/\b(n|v|vt|
 let BYPOS=null;
 function byPos(){if(BYPOS)return BYPOS;BYPOS={};for(const w of Object.keys(A.D.W)){(BYPOS[POS(w)]=BYPOS[POS(w)]||[]).push(w)}return BYPOS}
 function others(w,n,filter){
-  const pool=(byPos()[POS(w)]||Object.keys(A.D.W)).filter(x=>x!==w&&(!filter||filter(x)));
+  const pool=(isPhrase(w)?phrases():byPos()[POS(w)]||Object.keys(A.D.W)).filter(x=>x!==w&&(!filter||filter(x)));
   const out=[],seen=new Set([short(w)]);let g=0;
   while(out.length<n&&g++<200){const x=pool[rnd(pool.length)];const s=short(x);if(!s||seen.has(s)||out.includes(x))continue;if(s.includes(short(w))||short(w).includes(s))continue;seen.add(s);out.push(x)}
   return out;
@@ -59,12 +63,34 @@ function colsOf(w){const e=W(w);if(!e||!e[6])return[];const out=[];for(const c o
 // (vital ↔ to) fits too many words to be worth matching
 const FUNC=new Set('to of in on for with about against from at by into as the a an be is are and or than up out over'.split(' '));
 const meaningful=tail=>String(tail).toLowerCase().split(/\s+/).some(x=>x&&!FUNC.has(x));
-function colOf(w){const e=W(w);if(!e||!e[6])return null;for(const c of String(e[6]).split(/[；;]/)){const t=c.trim(),i=t.toLowerCase().indexOf(w.toLowerCase());if(i===0&&t.length>w.length+1){const tail=t.slice(w.length).trim();if(meaningful(tail))return[w,tail]}}return null}
-let COLW=null;function colWords(){if(!COLW)COLW=Object.keys(A.D.W).filter(w=>colOf(w));return COLW}
+// a collocation entry pairs its first word with the rest (grand ↔ plans, construct ↔ an argument); the third item is the entry to open
+const HEAD_SKIP=new Set('be is are a an the in on at by of to for with as from'.split(' '));
+function phraseCol(w){if(!isPhrase(w))return null;const t=String(W(w)[0]).split(/\s+/);if(t.length<2||t.length>3||t.includes('…')||HEAD_SKIP.has(t[0].toLowerCase()))return null;
+  const tail=t.slice(1).join(' ');return meaningful(tail)?[t[0],tail,w]:null}
+function colOf(w){const pc=phraseCol(w);if(pc)return pc;const e=W(w);if(!e||!e[6])return null;for(const c of String(e[6]).split(/[；;]/)){const t=c.trim(),i=t.toLowerCase().indexOf(w.toLowerCase());if(i===0&&t.length>w.length+1){const tail=t.slice(w.length).trim();if(meaningful(tail))return[w,tail]}}return null}
+let COLW=null;function colWords(){if(!COLW)COLW=Object.keys(A.D.W).filter(w=>colOf(w));return COLW.concat(phrases().filter(phraseCol))}
 // a built-in word opens its full page; a module or dictionary word opens its card
 const openAny=w=>{if(A.D.W[w])(A.openWordSay||A.openWord)(w,true);else if(window.VOCAB&&VOCAB.showEntry)VOCAB.showEntry(w)};
 const vnOf=w=>window.VOCAB&&VOCAB.vnOf?VOCAB.vnOf(w):null;
-function supports(w){return{mean:!!W(w),rev:!!W(w),listen:builtIn(w),tiles:isWord(w),col:!!colOf(w),fib:fibOK(w),form:formOK(w),vn:!!vnOf(w)}}
+function supports(w){return{mean:!!W(w),rev:!!W(w),listen:builtIn(w),tiles:isWord(w),col:!!colOf(w),fib:fibOK(w),form:formOK(w),vn:!!vnOf(w),cz:!!fxOf(w)}}
+/* ---------- 搭配填空 (cz): the source sentence with one word of the collocation blanked, four words to choose from ---------- */
+// prepositions and particles are offered against other prepositions; near-equivalents (to/into, on/upon) are never
+// offered together, since both could fit. Content words are offered against blanked words of other collocations of the
+// same word class, with the same ending where possible (transforms / contributes, drawn / applied).
+const PREPS='to of in on for with about from at by into as than up off upon between after over out down through within without towards against along across'.split(' ');
+const NEAR=[['to','into','towards','toward','onto'],['on','upon','onto'],['in','into','within'],['about','of','on'],['as','like'],['up','upon'],['along','with'],['for','to'],['from','of']];
+const near=(a,b)=>NEAR.some(g=>g.includes(a)&&g.includes(b));
+const shape=x=>/ing$/.test(x)?'ing':/(ed|en|wn)$/.test(x)?'ed':/ly$/.test(x)?'ly':/[^s]s$/.test(x)?'s':'';
+let CZPOOL=null;
+function czPool(){if(CZPOOL&&CZPOOL.n===phrases().length)return CZPOOL;const P={};
+  for(const k of (window.VOCAB&&VOCAB.fxKeys?VOCAB.fxKeys():[]))for(const x of fxOf(k)||[])for(const [a,b,c] of x.b){if(c==='p')continue;const t=x.s.slice(a,b).toLowerCase();if(!/^[a-z][a-z-]*$/.test(t))continue;(P[c]=P[c]||new Set()).add(t)}
+  CZPOOL={n:phrases().length,P};return CZPOOL}
+function czOpts(ans,cls,sent){const a=ans.toLowerCase(),inS=new Set(sent.toLowerCase().match(/[a-z]+/g)||[]),out=[];
+  if(cls==='p'){for(const x of shuffle(PREPS)){if(out.length>=3)break;if(x===a||near(a,x)||inS.has(x))continue;out.push(x)}}
+  else{const P=czPool().P,all=[...(P[cls]||[])].filter(x=>x!==a&&!inS.has(x)&&x.slice(0,4)!==a.slice(0,4));
+    const same=shuffle(all.filter(x=>shape(x)===shape(a))),rest=shuffle(all.filter(x=>shape(x)!==shape(a)));
+    for(const x of same.concat(rest)){if(out.length>=3)break;out.push(x)}}
+  const cap=/^[A-Z]/.test(ans);return out.length<3?null:out.map(x=>cap?x[0].toUpperCase()+x.slice(1):x)}
 // 3.1 词形互换 (reduce ↔ reduction): the partner plus three made-up forms built from the same stem with other endings
 function vnFakes(w,ans,pos){const st=w.toLowerCase().replace(/(e|y)$/,''),base=w.toLowerCase(),out=new Set();
   if(pos==='n'){for(const x of ['ment','ness'])out.add(base+x);for(const x of ['ation','ance','ence','al','ure','ity','ion','age'])out.add(st+x)}
@@ -88,11 +114,16 @@ function make(type,w){
     // (vital to / essential to would share "to")
     if(!colOf(w))return null;
     const pick=[w];for(const x of shuffle(colWords())){if(pick.length>=3)break;if(pick.includes(x))continue;
-      const grp=pick.concat(x),tails=grp.map(y=>colOf(y)[1].toLowerCase());if(new Set(tails).size<grp.length)continue;
+      const grp=pick.concat(x),tails=grp.map(y=>colOf(y)[1].toLowerCase()),heads=grp.map(y=>colOf(y)[0].toLowerCase());if(new Set(tails).size<grp.length||new Set(heads).size<grp.length)continue;
       if(grp.some((y,i)=>tails.some((t,j)=>j!==i&&colsOf(y).includes(t))))continue;pick.push(x)}
     if(pick.length<3)return null;
     const pairs=pick.map(colOf);q.left=pairs.map(p=>p[0]);q.right=shuffle(pairs.map(p=>p[1]));q.pairs=pairs}
   else if(type==='fib'){const s=e[8];q.sentence=s.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';const o=shuffle([w].concat(fibOthers(w)));if(o.length<3)return null;q.opts=o.map(x=>W(x)[0]);q.ai=o.indexOf(w);q.words=o}
+  else if(type==='cz'){const f=fxOf(w);if(!f)return null;const xi=rnd(f.length),x=f[xi];if(!x.b||!x.b.length)return null;
+    // particles are the classic FIB trap, so they are blanked a little more often than the content words
+    const bs=x.b.map((b,i)=>({i,wt:b[2]==='p'?1.4:1})),tot=bs.reduce((s,y)=>s+y.wt,0);let r=Math.random()*tot,bi=0;for(const y of bs){r-=y.wt;if(r<0){bi=y.i;break}}
+    const [a,b,c]=x.b[bi],ans=x.s.slice(a,b),fk=czOpts(ans,c,x.s);if(!fk)return null;
+    const o=shuffle([ans].concat(fk));q.opts=o;q.ai=o.indexOf(ans);q.xi=xi;q.bl=[a,b];q.words=o.map(y=>y===ans?w:null)}
   else if(type==='vn'){const p=vnOf(w);if(!p)return null;const [ans,pos]=p,f=vnFakes(e[0],ans,pos);if(f.length<3)return null;
     const o=shuffle([ans].concat(f));q.opts=o;q.ai=o.indexOf(ans);q.pos=pos;q.ans=ans;q.cn=short(w);q.words=o.map(x=>x===ans?(W(ans)?ans:w):null)}
   else if(type==='form'){const s=starred(w),f=formOpts(w);if(!f)return null;const o=shuffle(f.slice(0,4));q.sentence=e[8].replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';q.opts=o;q.ai=o.findIndex(x=>x.toLowerCase()===s.toLowerCase());const fam=family(w).map(x=>x.toLowerCase());q.words=o.map((x,i)=>i===q.ai||fam.includes(x.toLowerCase())?w:x)}
@@ -103,12 +134,14 @@ function make(type,w){
 // 3.0: each module leans towards what its PTE task needs, gently (a weight goes up to about ×2, nothing is switched off)
 //   RA 朗读: hear and say → more listening; FIB 填空: collocation and context → sentence gaps, pairs, word forms;
 //   WFD 听写: spell what you hear → letter tiles and listening; SST 概括: listening, some spelling; 拖拽: word forms in context
-const TILT={RA:{listen:1.5,tiles:0.5,mean:0.5},FIB:{fib:1.5,col:1.5,form:1},WFD:{tiles:2,listen:1.5},SST:{listen:2,tiles:1},DRAG:{form:2,fib:1,col:0.5},
+const TILT={RA:{listen:1.5,tiles:0.5,mean:0.5},FIB:{fib:1.5,col:1.5,form:1,cz:1},WFD:{tiles:2,listen:1.5},SST:{listen:2,tiles:1},DRAG:{form:2,fib:1,col:0.5,cz:1},
   WE:{tiles:2,rev:1,vn:1.5,col:0.5}}; // WE 写作词: write it yourself → spelling like WFD, plus 中译英 and verb ↔ noun
 // share of questions in 多题型 that use another format than 看词选义
 const SHARE={RA:0.3,FIB:0.35,WFD:0.4,SST:0.35,DRAG:0.35,WE:0.45};const mixShare=f=>SHARE[f]||0.3;
 function makeFor(w,ctx){
-  ctx=ctx||{};const sup=supports(w),base=Object.assign({},ctx.base||{mean:5,rev:2,listen:2,tiles:3,col:1,fib:2,form:2},{vn:2}),tilt=TILT[ctx.region]||{};
+  ctx=ctx||{};const sup=supports(w),tilt=TILT[ctx.region]||{};
+  // a collocation entry is practised mostly in its own sentence; meaning both ways and the pairing game now and then
+  const base=isPhrase(w)?{cz:6,mean:1.5,rev:2,col:1}:Object.assign({},ctx.base||{mean:5,rev:2,listen:2,tiles:3,col:1,fib:2,form:2},{vn:2,cz:3});
   if(ctx.avoid&&ctx.avoid.length)for(const t of ctx.avoid)if(base[t])base[t]=Math.max(0.2,base[t]*0.3);
   const ts=Object.keys(base).filter(t=>sup[t]&&(!ctx.only||ctx.only.includes(t)));if(!ts.length)return make('mean',w);
   let tot=0;const wt=ts.map(t=>{const v=base[t]*(1+(tilt[t]||0)*0.5);tot+=v;return v});let x=Math.random()*tot;
@@ -160,6 +193,7 @@ const CSS=`
 .lq-p{font:800 28px/1.2 Inter,"Noto Sans SC",sans-serif;color:var(--blue);text-align:center;margin:8px 0 2px;word-break:break-word}
 .lq-p.zh{font:800 21px/1.4 "Noto Sans SC",sans-serif;color:var(--ink)}
 .lq-s{font:500 17px/1.5 Inter,sans-serif;text-align:center;margin:8px 2px}.lq-s b{color:var(--blue)}
+.lq-gap{display:inline-block;min-width:64px;border-bottom:2.5px solid #9a5fd6;margin:0 2px;text-align:center;line-height:1.2}.lq-gap.f{color:#2f9e47;font-weight:800;border-color:#2f9e47}
 .lq-z{font-size:12.5px;color:var(--sub);text-align:center}
 .lq-ipa{text-align:center;color:var(--sub);font-size:13px}
 .lq-say{display:block;margin:6px auto 0;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font:700 14px "Noto Sans SC",sans-serif;padding:0 18px}
@@ -191,11 +225,15 @@ const CSS=`
 .lq-col button.lq-ans{border-color:#7aa2e0;background:#eef4ff;color:#23406e}.lq-col button.lq-miss{border-color:#e0a02a;background:#fff3d6;color:#7a4c06}
 .lq-fb{margin-top:10px;border-radius:12px;padding:10px;font:500 14px/1.55 "Noto Sans SC",sans-serif;background:var(--bg)}
 .lq-fb b.lq-w{color:var(--blue);font:800 16px Inter,sans-serif;cursor:pointer;text-decoration:underline dotted}
-.lq-fb .r{font-weight:800}.lq-fb .r.lq-ok{color:#2f9e47}.lq-fb .r.lq-bad{color:#c0392b}
+.lq-fb .r{font-weight:800}.lq-cz b{color:var(--blue)}.lq-fb .r.lq-ok{color:#2f9e47}.lq-fb .r.lq-bad{color:#c0392b}
 @keyframes lqShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-color-scheme:dark){.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
 `;
 const esc=s=>A.esc(String(s==null?'':s));
+// the sentence with the collocation's words in bold and the blank as a gap (or, answered, the word filled in)
+function czSent(x,bl,fill){const s=x.s,cut=[];for(const [a,b] of x.h)cut.push([a,b,a===bl[0]?'gap':'b']);if(!cut.some(c=>c[2]==='gap'))cut.push([bl[0],bl[1],'gap']);cut.sort((p,q)=>p[0]-q[0]);
+  let out='',at=0;for(const [a,b,k] of cut){if(a<at)continue;out+=esc(s.slice(at,a));out+=k==='gap'?(fill?`<span class="lq-gap f">${esc(fill)}</span>`:'<span class="lq-gap">　　　</span>'):`<b>${esc(s.slice(a,b))}</b>`;at=b}
+  return out+esc(s.slice(at))}
 // st: the persisted state of this attempt {done, ok, answer, tries}. opts: {onFirst(ok,ans), onDone(), untilRight, label, continueText}
 function render(box,q,st,opts){
   opts=opts||{};st=st||{};
@@ -209,6 +247,7 @@ function render(box,q,st,opts){
   if(q.type==='tiles')h+=`<div class="lq-p zh">${esc(q.cn)}</div><button class="lq-say" data-say>▶ 听一遍</button>`;
   if(q.type==='vn')h+=`<div class="lq-p">${esc(e[0])}</div><div class="lq-z">${esc(q.cn)} · ${q.pos==='n'?'动词':'名词'}　它的${q.pos==='n'?'名词':'动词'}形式是？</div>`;
   if(q.type==='fib'||q.type==='form')h+=`<div class="lq-s">${esc(q.sentence).replace('_____','<b>_____</b>')}</div><div class="lq-z">${esc(q.zh)}</div>`;
+  if(q.type==='cz'){const x=(fxOf(q.w)||[])[q.xi];if(x)h+=`<div class="lq-s" style="text-align:left">${czSent(x,q.bl,done?q.opts[q.ai]:null)}</div><div class="lq-z">选出空格里的词（加粗的是这组搭配的其他部分）</div>`}
   if(q.type==='col')h+=`<div class="lq-z" style="margin-top:6px">${done?'答案：每一行就是一组搭配':'先点左边的词，再点右边能和它搭配的词'}</div>`;
   h+=`<div class="lq-body"></div><div class="lq-after"></div></div>`;
   box.innerHTML=h;
@@ -223,12 +262,14 @@ function render(box,q,st,opts){
       if(A&&A.toast)A.toast('这一题没能保存，请再答一次',2600);render(box,q,st,opts);return}if(!opts.noRead)readWord(q.w);if(!opts.noAfter)showAfter()};
   // every pair of a matching question: tap to open the word; an example only when the word's own sentence uses the pair
   function colAfter(q){const re=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    return `<div class="lq-cols">${q.pairs.map(([w,t])=>{const s=String((W(w)||[])[8]||'').replace(/\*/g,''),has=!!s&&new RegExp('\\b'+re(w)+'\\w*\\s+'+re(t.split(/\s+/)[0]),'i').test(s);
-    return `<button class="lq-cw" data-cw="${esc(w)}"><b>${esc(w)} ${esc(t)}</b> <span>${esc(short(w))}</span>${has?`<small>${esc(s)}</small>`:''}</button>`}).join('')}</div>`}
+    return `<div class="lq-cols">${q.pairs.map(([w,t,k])=>{const fx=k&&fxOf(k),s=fx?fx[0].s:String((W(w)||[])[8]||'').replace(/\*/g,''),has=!!fx||!!s&&new RegExp('\\b'+re(w)+'\\w*\\s+'+re(t.split(/\s+/)[0]),'i').test(s);
+    return `<button class="lq-cw" data-cw="${esc(k||w)}"><b>${esc(w)} ${esc(t)}</b> <span>${esc(short(k||w))}</span>${has?`<small>${esc(s)}</small>`:''}</button>`}).join('')}</div>`}
+  function czAfter(q){const x=(fxOf(q.w)||[])[q.xi];if(!x)return'';const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=esc(s.slice(at,a))+'<b>'+esc(s.slice(a,b))+'</b>';at=b}
+    return `<div style="margin-top:6px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink)" class="lq-cz">${out+esc(s.slice(at))}</div><div style="color:var(--sub);font-size:13px">${esc(x.zh||'')}</div>`}
   function showAfter(){
     const ok=st.ok;
     const col=(e[6]||'').split(/[；;]/)[0];
-    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?'✓ 首答正确':st.dk?'💡 答案':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${q.type==='col'?colAfter(q):''}</div>
+    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?'✓ 首答正确':st.dk?'💡 答案':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${q.type==='col'?colAfter(q):''}${q.type==='cz'?czAfter(q):''}</div>
       ${opts.onDone?`<div class="lq-row"><button class="pri" data-next>${esc(opts.continueText||'继续')}</button></div>`:''}`;
     const w=after.querySelector('[data-w]');if(w)w.onclick=()=>openAny(q.w);
     after.querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>openAny(b.dataset.cw));
@@ -236,7 +277,7 @@ function render(box,q,st,opts){
   }
   // choice types
   if(q.opts&&q.type!=='col'){
-    body.innerHTML=`<div class="lq-o${q.type==='form'||q.type==='fib'||q.type==='rev'||q.type==='vn'?' two':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    body.innerHTML=`<div class="lq-o${q.type==='form'||q.type==='fib'||q.type==='rev'||q.type==='vn'||q.type==='cz'?' two':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
     const bs=[...body.querySelectorAll('[data-i]')];
     const paint=()=>{bs.forEach((b,i)=>{b.classList.toggle('lq-ok',i===q.ai);b.classList.toggle('lq-bad',i===st.answer&&i!==q.ai)})};
     if(done)paint();
@@ -304,7 +345,7 @@ function render(box,q,st,opts){
     draw();
     let busy=false;
     body.onclick=ev=>{const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
-      if(st.done){if(l)openAny(q.pairs[+l.dataset.l][0]);else if(r){const p=q.pairs.find(p=>p[1]===rl()[+r.dataset.r]);if(p)openAny(p[0])}return}
+      if(st.done){if(l){const p=q.pairs[+l.dataset.l];openAny(p[2]||p[0])}else if(r){const p=q.pairs.find(p=>p[1]===rl()[+r.dataset.r]);if(p)openAny(p[2]||p[0])}return}
       if(busy)return;
       if(l){const i=+l.dataset.l;if(matched.includes(i))return;sel=i;draw();return}
       if(r&&sel!==null){const right=q.right[+r.dataset.r];

@@ -35,9 +35,12 @@ function lemmas(bookId){if(bookId===BUILTIN)return Object.keys(A.D.W);const b=BO
 function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)for(const w of lemmas(id))s.add(w);if(!s.size)for(const w of lemmas(BUILTIN))s.add(w);return [...s]}
 // VN: verb ↔ noun partners from study material (reduce → reduction), for the 词形互换 question
 const VN={};
+// FX: source sentences of a collocation (FIB 固定搭配): [{s, zh, h:[[start,end]…] the collocation's words, b:[[start,end,class]…] blankable words}]
+const FX={};
 function indexBook(b){
   for(const r of b.rows){
     if(r.vn)VN[r.k]=r.vn;
+    if(Array.isArray(r.fx)&&r.fx.length)FX[r.k]=r.fx;
     if(A.D.W[r.k])continue;
     const cn=(r.senses||[]).join('；');
     SYN[r.k]=[r.word,r.ipa||'',cn,'',rtText(r.rt),r.colzh?`搭配：${r.col}（${r.colzh}）`:(r.note||''),r.col||'','','','',[],['BOOK'],{book:b.id,rt:r.rt||null,topic:r.topic||''}];
@@ -207,7 +210,7 @@ function removeBook(id){
   if(!BOOKS[id])return;
   // 3.0: a deleted book leaves a dated marker, so cloud sync does not bring it back from another device
   CilingStore.atomic(()=>{CilingStore.stage('books',id,{id,deleted:1,updatedAt:now()});const c=cfg();c.active=c.active.filter(x=>x!==id);if(!c.active.length)c.active=[BUILTIN];setCfg(c)});
-  for(const r of BOOKS[id].rows)if(SYN[r.k]&&SYN[r.k][12]&&SYN[r.k][12].book===id)delete SYN[r.k];
+  for(const r of BOOKS[id].rows){if(SYN[r.k]&&SYN[r.k][12]&&SYN[r.k][12].book===id)delete SYN[r.k];if(r.fx)delete FX[r.k]}
   delete BOOKS[id];
   for(const b of Object.values(BOOKS))indexBook(b); // words shared with another imported book come back
   applyMods();fire();
@@ -271,7 +274,7 @@ function removeWord(id,w){
     saveMods(m);return true}
   const b=BOOKS[id];if(!b)return false;const nb=Object.assign({},b,{rows:b.rows.filter(r=>r.k!==k),gone:Object.assign({},b.gone||{},{[k]:now()}),updatedAt:now()});
   CilingStore.atomic(()=>CilingStore.stage('books',id,nb));BOOKS[id]=nb;
-  if(SYN[k]&&SYN[k][12]&&SYN[k][12].book===id){delete SYN[k];for(const o of Object.values(BOOKS))indexBook(o);applyMods()}
+  if(SYN[k]&&SYN[k][12]&&SYN[k][12].book===id){delete SYN[k];delete FX[k];for(const o of Object.values(BOOKS))indexBook(o);applyMods()}
   fire();return true}
 function moveWord(from,to,w){const k=keyOf(w),d=A.D.W[k]?null:dataOf(k);if(!addWord(to,k,d))return false;if(from!==to)removeWord(from,k);return true}
 function createModule(name,focus){
@@ -294,7 +297,7 @@ function modName(id){const x=modById(id);return x?x.name:id}
 // 3.1: study material shipped with the app (materials/<name>.json) becomes a module once; a fixed id means two devices
 // make the same module (cloud sync joins it), and a module the user deleted stays deleted. A newer material version
 // adds its new words to the existing module and leaves the user's removals alone.
-const MATERIALS=['we'];
+const MATERIALS=['we','fibcol'];
 const GONE_MAT={};
 async function installMaterials(ids,only,force){
   for(const name of only?[only]:MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
@@ -474,11 +477,15 @@ function onModChip(e){const b=e.target.closest('[data-mtog],[data-mnew]');if(!b)
   if(on){removeWord(id,k);A.toast(`已从「${modName(id)}」移除`,1400)}else if(addWord(id,k,data))A.toast(`已加入「${modName(id)}」`,1400);else A.toast('这个词没有释义，加不进去',1800);
   redraw()}
 // imported / dictionary words: a small card with the reading, roots and the module toggles
+// a collocation's source sentences with the collocation in bold, each with its translation
+function fxMark(x){const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=A.esc(s.slice(at,a))+'<b style="color:var(--blue)">'+A.esc(s.slice(a,b))+'</b>';at=b}return out+A.esc(s.slice(at))}
+function fxHtml(w){const f=FX[w];if(!f||!f.length)return'';
+  return `<div class="sec"><h3>原文例句</h3></div>${f.map(x=>`<div style="font:500 14.5px/1.55 Inter,sans-serif;margin:4px 0">${fxMark(x)}</div><div style="font-size:13px;color:var(--sub);margin-bottom:8px">${A.esc(x.zh||'')}</div>`).join('')}`}
 function showEntry(w){const e=entry(w);if(!e)return;lookup(w,'detail');
   const RG=window.READGATE,gate=RG&&RG.w===w,rt=e[12]&&e[12].rt||e[4];
   const m=document.createElement('div');m.className='gm-modal';m.innerHTML=`<div class="gm-reveal" style="text-align:left">${gate?'<div class="rgate" style="text-align:center;margin-bottom:8px"><button class="ib pri" data-rg disabled>请先读一读（3 秒）</button></div>':''}
     <div class="nm" style="text-align:center">${A.esc(e[0])} <button class="ib" data-tts aria-label="朗读" style="height:34px;vertical-align:middle">▶</button></div>${e[1]?`<div style="text-align:center;color:var(--sub);font-family:Inter,sans-serif">/${A.esc(e[1])}/</div>`:''}
-    <div class="ds" style="font-size:16px;color:var(--ink);white-space:pre-line">${A.esc(e[2])}</div>${rt?`<div class="sec"><h3>词根</h3></div>${rtHtml(rt,true)}`:''}
+    <div class="ds" style="font-size:16px;color:var(--ink);white-space:pre-line">${A.esc(e[2])}</div>${fxHtml(w)}${rt?`<div class="sec"><h3>词根</h3></div>${rtHtml(rt,true)}`:''}
     <div class="sec"><h3>所在模块</h3><span class="m">点一下加入或移出</span></div>${modChips(w)}${profileHtml(w)}
     <div style="text-align:center;display:flex;gap:8px;justify-content:center"><button class="ib" data-dictw>在词典里看</button><button class="ib" data-x>关闭</button></div></div>`;
   m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))m.remove();else if(ev.target.closest('[data-tts]'))A.sayOnce('snd',w,ev.target.closest('[data-tts]'));else if(ev.target.closest('[data-dictw]')&&window.DICT){m.remove();DICT.open(w,'',true)}});document.body.appendChild(m);
@@ -508,7 +515,7 @@ async function init(){
 window.VOCAB={get ready(){return ready},has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
   books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
-  allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,
+  allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,fxOf:w=>FX[w]||null,fxKeys:()=>Object.keys(FX),
   rtText,rtHtml,modChips,askText,keyOf,SECS,FOCUS_NAME,setPending:(k,d)=>{pendingData[k]=d},get L0(){return L0}};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

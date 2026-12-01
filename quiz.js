@@ -87,8 +87,12 @@ function pickWord(){
   rest.sort((a,b)=>S.rec[a].due-S.rec[b].due);lastPractice=true;return rest[0];
 }
 
+// a collocation entry (FIB 固定搭配) is offered against the meanings of other collocations
+const isColl=w=>!A.D.W[w]&&!!(window.VOCAB&&VOCAB.fxOf&&VOCAB.fxOf(w));
+function colSent(q){const f=VOCAB.fxOf(q.w);if(!f||!f.length)return null;const x=f[q.lq&&q.lq.xi!=null&&f[q.lq.xi]?q.lq.xi:0],s=x.s;let h='',at=0;
+  for(const [a,b] of x.h){h+=A.esc(s.slice(at,a))+'<b>'+A.esc(s.slice(a,b))+'</b>';at=b}return {html:h+A.esc(s.slice(at)),s,zh:x.zh||''}}
 function distractors(w){
-  const all=Object.keys(A.D.W),syn=synOf(w),mine=cnKeys(w),p=posOf(w),sec=secOf(w),mineCn=cnClean(w);
+  const all=isColl(w)?VOCAB.fxKeys().filter(x=>x!==w&&!A.D.W[x]&&W(x)):Object.keys(A.D.W),syn=synOf(w),mine=cnKeys(w),p=posOf(w),sec=secOf(w),mineCn=cnClean(w);
   const cands=[];
   for(let i=0;i<220&&cands.length<70;i++){
     const o=all[Math.floor(Math.random()*all.length)];
@@ -113,7 +117,9 @@ function newQuestion(){
   const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),pr=lastPractice,rv=!spot&&!pr&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
   // 多题型: mostly “see the word, pick the meaning”; about 3 in 10 use another format that suits the word's section
   const fc=focusFor(S.cfg.scope,w);
-  if(S.cfg.mode==='mix'&&window.LEARN&&Math.random()<(LEARN.mixShare?LEARN.mixShare(fc):0.3)){
+  // a collocation is learnt in its sentence: most of its questions are 搭配填空 whatever the mode
+  const share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
+  if(window.LEARN&&Math.random()<share){
     const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:1,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
     if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
@@ -434,7 +440,7 @@ function build(){
     if(e.target.closest('[data-dk]')){answer(-1);return}
     if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&A.D.W[q.w])A.sayOnce('snd',q.w,e.target.closest('[data-say]'));else A.toast('导入的词暂时没有读音',1500);return}
     if(e.target.closest('[data-game]')){window.GAME&&GAME.open(e.target.closest('[data-game]').dataset.game);return}
-    if(e.target.closest('[data-sen]')){const q=hist[pos];if(q)A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'));return}
+    if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx)A.speak(fx.s);else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
     if(e.target.closest('[data-autosay]')){S.cfg.autoSay=!S.cfg.autoSay;save();draw();return}
     if(e.target.closest('[data-readpick]')&&window.LEARN){LEARN.setCfg('readOnPick',!LEARN.cfg().readOnPick);draw();return}
@@ -518,10 +524,12 @@ function draw(){
   h+=`</div>`;
   if(!done)h+=`<button class="qz-dk" data-dk>🤔 不知道，直接看答案</button>`;
   if(done){
-    const sen=(r[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>');
+    // a collocation shows the sentence it was asked in (or its first source sentence), the collocation in bold
+    const fx=isColl(q.w)?colSent(q):null;
+    const sen=fx?fx.html:(r[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>');
     h+=`<div class="qz-rev"><div class="qcn">${ok?'✓ 答对了':dk?'💡 答案':'✗ 正确答案'}：${A.esc(r[2])}</div>
       ${r[4]?`<div class="br">${A.esc(r[4])}</div>`:''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
-      ${sen?`<div class="se">${sen}</div><div class="sz">${A.esc(r[9]||'')}</div>`:''}
+      ${sen?`<div class="se">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
       <div class="acts">${sen?'<button class="ib" data-sen>▶ 听例句</button>':''}<button class="ib pri" data-detail>查看完整详情 ›</button></div>
       ${q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
       <p class="note2" style="text-align:center;margin-top:10px">点任意选项可以看那个词的详情 · 左滑或点“下一题”继续</p>`;
