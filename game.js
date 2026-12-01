@@ -582,6 +582,12 @@ function fightSim(F,uptoWave){
   const stopAt=uptoWave<MAX_WAVES-1?(uptoWave+1)*WAVE_ROUNDS:0;
   return battle(F.us.map(o=>Object.assign(unsnap(o),{side:0})),F.en.map(o=>enemyUnit(unsnap(o),o.slot)),{rng:seeded(F.seed),waves,stopAt,revive:F.revive,dbf:F.dbf||null});
 }
+// 3.1: the learning goal (15 / 30 / 60) sets the pace. While the run is behind goal × (row / 12), a wave asks up to 3
+// more questions and a boss turn up to 2 (连答; a right answer on a boss turn also gives +1 灵力). They count toward the goal.
+const EX_MAX={wave:3,boss:2};
+function behind(E){const L=learnState(E);return L.n<L.goal*Math.min(1,Math.max(1,E.row||1)/12)}
+function nextExtra(E,host,kind){host.ex=host.ex||[];const p=host.ex.find(x=>!x.st.done);if(p)return p;
+  if(host.ex.length>=EX_MAX[kind]||!behind(E))return null;const q=newQ(E);if(!q)return null;const x={q,st:{}};host.ex.push(x);save();return x}
 function fightAnswer(k,ok){const E=G.exp,F=E&&E.fight;if(!F)return;const W=F.waves[k];if(!W||W.st.counted)return;W.st.done=true;W.st.ok=ok;learnAnswer(E,W.q,W.st,ok,'battle')}
 // play wave k (its question must be answered). Returns {b, from, over}
 function fightRun(k){
@@ -651,7 +657,7 @@ function bossAct(k){
     else finishExp(false);
     out.over=true;out.win=won;return out;
   }
-  B.turn++;B.phase='q';B.q=newQ(E);B.qs={};B.gain=0;
+  B.turn++;B.phase='q';B.q=newQ(E);B.qs={};B.gain=0;B.ex=null;
   return out;
 }
 /* stele: three different words; each needs a full listen or a 3-second read on its word page. Claimed once. */
@@ -1147,7 +1153,7 @@ function rExpStart(){
   if(!books.find(b=>b.id===expSel.book))expSel.book=books[0].id;
   h+=`<div class="gm-h">${gi('book-cover')} 3. 行囊词书 <small>碑文、书库奇遇里出现的词来自这本书；见过的词越多，出发祝福越好</small></div><div class="gm-pick">`+
     books.map(b=>{const cv=bookCoverage(b.id);return `<button data-sel-book="${b.id}" style="${expSel.book===b.id?'border-color:var(--blue)':''}">${gi('open-book','','color:#1f5fd1')}<span><b>${A.esc(b.name)}</b><small>见过 ${pct(cv.seen)} · 已掌握 ${pct(cv.learned)} · 出发祝福：${cv.seen>=0.6?'精英品质':cv.seen>=0.25?'宝箱品质':'普通品质'}</small></span></button>`}).join('')+`</div>`;
-  h+=`<div class="gm-h">${gi('quill-ink')} 4. 学习目标 <small>这次远征打算答多少题（战斗每波、首领每回合、奇遇都会出题）</small></div><div class="gm-seg">${[[15,'轻量 15'],[30,'标准 30'],[60,'强化 60']].map(([n,t])=>`<button data-sel-goal="${n}" class="${expSel.goal===n?'on':''}">${t}</button>`).join('')}</div>
+  h+=`<div class="gm-h">${gi('quill-ink')} 4. 学习目标 <small>这次远征打算答多少题。目标越高，每波战斗和首领每回合连着出的题越多</small></div><div class="gm-seg">${[[15,'轻量 15'],[30,'标准 30'],[60,'强化 60']].map(([n,t])=>`<button data-sel-goal="${n}" class="${expSel.goal===n?'on':''}">${t}</button>`).join('')}</div>
    ${G.supply?`<div class="gm-box">🎒 你有 ${G.supply} 份远征补给（闯关宝箱得来），这次出发会用掉 1 份：多选一个稀有祝福。</div>`:''}
   <div class="gm-h">${gi('guards')} 出征队伍 <small>就是“队伍”页的阵容</small></div><div class="gm-ene">${tm.map(id=>`<span><img src="${ROOT+imgOf(id)}">${elTag(BYID[id].element)}</span>`).join('')}</div>
    <div class="gm-row" style="margin-top:12px"><button class="ib pri gm-btn" data-start style="flex:1;height:52px;font-size:16px">${gi('portal')} 出发</button></div>
@@ -1442,8 +1448,12 @@ function openFight(){
     if(!W.q){learn.innerHTML=`<div class="lq"><div class="lq-z">没有可出的题（词书为空），本波直接开打。</div><div class="lq-row"><button class="pri" data-go2>${gi('crossed-swords')} 开打</button></div></div>`;W.st.done=true;learn.querySelector('[data-go2]').onclick=()=>playWave(k);return}
     LEARN.render(learn,W.q,W.st,{onChange:()=>save(),label:`第 ${k+1} 波 · 必答`,right:`学习 ${Ln.n}/${Ln.goal}`,continueText:'自动战斗 ›',
       onFirst:ok=>{fightAnswer(k,ok);changed();if(ok){synth('spell');burst(learn,['#b58cff','#ffd76a','#7de0ff'],18)}setTimeout(()=>{const n=learn.querySelector('[data-next]');if(n)n.scrollIntoView({block:'end',behavior:'smooth'})},60)},
-      onDone:()=>playWave(k)});
+      onDone:()=>afterMain(k)});
   }
+  function afterMain(k){const E=G.exp,F2=E&&E.fight;if(!F2)return;const W=F2.waves[k];if(!W)return;const x=nextExtra(E,W,'wave');if(!x){playWave(k);return}
+    const Ln=learnState(E),i=W.ex.indexOf(x)+1;
+    LEARN.render(learn,x.q,x.st,{onChange:()=>save(),label:`第 ${k+1} 波 · 连答 ${i}`,right:`学习 ${Ln.n}/${Ln.goal}`,continueText:'继续 ›',
+      onFirst:ok=>{x.st.done=true;learnAnswer(E,x.q,x.st,ok,'battle');changed();if(ok)synth('spell')},onDone:()=>afterMain(k)})}
   function playWave(k){
     const r=fightRun(k);if(!r)return;changed();
     learn.innerHTML=`<div class="ga-wait" style="padding:12px 6px 4px">⚔ 第 ${k+1} 波自动战斗中…<br><small>可以调速或跳过动画；下一道题不能跳过</small></div>`+reviewPanel();
@@ -1476,6 +1486,9 @@ function openBoss(){
     if(B.phase==='q'&&B.q){LEARN.render(learn,B.q,B.qs,{onChange:()=>save(),label:`第 ${B.turn} 回合 · 必答`,right:`学习 ${Ln.n}/${Ln.goal}`,continueText:'选择行动 ›',
         onFirst:ok=>{bossAnswer(ok);changed();ar.querySelector('.gb-mp').innerHTML=`灵力 ${'<i class="on"></i>'.repeat(G.exp.bossf.mp)}${'<i></i>'.repeat(MP_MAX-G.exp.bossf.mp)} <span>+${G.exp.bossf.gain}${ok?'（答对 +1）':''}</span>`;if(ok)synth('spell');setTimeout(()=>{const n=learn.querySelector('[data-next]');if(n)n.scrollIntoView({block:'end',behavior:'smooth'})},60)},
         onDone:()=>draw()});return}
+    if(B.phase==='act'){const x=nextExtra(G.exp,B,'boss');if(x){const i=B.ex.indexOf(x)+1;
+      LEARN.render(learn,x.q,x.st,{onChange:()=>save(),label:`第 ${B.turn} 回合 · 连答 ${i}`,right:`学习 ${Ln.n}/${Ln.goal} · 答对 +1 灵力`,continueText:'继续 ›',
+        onFirst:ok=>{x.st.done=true;learnAnswer(G.exp,x.q,x.st,ok,'boss');if(ok)B.mp=Math.min(MP_MAX,B.mp+1);changed();if(ok)synth('spell')},onDone:()=>draw()});return}}
     // no question yet (word list was still loading): try again now; only a book with no usable word skips the question
     if(B.phase==='q'&&!B.q){const q2=newQ(G.exp);if(q2){B.q=q2;B.qs={};save();return draw()}B.phase='act';B.mp=Math.min(MP_MAX,B.mp+1);B.gain=1;save()}
     const alive=B.us.filter(u=>u.hp>0),team=teamHit(B,1,()=>1).d,expect=BT.mult;

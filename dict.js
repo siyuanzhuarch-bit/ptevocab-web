@@ -23,6 +23,11 @@ function get(w){const x=raw(w),bk=builtin(w);
   const v=window.VOCAB&&VOCAB.entry(w);if(v)return{w:v[0],ipa:v[1],cn:v[2],tags:0,rank:0,forms:'',rt:(v[12]&&v[12].rt)||v[4]||null,cur:false,bk:null};
   return null}
 function builtin(w){if(!A.D||!A.D.W)return null;if(A.D.W[w])return w;const l=String(w).toLowerCase();for(const k in A.D.W)if(k.toLowerCase()===l)return k;return null}
+// Damerau–Levenshtein distance with an early stop above max
+function dist(a,b,max){const n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;let p2=null,p=Array.from({length:m+1},(_,j)=>j);
+  for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v}
+    if(lo>max)return max+1;p2=p;p=c}return p[m]}
 function dataOf(w){const e=get(w);if(!e)return null;return{word:e.w,ipa:e.ipa,cn:e.cn,rt:e.rt}}
 const first=cn=>String(cn||'').split('\n')[0];
 async function search(q,onp){q=String(q||'').trim();if(!q)return[];
@@ -30,11 +35,21 @@ async function search(q,onp){q=String(q||'').trim();if(!q)return[];
   if(!zh){const lq=q.toLowerCase(),c=letterOf(lq);await load(c).catch(()=>{});
     const out=[],seen=new Set(),push=k=>{if(seen.has(k.toLowerCase()))return;seen.add(k.toLowerCase());out.push(k)};
     if(LOW[lq])push(LOW[lq]);
-    const bw=Object.keys(A.D.W).filter(k=>k.toLowerCase().startsWith(lq)).sort((a,b)=>a.length-b.length);bw.forEach(push);
-    const d=DATA[c]||{},cand=[];for(const k in d)if(k.toLowerCase().startsWith(lq))cand.push(k);
-    cand.sort((a,b)=>(d[a][3]||1e6)-(d[b][3]||1e6)||a.length-b.length);cand.slice(0,80).forEach(push);
+    // prefix matches, common words first; words of the built-in book count as twice as common
+    const d=DATA[c]||{},cand=new Map();
+    for(const k in d)if(k.toLowerCase().startsWith(lq))cand.set(k.toLowerCase(),[k,(d[k][3]||60000)]);
+    for(const k of Object.keys(A.D.W))if(k.toLowerCase().startsWith(lq)){const x=cand.get(k.toLowerCase());cand.set(k.toLowerCase(),[x?x[0]:k,(x?x[1]:30000)*0.5])}
+    [...cand.values()].sort((a,b)=>a[1]-b[1]||a[0].length-b[0].length).slice(0,80).forEach(x=>push(x[0]));
     if(out.length<5&&lq.length>=3){for(const k in d)if(k.toLowerCase().includes(lq)&&out.length<40)push(k)}
-    return out.slice(0,80)}
+    const res=out.slice(0,80);
+    // 3.1 near spellings (你是不是要找): edit distance 1 for short input, 2 for longer; also a word that starts with a
+    // near spelling of what was typed so far. A wrong first letter needs the whole dictionary, loaded once.
+    if(res.length<8&&lq.length>=3&&/^[a-z'\- ]+$/.test(lq)){const max=lq.length<=4?1:2,ls=lq.length>=4&&res.length<3?LET:[c];
+      if(ls.length>1)await loadAll(onp);const cand=[];
+      for(const L of ls){const d2=DATA[L]||{};for(const k in d2){const kl=k.toLowerCase();if(seen.has(kl)||Math.abs(kl.length-lq.length)>max+4)continue;
+        let dd=dist(lq,kl,max);if(dd>max&&kl.length>lq.length)dd=dist(lq,kl.slice(0,lq.length),max)+0.5;if(dd<=max)cand.push([dd,d2[k][3]||1e6,k])}}
+      cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);res.fuzzyFrom=res.length;for(const x of cand.slice(0,24))res.push(x[2])}
+    return res}
   await loadAll(onp);
   const hits=[],seen=new Set();
   // score: the query as a whole sense (预测) beats a sense that starts with it (预测者), which beats one containing it;
@@ -64,6 +79,7 @@ const CSS=`
 .dc-d .fm{font-size:13.5px;color:var(--sub);line-height:1.8}.dc-d .fm a{color:var(--blue);text-decoration:none;font-family:Inter,sans-serif;margin-right:8px}
 .dc-d .sec{margin:14px 2px 4px}.dc-sib{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}.dc-sib a{font:600 13px Inter,sans-serif;color:var(--blue);background:var(--bg,#f6f1ea);border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none}
 .dc-sib small{color:var(--sub);font-size:12px;align-self:center}
+.dc-fz{font-size:12.5px;color:var(--sub);margin:10px 2px 6px}
 .dc-e{color:var(--sub);text-align:center;margin:30px 10px;line-height:1.7}
 @media (prefers-color-scheme:dark){.dc-tg{background:#1d2a40;color:#bcd3ff}.dc-d .tg span{background:#2a313b;color:#cdd}.dc-r .bk{background:#4a2a1a;color:#ffc7a8}}
 `;
@@ -76,8 +92,12 @@ function build(){
    <div id="dcScroll"><div id="dcBody"></div></div></div>`;
   document.body.appendChild(d);
   $('dcBack').onclick=back;
-  let t=0;$('dcQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{view=[];run($('dcQ').value)},180)});
-  $('dcQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);view=[];run($('dcQ').value);$('dcQ').blur()}});
+  // results follow every letter typed. Some phone keyboards hold text in composition and fire few input events,
+  // so key-up, composition end and a light check while the box has focus also start a search when the text changed.
+  let t=0,lastV='';const kick=()=>{const v=$('dcQ').value;if(v===lastV)return;lastV=v;clearTimeout(t);t=setTimeout(()=>{view=[];run(v)},140)};
+  for(const ev of ['input','keyup','compositionend','change'])$('dcQ').addEventListener(ev,kick);
+  let poll=0;$('dcQ').addEventListener('focus',()=>{clearInterval(poll);poll=setInterval(kick,300)});$('dcQ').addEventListener('blur',()=>clearInterval(poll));
+  $('dcQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);lastV=$('dcQ').value;view=[];run(lastV);$('dcQ').blur()}});
   $('dcBody').addEventListener('click',onClick);$('dcTg').addEventListener('click',e=>{if(e.target.closest('[data-tgx]')){target='';drawTarget();draw()}});
   // each page inside the dictionary (a word, a root) is a history step, so the phone's back gesture goes back one page
   window.addEventListener('popstate',e=>{const s=e.state||{};if(!isOpen())return;
@@ -110,7 +130,8 @@ function rowHtml(k){const e=get(k);if(!e)return '';const key=window.VOCAB?VOCAB.
 function draw(){const v=view[view.length-1];$('dcTitle').textContent=v?(v.root?'词根':'词典'):'词典';
   if(v&&v.root)return drawRoot(v.root);if(v&&v.w)return drawWord(v.w);
   if(!lastQ){$('dcBody').innerHTML=`<div class="dc-e">📖 收录约 3.4 万个常用词（四六级、考研、托福、雅思、GRE 和常用词频），每个词带释义、词形变化，很多词带词根拆解。<br>查到的词可以一键加入任何模块，之后就会出现在单词表和闯关里。<br><small>词典数据：ECDICT（MIT 许可）</small></div>`;return}
-  $('dcBody').innerHTML=results.length?results.map(rowHtml).join(''):`<div class="dc-e">没有找到「${esc(lastQ)}」。换个拼写或者用中文试试。</div>`;
+  const fz=results.fuzzyFrom;
+  $('dcBody').innerHTML=results.length?results.map((k,i)=>(i===fz?`<div class="dc-fz">${fz?'拼写相近的词':'没有完全匹配的，你是不是要找：'}</div>`:'')+rowHtml(k)).join(''):`<div class="dc-e">没有找到「${esc(lastQ)}」。换个拼写或者用中文试试。</div>`;
   $('dcScroll').scrollTop=0}
 function formsHtml(e){if(!e.forms)return '';
   if(e.forms.startsWith('0:')){const l=e.forms.slice(2);return `<div class="fm">是 <a href="#" data-go="${esc(l)}">${esc(l)}</a> 的变形</div>`}

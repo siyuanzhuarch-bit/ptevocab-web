@@ -33,11 +33,14 @@ function bookList(){
 }
 function lemmas(bookId){if(bookId===BUILTIN)return Object.keys(A.D.W);const b=BOOKS[bookId];return b?b.rows.map(r=>r.k):[]}
 function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)for(const w of lemmas(id))s.add(w);if(!s.size)for(const w of lemmas(BUILTIN))s.add(w);return [...s]}
+// VN: verb ↔ noun partners from study material (reduce → reduction), for the 词形互换 question
+const VN={};
 function indexBook(b){
   for(const r of b.rows){
+    if(r.vn)VN[r.k]=r.vn;
     if(A.D.W[r.k])continue;
-    const cn=r.senses.join('；');
-    SYN[r.k]=[r.word,r.ipa||'',cn,'',rtText(r.rt),r.note||'','','','','',[],['BOOK'],{book:b.id,rt:r.rt||null}];
+    const cn=(r.senses||[]).join('；');
+    SYN[r.k]=[r.word,r.ipa||'',cn,'',rtText(r.rt),r.colzh?`搭配：${r.col}（${r.colzh}）`:(r.note||''),r.col||'','','','',[],['BOOK'],{book:b.id,rt:r.rt||null,topic:r.topic||''}];
   }
 }
 
@@ -66,6 +69,11 @@ function pickWeak(n,exclude,bookId,allowLearned){
 }
 function bookCov(bookId){const ls=lemmas(bookId),r=recs();let seen=0,lr=0;for(const w of ls){const m=M[w];if(r[w]||(m&&(m.s||m.l)))seen++;if(r[w]&&r[w].b>=4)lr++}return{n:ls.length,seen:ls.length?seen/ls.length:0,learned:ls.length?lr/ls.length:0}}
 function meaning(w){return shortCn(w)}
+// 3.1 home progress: over every word the app studies (built-in book + visible modules): 接触过 = answered, seen in the game
+// or looked up; 熟 = marked 熟 or held for a day or more in the review schedule
+function progress(){const ws=allWords(),r=recs(),kn=A.known||{};let seen=0,ok=0;
+  for(const w of ws){const m=M[w];if(r[w]||(m&&(m.s||m.l))||kn[w])seen++;if(kn[w]||(r[w]&&(r[w].b||0)>=4))ok++}
+  return{n:ws.length,seen,ok}}
 // a recognition answer outside the quiz (battle spell): memory only, its own commit
 function record(w,ok){if(!has(w))return;try{CilingStore.atomic(()=>answered(w,ok))}catch(e){}}
 // evidence per dimension (mean / listen / ortho / col / ctx / form), from game questions; formal quiz boxes stay separate
@@ -212,7 +220,7 @@ function removeBook(id){
    in IndexedDB: created empty, imported, or filled from the dictionary. pte-mods keeps the built-in overrides, names,
    hidden flags, each module's question focus, the order, and the entries of dictionary words added to built-in modules. */
 const SECS=['RA','FIB','WFD','SST','DRAG'],SEC_DEF={RA:'RA',FIB:'FIB',WFD:'WFD',SST:'SST',DRAG:'拖拽'};
-const FOCUS_NAME={'':'均衡',RA:'听读为主',FIB:'搭配语境为主',WFD:'拼写听写为主',SST:'听力拼写为主',DRAG:'词形语境为主'};
+const FOCUS_NAME={'':'均衡',RA:'听读为主',FIB:'搭配语境为主',WFD:'拼写听写为主',SST:'听力拼写为主',DRAG:'词形语境为主',WE:'写作拼写为主'};
 function rtText(rt){if(!rt)return '';if(typeof rt==='string')return rt;
   const parts=rt.filter(x=>x[2]!=='n').map(x=>x[1]?`${x[0]}(${x[1]})`:x[0]),note=rt.find(x=>x[2]==='n');return parts.join('+')+(note?' → '+note[1]:'')}
 const modsCfg=()=>{const m=A.LS.get('pte-mods',{})||{};for(const k of ['name','hidden','focus','add','del','xw'])m[k]=m[k]||{};m.order=m.order||[];return m};
@@ -281,6 +289,25 @@ function resetSec(id){const m=modsCfg();for(const k of ['name','hidden'])delete 
   for(const w of m.add[id]||[])if(m.xw[w]&&!SECS.some(s=>s!==id&&(m.add[s]||[]).includes(w)))delete m.xw[w];
   delete m.add[id];delete m.del[id];saveMods(m)}
 function modName(id){const x=modById(id);return x?x.name:id}
+// 3.1: study material shipped with the app (materials/<name>.json) becomes a module once; a fixed id means two devices
+// make the same module (cloud sync joins it), and a module the user deleted stays deleted. A newer material version
+// adds its new words to the existing module and leaves the user's removals alone.
+const MATERIALS=['we'];
+async function installMaterials(ids){
+  for(const name of MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
+    const old=BOOKS[m.id];
+    if(!old&&ids.has(m.id))continue; // deleted by the user (a dated marker is kept)
+    if(old&&(old.matVer||0)>=m.ver)continue;
+    const rows=old?old.rows.slice():[],have=new Set(rows.map(r=>r.k)),gone=(old&&old.gone)||{};
+    for(const r of m.rows)if(!have.has(r.k)&&!gone[r.k])rows.push(Object.assign({at:0},r));
+    const b=Object.assign({},old||{id:m.id,name:m.name,createdAt:now(),source:'material'},{rows,matVer:m.ver,updatedAt:now()});
+    CilingStore.atomic(()=>{CilingStore.stage('books',m.id,b);if(!old){const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)}});
+    BOOKS[m.id]=b;indexBook(b);
+    if(!old&&m.focus){const mc=modsCfg();if(!mc.focus[m.id]){mc.focus[m.id]=m.focus;A.LS.set('pte-mods',mc)}}
+  }
+}
+// every word the app studies: the built-in book plus the words of modules that are not hidden (大杂烩)
+function allWords(){const s=new Set(Object.keys(A.D.W)),m=modsCfg();for(const b of Object.values(BOOKS))if(!m.hidden[b.id])for(const r of b.rows)s.add(r.k);for(const k in m.xw)s.add(k);return [...s]}
 // words imported before 3.0 (or typed without IPA) borrow the reading and the word roots from the dictionary, in memory only
 async function enrich(){if(!window.DICT)return;const need=Object.keys(SYN).filter(k=>SYN[k]&&(!SYN[k][4]||!SYN[k][1])&&/^[a-z]/i.test(k));if(!need.length)return;
   for(const c of [...new Set(need.map(k=>k[0].toLowerCase()))]){try{await DICT.load(c)}catch(e){}}
@@ -350,7 +377,7 @@ function askText(title,def,ok){return new Promise(res=>{const m=document.createE
   const inp=m.querySelector('input'),done=v=>{m.remove();res(v)};
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-n]'))done(null);else if(e.target.closest('[data-y]'))done(inp.value.trim()||null)});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')done(inp.value.trim()||null)});document.body.appendChild(m);setTimeout(()=>{inp.focus();inp.select()},50)})}
-const KIND={sec:'内置板块',user:'自建',import:'导入'};
+const KIND={sec:'内置板块',user:'自建',import:'导入',material:'资料'};
 function modCard(x,i,n){const cv=coverage(x.words),p=x.words.length?cv.seen/x.words.length:0;
   return `<div class="vbk${x.hidden?' vb-hid':''}"><div class="nm"><span class="vb-nm">${A.esc(x.name)}</span><span class="vb-kd">${KIND[x.kind==='sec'?'sec':x.src]||'自建'}${x.kind==='sec'&&x.name!==x.def?' · '+x.def:''}</span>${x.hidden?'<span class="vb-kd" style="background:#eee;color:#888">已隐藏</span>':''}
      <span class="vb-ord"><button class="ib" data-up="${x.id}"${i===0?' disabled':''} aria-label="上移">↑</button><button class="ib" data-dn="${x.id}"${i===n-1?' disabled':''} aria-label="下移">↓</button></span></div>
@@ -454,7 +481,9 @@ function showEntry(w){const e=entry(w);if(!e)return;lookup(w,'detail');
 async function init(){
   A=window.PTE;build();
   try{
-    for(const b of await CilingStore.readAll('books'))if(b&&b.id&&!b.deleted&&Array.isArray(b.rows)){BOOKS[b.id]=b;indexBook(b)}
+    const ids=new Set();
+    for(const b of await CilingStore.readAll('books')){if(b&&b.id)ids.add(b.id);if(b&&b.id&&!b.deleted&&Array.isArray(b.rows)){BOOKS[b.id]=b;indexBook(b)}}
+    await installMaterials(ids);
     for(const m of await CilingStore.readAll('memory'))if(m&&m.w)M[m.w]=m;
   }catch(e){console.log('vocab load failed',e)}
   applyMods();
@@ -470,6 +499,7 @@ async function init(){
 window.VOCAB={get ready(){return ready},has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
   books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setFocus,focusOf,moveModule,resetSec,applyMods,
+  allWords,progress,vnOf:w=>VN[w]||null,
   rtText,rtHtml,modChips,askText,keyOf,SECS,FOCUS_NAME,setPending:(k,d)=>{pendingData[k]=d},get L0(){return L0}};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

@@ -10,6 +10,11 @@ const CSS=`
 #home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom));touch-action:pan-y}
 #home[hidden]{display:none}
 .pbar{z-index:26}
+.hm-prog{display:block;width:100%;text-align:left;border:none;border-radius:16px;margin-top:10px;padding:12px 14px 14px;background:linear-gradient(135deg,#1f5fd1,#5a3fc4);color:#fff;font-family:"Noto Sans SC",sans-serif}
+.hm-prog .hd{font:700 14px "Noto Sans SC",sans-serif}.hm-prog .hd small{margin-left:8px;font-weight:400;opacity:.8;font-size:12px}
+.hm-prog .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.hm-prog b{display:block;font:800 40px/1.05 Inter,sans-serif;color:#fff}.hm-prog b i{font-style:normal;font-size:20px;margin-left:2px}.hm-prog b.g{color:#9ff0b8}
+.hm-prog span{font:700 14px "Noto Sans SC",sans-serif}.hm-prog small{margin-left:6px;font-size:12px;opacity:.85}
+.hm-prog .pb{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}.hm-prog .pb i{display:block;height:100%;background:#fff}.hm-prog .pb.g i{background:#7de0a0}
 .hm-plan{display:flex;align-items:center;width:100%;border:0;border-radius:14px;background:var(--card);padding:10px 12px;margin-top:10px;text-align:left;font:700 13px 'Noto Sans SC',sans-serif;color:var(--ink)}.hm-plan span{margin-left:auto;color:var(--sub);font-size:18px}
 .hm-hero{position:relative;height:250px;background-size:cover;background-position:center 65%;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 0;overflow:hidden}
 .hm-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))}
@@ -123,6 +128,11 @@ function render(){
     <div class="s">${`第 ${st.n} 关 · 再答对 ${10-st.h} 题打倒词魔`}${chest?` · 🎁×${chest}`:''}${due?` · 会穿插 ${due} 个复习词`:''}</div><span class="go">GO ›</span>
     ${T?`<div class="hm-bars"><div>🎯 今日目标 ${T.n}/${T.target}${T.reached?' ✓':''}<div class="hm-bar"><i style="width:${Math.min(100,T.n/T.target*100)}%"></i></div></div><div>本关 ${st.h}/10<div class="hm-bar"><i style="width:${st.h*10}%"></i></div></div></div>`:''}
   </button>
+  ${(()=>{const P=window.VOCAB&&VOCAB.ready&&VOCAB.progress?VOCAB.progress():null;if(!P||!P.n)return '';const ps=Math.round(P.seen/P.n*1000)/10,pk=Math.round(P.ok/P.n*1000)/10;
+    return `<button class="hm-prog" data-h="books"><div class="hd">📈 词库进度<small>全部 ${P.n} 词 · 点开看每个模块</small></div>
+      <div class="two"><div><b>${ps}<i>%</i></b><span>已接触</span><small>${P.seen} 词</small><div class="pb"><i style="width:${ps}%"></i></div></div>
+      <div><b class="g">${pk}<i>%</i></b><span>已熟</span><small>${P.ok} 词</small><div class="pb g"><i style="width:${pk}%"></i></div></div></div></button>`})()}
+  ${window.TPL&&TPL.ready?(()=>{const c=TPL.counts();return `<button class="hm-plan" data-h="tpl">🗣 背模板：${c.due?`待复习 ${c.due} 句 · `:''}今天还可新学 ${c.newLeft} 句 · 已背到 ${c.done}/${c.total}<span>›</span></button>`})():''}
   ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
   <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
   <div class="hm-h">接下来可以做</div>
@@ -143,7 +153,7 @@ function render(){
     <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
     <button class="hm-t" data-h="sync">☁️ 云同步<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
   </div>`:''}
-  <div class="hm-foot">词灵 · PTE 生词本 3.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  <div class="hm-foot">词灵 · PTE 生词本 3.1 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
   $('home').innerHTML=h;
 }
 function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}
@@ -164,6 +174,7 @@ function onClick(e){
   else if(k==='ins')QUIZ.open('INS');
   else if(k==='books')window.VOCAB&&VOCAB.openManager();
   else if(k==='dict')window.DICT&&DICT.open('');
+  else if(k==='tpl')window.TPL&&TPL.open();
   else if(k==='timer')A.tOpen();
   else if(k==='settings')A.openSettings();
   else if(k==='sync'){if(window.SYNC)SYNC.open();return}
@@ -180,7 +191,7 @@ function init(){
   const hbs=document.querySelector('header .hbs');if(hbs)hbs.insertBefore(hb,hbs.firstChild);
   hb.onclick=()=>{if(history.state&&history.state.sh==='list'){try{history.back();return}catch(e){}}show()};
   window.addEventListener('popstate',e=>{const s=e.state||{};if(!s.sh){if($('home').hidden)show();else render()}});
-  for(const ev of ['pte-game-change','pte-answer','vocab-ready','vocab-mods'])window.addEventListener(ev,()=>setTimeout(render,50));
+  for(const ev of ['pte-game-change','pte-answer','vocab-ready','vocab-mods','tpl-change'])window.addEventListener(ev,()=>setTimeout(render,50));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
   // start on the home page unless the app was opened on a specific list (#tab)
   if(history.state&&history.state.sh==='list'){d.hidden=true}else show();

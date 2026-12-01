@@ -30,6 +30,9 @@
   const recKey=r=>[r&&r.last||0,r&&r.reps||0,r&&r.prLast||0,r&&r.c||0,r&&r.due||0];
   function mergeRec(L,R){const out=clone(L)||{};for(const w in R||{}){const a=out[w],b=R[w];if(!a||lex(recKey(b),recKey(a))>0)out[w]=clone(b)}return out}
 
+  // 背模板 (3.1): each sentence card from the side that practised it last; settings from the side changed last
+  function mergeTpl(L,R,rWins){const out=clone(rWins?R:L)||{},o=(rWins?L:R)||{};out.c=out.c||{};
+    for(const id in o.c||{}){const a=out.c[id],b=o.c[id];if(!a||(b.at||0)>(a.at||0))out.c[id]=clone(b)}return out}
   const progress=g=>{let s=0;for(const id in g&&g.coll||{}){const c=g.coll[id];s+=(c.lv||0)+3*(c.evo||0)+(c.dup||0)+(c.awk||0)}return s+(g&&g.stageClaimMax||0)+((g&&g.correct)||0)/20};
   function mergeGame(L,R,lt,rt){if(!L)return clone(R);if(!R)return clone(L);
     const pl=progress(L),pr=progress(R),rNew=Math.min(pl,pr)<Math.max(pl,pr)*0.5?pr>pl:rt>lt,g=clone(rNew?R:L),o=rNew?L:R;g.coll=g.coll||{};
@@ -85,6 +88,7 @@
       else if(k==='pte-plan')out[k]=mergePlan(L[k],R[k],lt2,rt2);
       else if(k==='pte-quiz-stage')out[k]=mergeStage(L[k],R[k],lt2,rt2);
       else if(k==='pte-quiz-day')out[k]=mergeDay(L[k],R[k]);
+      else if(k==='pte-tpl')out[k]=mergeTpl(L[k],R[k],rWins);
       else out[k]=clone(rWins?R[k]:L[k])}
     for(const k in mt)if(!mt[k])delete mt[k];
     out['sync-mt']=mt;return out}

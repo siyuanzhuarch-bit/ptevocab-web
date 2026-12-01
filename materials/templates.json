@@ -1,0 +1,480 @@
+{
+"ver": 1,
+"source": "萤火虫 PTE 模板 v8.091",
+"templates": [
+{
+"id": "di1",
+"task": "DI",
+"name": "DI 极值模板 · 单分类",
+"note": "适用于 line / bar / pie / table / map",
+"on": 1,
+"s": [
+[
+"开头",
+"This bar/line/pie/table chart/map shows information about {标题}."
+],
+[
+"最大项",
+"Firstly, the highest number can be found in {最大项目}, which is around {最大数值}."
+],
+[
+"第二大项",
+"Secondly, the second-highest number is located in {第二大项目}, which is about {第二大数值}."
+],
+[
+"最小项",
+"Thirdly, the lowest figure is for {最小项目}, and the number is around {最小数值}."
+],
+[
+"其他项",
+"Furthermore, {其他项目1} and {其他项目2} also carry important weight in this graph."
+],
+[
+"结尾",
+"In summary, this chart uses real data to describe {标题}."
+]
+]
+},
+{
+"id": "di2",
+"task": "DI",
+"name": "DI 极值模板 · 多分类",
+"note": "适用于 line / bar / pie / table / map",
+"on": 0,
+"s": [
+[
+"开头",
+"This bar/line/pie/table chart/map shows information about {标题}."
+],
+[
+"分类1 最大",
+"If you look at {分类1}, the highest number can be found in {分类1最大项目}, which is around {分类1最大数值}."
+],
+[
+"分类1 最小",
+"The lowest figure is located in {分类1最小项目}, which is about {分类1最小数值}."
+],
+[
+"分类2 最大",
+"If you look at {分类2}, the highest number is for {分类2最大项目}, and the number is around {分类2最大数值}."
+],
+[
+"其他项",
+"Furthermore, {其他项目1} and {其他项目2} also carry important weight in this graph."
+],
+[
+"结尾",
+"In summary, this chart uses real data to describe {标题}."
+]
+]
+},
+{
+"id": "di3",
+"task": "DI",
+"name": "DI 流程模板",
+"note": "超过四步：把“第一步 and 第二步”填进一个空；不足四步：删掉中间的句子",
+"on": 1,
+"s": [
+[
+"开头",
+"This flow chart shows information about {标题}."
+],
+[
+"过渡",
+"According to the picture, we can see that"
+],
+[
+"第一步",
+"Firstly, the process starts from the first stage, which is called {第一步}."
+],
+[
+"第二步",
+"Secondly, it goes to the second stage, which is about {第二步}."
+],
+[
+"第三步",
+"Thirdly, it comes to the third stage, which is called {第三步}."
+],
+[
+"最后一步",
+"Furthermore, the process comes to the ending point, which is about {最后一步}."
+],
+[
+"结尾",
+"In summary, the process shows details about {标题}."
+],
+[
+"循环图结尾",
+"In the end, the process will start again from the very beginning."
+]
+]
+},
+{
+"id": "di4",
+"task": "DI",
+"name": "DI 图片模板",
+"note": "有文字就依次填文字；没有文字就填能看出的名词或动词",
+"on": 1,
+"s": [
+[
+"开头",
+"This picture shows information about {标题}."
+],
+[
+"位置1",
+"If you look at {图片1/方位1}, the most obvious information given here is {___}."
+],
+[
+"旁边",
+"Next to it, we can see {___} and {___}, and these elements are also quite important."
+],
+[
+"位置2",
+"If you look at {图片2/方位2}, {___} and {___} are also shown in this part, giving a better understanding about this picture."
+],
+[
+"补充",
+"Furthermore, we can also see {___} and {___} in this picture as well."
+],
+[
+"结尾",
+"In summary, this picture uses different elements to describe {标题}."
+]
+]
+},
+{
+"id": "rl1",
+"task": "RL",
+"name": "RL 套词模板",
+"note": "尽量记词组；前后空填原文里挨在一起的信息",
+"on": 1,
+"s": [
+[
+"开头",
+"This lecture is mainly talking about {主题词}."
+],
+[
+"第一点",
+"Firstly, the lecture begins by giving an introduction about {要点} and {要点}."
+],
+[
+"第二点",
+"Secondly, {要点} and {要点} are mentioned by the speaker, which is tied to the topic."
+],
+[
+"第三点",
+"Thirdly, the speaker provides a lot of details about {要点} and {要点}."
+],
+[
+"第四点",
+"Furthermore, the lecture argues the point of {要点} and {要点} to support the main idea."
+],
+[
+"结尾",
+"In summary, the lecture covers the topic of {主题词}."
+]
+]
+},
+{
+"id": "rl2",
+"task": "RL",
+"name": "RL 套句模板",
+"note": "每个空填 1–2 个句子，两句用 and 连接",
+"on": 0,
+"s": [
+[
+"开头",
+"This lecture is mainly talking about {主题词}."
+],
+[
+"第一点",
+"Firstly, the lecture mentions {___}."
+],
+[
+"第二点",
+"Secondly, the speaker argues {___}."
+],
+[
+"第三点",
+"Thirdly, the lecture also mentions {___}."
+],
+[
+"第四点",
+"Furthermore, the speaker also argues {___}."
+],
+[
+"结尾",
+"In summary, the lecture covers the topic of {主题词}."
+]
+]
+},
+{
+"id": "sgd1",
+"task": "SGD",
+"name": "SGD 模板 · 按发言顺序",
+"note": "循环使用内容句，直到讲完每个发言者",
+"on": 1,
+"s": [
+[
+"主题句",
+"The conversation is about three speakers discussing {主题词}."
+],
+[
+"内容句1",
+"Speaker X talked about {___}, and also mentioned {___}."
+],
+[
+"内容句2",
+"Then, Speaker X said {___}, and then discussed {___}."
+],
+[
+"内容句3",
+"And then, Speaker X argued {___}, and also referred to {___}."
+]
+]
+},
+{
+"id": "sgd2",
+"task": "SGD",
+"name": "SGD 模板 · 按发言者归类",
+"note": "每位发言者两句",
+"on": 0,
+"s": [
+[
+"主题句",
+"The conversation is about three speakers discussing {主题词}."
+],
+[
+"发言者1",
+"Speaker 1 talked about {___}, and also mentioned {___}. And she said {___}, and also referred to {___}."
+],
+[
+"发言者2",
+"Then, Speaker 2 said {___}, and then discussed {___}. And he said {___}, and also talked about {___}."
+],
+[
+"发言者3",
+"And then, Speaker 3 argued {___}, and also mentioned {___}. And she said {___}, and also referred to {___}."
+]
+]
+},
+{
+"id": "rts",
+"task": "RTS",
+"name": "RTS 情景回应模板",
+"note": "按场景选开头，按问题选结尾",
+"on": 1,
+"s": [
+[
+"当面问候",
+"Hi / Excuse me, {人称}. How are you?"
+],
+[
+"电话留言",
+"Hi, this is {自己的名字}."
+],
+[
+"引出情景",
+"I'd like to discuss {主题} with you."
+],
+[
+"引出情景2",
+"As you know, {情景}."
+],
+[
+"引出情景3",
+"I've noticed that {情况}."
+],
+[
+"提出诉求",
+"Would / Could you please {请求}? Thank you!"
+],
+[
+"提出诉求2",
+"I'm wondering if you / I {请求}. Thank you!"
+],
+[
+"告知情况",
+"I just want to let you know that {情况}."
+],
+[
+"告知情况2",
+"I just want to let you know about the situation."
+],
+[
+"表达歉意",
+"Sorry about that!"
+]
+]
+},
+{
+"id": "sst1",
+"task": "SST",
+"name": "SST 套句模板",
+"note": "考试时写成一段；关键句要是完整的句子",
+"on": 1,
+"s": [
+[
+"主题句",
+"The lecture elaborates on the topic of {主题词}."
+],
+[
+"第一点",
+"Firstly, the speaker mentioned (that) {关键句}."
+],
+[
+"第二点",
+"Secondly, the lecturer showed (that) {关键句}."
+],
+[
+"第三点",
+"In addition / However, the speaker emphasized (that) {关键句}."
+],
+[
+"第四点",
+"Moreover, the talk highlighted (that) {关键句}."
+]
+]
+},
+{
+"id": "sst2",
+"task": "SST",
+"name": "SST 套词模板",
+"note": "所有空填名词性结构；超字数可删去 Firstly / Secondly / Therefore",
+"on": 0,
+"s": [
+[
+"主题句",
+"This lecture elaborates on the topic of {主题词}, which would involve {关键词}."
+],
+[
+"第一点",
+"Firstly, they have mentioned {关键词} and {关键词}, related to {关键词} and {关键词} due to {关键词} and {关键词}."
+],
+[
+"第二点",
+"Secondly, they have mentioned {关键词} and {关键词} while elaborating on {关键词} and {关键词}."
+],
+[
+"结论",
+"Therefore, the underlying issues of {关键词} can be proved by {关键词} and {关键词}."
+]
+]
+},
+{
+"id": "we151",
+"task": "WE",
+"name": "WE 大作文 · 151 套词模板",
+"note": "观点句写完整句子，其他空填名词性结构",
+"on": 1,
+"s": [
+[
+"开头",
+"There is no doubt that the debate over {关键词} has drawn attention from the general public in the modern world."
+],
+[
+"观点",
+"Personally speaking, I firmly believe that {观点句}, which will be supported by the following discussion."
+],
+[
+"主体1 论点",
+"First and foremost, when it comes to {关键词}, the most important {理由/优点/特点} is that {关键词} can potentially bring about {关键词}."
+],
+[
+"主体1 展开",
+"To be more specific, {关键词} will generate {关键词}, which will consequently result in {关键词}."
+],
+[
+"主体1 例子",
+"For instance, according to a report from {例子来源1}, at least 80% of {话题相关对象} have experienced {关键词} because of {关键词}."
+],
+[
+"主体2 论点",
+"On the other hand, in terms of {关键词}, another/one significant {理由/缺点/解决/特点} is that {关键词} can possibly cause {关键词}."
+],
+[
+"主体2 展开",
+"To illustrate, {关键词} can give rise to {关键词}, thereby leading to {关键词}."
+],
+[
+"主体2 例子",
+"To take a study from {例子来源2} as an example, more than 60% of {话题相关对象} have faced {关键词} as a result of {关键词}."
+],
+[
+"结尾 结论",
+"With all the points above, it can be concluded that {改写观点句}, because {关键词} and {关键词} both play a vital role in this case."
+],
+[
+"结尾 建议",
+"Therefore, it is of utmost importance that {话题相关对象} should devote {资源/时间/努力} to this."
+]
+]
+},
+{
+"id": "we1",
+"task": "WE",
+"name": "WE 大作文 · 套句模板",
+"note": "69 词；除理由类和例子来源外都填完整句子",
+"on": 0,
+"s": [
+[
+"开头",
+"There is no doubt that {改写题目中的主题}."
+],
+[
+"观点",
+"Personally speaking, I firmly believe that {观点句}, which will be supported by the following discussion."
+],
+[
+"主体1 论点",
+"First and foremost, the most important {理由/优点/特点} is that {第1个论点}."
+],
+[
+"主体1 展开",
+"To be more specific, {具体阐述}."
+],
+[
+"主体1 例子",
+"For instance, according to {例子来源1}, {例子}."
+],
+[
+"主体2 论点",
+"On the other hand, another/one significant {理由/缺点/解决/特点} is that {第2个论点}."
+],
+[
+"主体2 展开",
+"To illustrate, {具体阐述}."
+],
+[
+"主体2 例子",
+"To take {例子来源2} as an example, {例子}."
+],
+[
+"结尾 结论",
+"With all the points above, it can be concluded that {改写观点句}, because {改写论点1} and {改写论点2}."
+],
+[
+"结尾 建议",
+"Therefore, it is of utmost importance that {提出建议}."
+]
+]
+},
+{
+"id": "swt",
+"task": "SWT",
+"name": "SWT 小作文连词",
+"note": "选关键句同义改写，用连词连成一句，只在最后用句号",
+"on": 0,
+"s": [
+[
+"骨架",
+"{关键句}, and {关键句}, but {关键句}, although {关键句}, so {关键句}."
+],
+[
+"连词",
+"Common linkers: and, but, although, whereas, because, so, while, which means."
+]
+]
+}
+]
+}

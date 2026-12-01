@@ -964,7 +964,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(D.W[w]&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={speak:x=>{stopAll();return tts(x,tok)},get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{
@@ -1031,6 +1031,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="world.js"></script>
 <script src="vocab.js"></script>
 <script src="dict.js"></script>
+<script src="tpl.js"></script>
 <script src="plan.js"></script>
 <script src="learn.js"></script>
 <script src="quiz.js"></script>

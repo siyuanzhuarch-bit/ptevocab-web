@@ -49,7 +49,7 @@ function synOf(w){if(!SYN){SYN={};(A.D.S||[]).forEach(g=>g[1].forEach(x=>{(SYN[x
 
 function pool(){
   const sc=S.cfg.scope;let ws;
-  if(sc==='ALL')ws=Object.keys(A.D.W);
+  if(sc==='ALL')ws=window.VOCAB&&VOCAB.ready&&VOCAB.allWords?VOCAB.allWords():Object.keys(A.D.W); // 3.1: 大杂烩 includes the modules
   else if(sc==='DUE'){const t=Date.now();ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].due<=t)}
   else if(sc==='WRONG')ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].x>0&&S.rec[w].b<3);
   else if(sc==='INS')ws=window.GAME&&GAME.inscribed?[...GAME.inscribed()].filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w))):[];
@@ -465,7 +465,9 @@ function openCurrent(){const q=hist[pos];if(!q||q.picked!==null||CilingStore.pen
   try{CilingStore.issue(q)}catch(e){q.closed=e.message}}
 function restart(){hist=[];pos=-1;retry=[];practice=false;go(1,true)}
 
-function go(d,noAnim){
+function go(d,noAnim,afterTpl){
+  // 3.1: now and then a template sentence (背模板) comes between two questions, more often in 大杂烩
+  if(d>0&&!afterTpl&&pos>=hist.length-1&&hist[pos]&&hist[pos].picked!=null&&window.TPL&&TPL.tick(S.cfg.scope)){TPL.interstitial(()=>go(1,noAnim,true));return}
   if(d>0){
     if(pos<hist.length-1)pos++;
     else{const q=newQuestion();if(!q){pos=hist.length;draw();return}hist.push(q);if(hist.length>300){hist.shift()}pos=hist.length-1}
