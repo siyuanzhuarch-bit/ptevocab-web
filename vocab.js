@@ -47,7 +47,6 @@ function indexBook(b){
 /* ---------- memory ---------- */
 function mem(w){return M[w]||(M[w]={w,s:0,l:0,c:0,x:0,ts:0,ta:0})}
 function touch(w){dirty.add(w)}
-function quizRec(w){const r=A.LS.get('pte-quiz-rec',{});return r[w]}
 let REC=null,REC_AT=0;
 function recs(){if(!REC||now()-REC_AT>3000){REC=A.LS.get('pte-quiz-rec',{});REC_AT=now()}return REC}
 function learned(w){const r=recs()[w];return !!(r&&r.b>=4)}
@@ -96,7 +95,7 @@ function flush(){if(!dirty.size||!ready)return;const ws=[...dirty];dirty.clear()
       new-word quota lasts); due reviews are ordered by recall probability, the most likely to be forgotten first;
    3) a well-known word that is not due can come up as a spot check (at most 6% of picks, never twice within 15);
    4) nothing eligible → null; opts.practice then gives the not-due word due soonest. */
-let cyc=0,sinceSpot=99;
+let sinceSpot=99;
 function schedule(pool,recent,rec,t,opts){
   opts=opts||{};LAST_SPOT=false;LAST_PRACTICE=false;
   const P=window.PLAN,isNew=w=>{const r=rec[w];return !r||r.st==='new'};
@@ -128,7 +127,7 @@ function schedule(pool,recent,rec,t,opts){
   if(L.length){L.sort((a,b)=>rec[a].due-rec[b].due);return L[0]}
   // inscribed words (FOCUS) and words with several misses go first among the reviews
   const pr=w=>(FOCUS.has(w)?-1:0)+(P?P.recall(rec[w],t):0)-((rec[w].lapses||0)>=2||isWeakish(w)?0.2:0);
-  const takeNew=!lastDue&&N.length&&(!R.length||Math.random()<Math.min(newLeft,N.length)/(Math.min(newLeft,N.length)+R.length));cyc++;
+  const takeNew=!lastDue&&N.length&&(!R.length||Math.random()<Math.min(newLeft,N.length)/(Math.min(newLeft,N.length)+R.length));
   if(takeNew){const f=N.filter(w=>FOCUS.has(w));const src=f.length?f:N;return src[Math.floor(Math.random()*src.length)]}
   R.sort((a,b)=>pr(a)-pr(b));return R[0];
 }
@@ -204,6 +203,7 @@ function importBook(name,parsed){
   BOOKS[id]=b;indexBook(b);lastUndo={id,at:now()};fire();return b;
 }
 function removeBook(id){
+  {const b=BOOKS[id];if(b&&b.source==='material')GONE_MAT[id]={name:b.name,file:b.matFile||id.replace(/^m-/,'')}}
   if(!BOOKS[id])return;
   // 3.0: a deleted book leaves a dated marker, so cloud sync does not bring it back from another device
   CilingStore.atomic(()=>{CilingStore.stage('books',id,{id,deleted:1,updatedAt:now()});const c=cfg();c.active=c.active.filter(x=>x!==id);if(!c.active.length)c.active=[BUILTIN];setCfg(c)});
@@ -282,6 +282,8 @@ function renameModule(id,name){name=String(name||'').trim().slice(0,24);if(!name
   if(SECS.includes(id)){const m=modsCfg();if(name===SEC_DEF[id])delete m.name[id];else m.name[id]=name;saveMods(m);return true}
   const b=BOOKS[id];if(!b)return false;const nb=Object.assign({},b,{name,updatedAt:now()});CilingStore.atomic(()=>CilingStore.stage('books',id,nb));BOOKS[id]=nb;fire();return true}
 function setHidden(id,v){const m=modsCfg();if(v)m.hidden[id]=1;else delete m.hidden[id];saveMods(m)}
+// a module word's question focus (WE 写作词 → WE); built-in words follow their section instead
+function focusOfWord(w){const m=modsCfg();for(const b of Object.values(BOOKS))if(m.focus[b.id]&&!m.hidden[b.id]&&b.rows.some(r=>r.k===w))return m.focus[b.id];return ''}
 function setFocus(id,f){const m=modsCfg();if(f)m.focus[id]=f;else delete m.focus[id];saveMods(m)}
 function focusOf(id){if(SECS.includes(id))return id;return modsCfg().focus[id]||''}
 function moveModule(id,dir){const ids=modules().map(x=>x.id),i=ids.indexOf(id),j=i+dir;if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];const m=modsCfg();m.order=ids;saveMods(m)}
@@ -293,21 +295,26 @@ function modName(id){const x=modById(id);return x?x.name:id}
 // make the same module (cloud sync joins it), and a module the user deleted stays deleted. A newer material version
 // adds its new words to the existing module and leaves the user's removals alone.
 const MATERIALS=['we'];
-async function installMaterials(ids){
-  for(const name of MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
+const GONE_MAT={};
+async function installMaterials(ids,only,force){
+  for(const name of only?[only]:MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
     const old=BOOKS[m.id];
-    if(!old&&ids.has(m.id))continue; // deleted by the user (a dated marker is kept)
+    if(!old&&ids.has(m.id)&&!force){GONE_MAT[m.id]={name:m.name,file:name};continue} // deleted by the user (a dated marker is kept)
+    delete GONE_MAT[m.id];
     if(old&&(old.matVer||0)>=m.ver)continue;
+    if(force)CilingStore.atomic(()=>{const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)});
     const rows=old?old.rows.slice():[],have=new Set(rows.map(r=>r.k)),gone=(old&&old.gone)||{};
     for(const r of m.rows)if(!have.has(r.k)&&!gone[r.k])rows.push(Object.assign({at:0},r));
-    const b=Object.assign({},old||{id:m.id,name:m.name,createdAt:now(),source:'material'},{rows,matVer:m.ver,updatedAt:now()});
+    const b=Object.assign({},old||{id:m.id,name:m.name,createdAt:now(),source:'material'},{rows,matVer:m.ver,matFile:name,updatedAt:now()});
     CilingStore.atomic(()=>{CilingStore.stage('books',m.id,b);if(!old){const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)}});
     BOOKS[m.id]=b;indexBook(b);
     if(!old&&m.focus){const mc=modsCfg();if(!mc.focus[m.id]){mc.focus[m.id]=m.focus;A.LS.set('pte-mods',mc)}}
   }
 }
 // every word the app studies: the built-in book plus the words of modules that are not hidden (大杂烩)
-function allWords(){const s=new Set(Object.keys(A.D.W)),m=modsCfg();for(const b of Object.values(BOOKS))if(!m.hidden[b.id])for(const r of b.rows)s.add(r.k);for(const k in m.xw)s.add(k);return [...s]}
+// (a hidden built-in section's words stay out unless another visible section or module holds them)
+function allWords(){const m=modsCfg(),s=new Set();for(const sec of SECS)if(!m.hidden[sec])for(const w of A.D.L[sec]||[])s.add(w);
+  for(const b of Object.values(BOOKS))if(!m.hidden[b.id])for(const r of b.rows)s.add(r.k);return [...s]}
 // words imported before 3.0 (or typed without IPA) borrow the reading and the word roots from the dictionary, in memory only
 async function enrich(){if(!window.DICT)return;const need=Object.keys(SYN).filter(k=>SYN[k]&&(!SYN[k][4]||!SYN[k][1])&&/^[a-z]/i.test(k));if(!need.length)return;
   for(const c of [...new Set(need.map(k=>k[0].toLowerCase()))]){try{await DICT.load(c)}catch(e){}}
@@ -365,7 +372,7 @@ function build(){
   document.addEventListener('click',onModChip,true);
   document.addEventListener('click',e=>{const r=e.target.closest('[data-root]');if(r&&window.DICT){e.stopPropagation();DICT.openRoot(r.dataset.root)}},true);
 }
-let preview=null,showUn={};
+let preview=null;
 function open(id){editing=id&&modById(id)?id:null;editQ='';if(!$('vb').classList.contains('open')){try{history.pushState({sh:'vb'},'')}catch(e){}}A.raise('vb');$('vb').classList.add('open');$('vb').setAttribute('aria-hidden','false');render()}
 function close(){const st=history.state||{};if(st.sh==='vb'){try{history.go(st.ed?-2:-1);return}catch(e){}}A.closeSheet('vb')}
 function coverage(ls){const r=recs();let seen=0,ans=0;const un=[];for(const w of ls){const m=M[w];const a=!!r[w];if(a)ans++;if(a||(m&&(m.s||m.l)))seen++;else un.push(w)}return{seen,ans,un}}
@@ -391,6 +398,7 @@ function render(){
   let h=`<p class="note2">所有词表都在这里：五个内置板块和你自己的模块都可以改名、隐藏、调整顺序，增删或移动单词。隐藏的模块不在单词表和闯关范围里出现，学习记录不会丢。</p>
    <div class="vb-top"><button class="ib pri" data-new>＋ 新建模块</button><button class="ib" data-dict>📖 查词典加词</button></div>`;
   h+=ms.map((x,i)=>modCard(x,i,ms.length)).join('');
+  for(const id in GONE_MAT)h+=`<div class="vbk vb-hid"><div class="nm"><span class="vb-nm">${A.esc(GONE_MAT[id].name)}</span><span class="vb-kd">资料 · 已删除</span></div><div class="sub">随 App 提供的资料模块，删掉后不会自动回来。</div><div class="row"><button class="ib" data-readd="${A.esc(GONE_MAT[id].file)}">重新加入</button></div></div>`;
   h+=`<div class="vbk"><div class="nm" style="font-size:15px">铭刻词从这些词表里挑</div><div class="sub">勾选的会用来挑选词灵的铭刻词。切换不会改变阵容、数值和进度。</div>
     <div class="vb-act"><label><input type="checkbox" data-act="${BUILTIN}"${c.active.includes(BUILTIN)?' checked':''}> 内置五个板块</label>${Object.values(BOOKS).map(b=>`<label><input type="checkbox" data-act="${b.id}"${c.active.includes(b.id)?' checked':''}> ${A.esc(b.name)}</label>`).join('')}</div></div>`;
   if(lastUndo&&now()-lastUndo.at<10*60000&&BOOKS[lastUndo.id])h+=`<div class="vbk"><div class="sub">刚刚导入了《${A.esc(BOOKS[lastUndo.id].name)}》</div><div class="row"><button class="ib" data-undo>撤销这次导入</button></div></div>`;
@@ -439,6 +447,7 @@ function onClick(e){const t=e.target;
   const del=t.closest('[data-del]');if(del){const id=del.dataset.del;A.ask(`删除「${modName(id)}」？词的学习记录会保留。`,'删除').then(ok=>{if(ok){removeBook(id);if(editing===id)editing=null;render()}});return}
   const rm=t.closest('[data-rm]');if(rm&&editing){const w=rm.dataset.rm,id=editing;removeWord(id,w);render();A.toast(`已从「${modName(id)}」移除 ${w}`,1600);return}
   const op=t.closest('[data-open]');if(op){const w=op.dataset.open;if(A.D.W[w])A.openWord(w,true);else showEntry(w);return}
+  const ra=t.closest('[data-readd]');if(ra){installMaterials(new Set(),ra.dataset.readd,true).then(()=>{fire();render();A.toast('已重新加入',1400)});return}
   const qz=t.closest('[data-quiz]');if(qz&&window.QUIZ){QUIZ.open('book:'+qz.dataset.quiz);return}
 }
 function onChange(e){const t=e.target;
@@ -498,8 +507,8 @@ async function init(){
 }
 window.VOCAB={get ready(){return ready},has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
   books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
-  modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setFocus,focusOf,moveModule,resetSec,applyMods,
-  allWords,progress,vnOf:w=>VN[w]||null,
+  modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
+  allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,
   rtText,rtHtml,modChips,askText,keyOf,SECS,FOCUS_NAME,setPending:(k,d)=>{pendingData[k]=d},get L0(){return L0}};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

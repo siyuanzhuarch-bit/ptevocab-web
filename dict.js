@@ -144,7 +144,7 @@ async function drawWord(w){let e=get(w);if(!e){await load(letterOf(w)).catch(()=
   let rt=e.rt,cur=e.cur;if(!rt&&e.forms.startsWith('0:')){const l=e.forms.slice(2);await load(letterOf(l)).catch(()=>{});const le=get(l);if(le&&le.rt){rt=le.rt;cur=le.cur}}
   await roots();
   const tg=TAGS.filter(([b])=>e.tags&b).map(([,n])=>`<span>${n}</span>`).join('')+(e.rank?`<span>词频 ${e.rank<=3000?'前 3000':e.rank<=8000?'前 8000':e.rank<=15000?'前 1.5 万':'较少见'}</span>`:'');
-  let sib='';if(rt&&typeof rt!=='string'){for(const [p,g,t] of rt){if(t!=='r'&&t!=='p')continue;const R=ROOTS[p.toLowerCase()+(t==='p'?'-':'')];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
+  let sib='';if(rt&&typeof rt!=='string'){for(const [p,,t] of rt){if(t!=='r'&&t!=='p')continue;const R=ROOTS[p.toLowerCase()+(t==='p'?'-':'')];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
     if(ws.length)sib+=`<div class="dc-sib"><small>${esc(t==='p'?p+'-':p)}：</small>${ws.map(x=>`<a href="#" data-go="${esc(x)}">${esc(x)}</a>`).join('')}${R[3]>ws.length+1?`<a href="#" data-root2="${esc(p.toLowerCase()+(t==='p'?'-':''))}">全部 ${R[3]} ›</a>`:''}</div>`}}
   const V=window.VOCAB;
   $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(e.w)}</h3><button class="ib pri" data-say="${esc(e.bk||e.w)}" aria-label="朗读" style="height:38px;flex:none">▶</button></div>

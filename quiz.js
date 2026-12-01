@@ -7,19 +7,20 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
-// memory curve: each first-try correct answer moves the word one box up; a miss sends it back to 0.
-// Box 4 (≥1 day) counts as learned; box 6+ (a week or more) steps aside until due, apart from spot checks.
-const BOX_GAP=[0,5*MIN,30*MIN,12*HOUR,1*DAY,3*DAY,7*DAY,16*DAY,35*DAY],BOX_MAX=8;
+// review timing lives in plan.js (FSRS, PLAN.grade); a record's box b (0–8) is the interval band it gives, box 4 (≥1 day)
+// counts as learned
 const SEC_NAME={RA:'RA',FIB:'FIB',WFD:'WFD',SST:'SST',DRAG:'拖拽',ALL:'大杂烩',WRONG:'错题本',INS:'铭刻词',DUE:'到期复习'};
-const BASE_SCOPES=['ALL','RA','FIB','WFD','SST','DRAG','DUE','WRONG','INS'];
-const SCOPES_=()=>BASE_SCOPES.concat(window.VOCAB&&VOCAB.ready?VOCAB.books().filter(b=>b.source!=='builtin').map(b=>'book:'+b.id):[]);
 // 3.0: section and module names follow 词书·模块 (renamed sections keep their PTE task underneath)
 const V_=()=>window.VOCAB&&VOCAB.ready?VOCAB:null;
 const scopeName=sc=>{const V=V_();if(sc&&sc.startsWith('book:'))return V?V.modName(sc.slice(5)):'词书';if(V&&V.SECS.includes(sc))return V.modName(sc);return SEC_NAME[sc]||sc};
 // question mix: the module being practised decides the tilt (WFD → more spelling, SST → more listening …); in mixed
 // scopes each word uses its own section. A built-in section keeps its task; the user's modules use their chosen focus.
-const focusFor=(sc,w)=>{const V=V_();if(V&&V.SECS.includes(sc))return sc;if(sc&&sc.startsWith('book:')&&V){const f=V.focusOf(sc.slice(5));if(f)return f}return secOf(w)};
+const focusFor=(sc,w)=>{const V=V_();if(V&&V.SECS.includes(sc))return sc;if(sc&&sc.startsWith('book:')&&V){const f=V.focusOf(sc.slice(5));if(f)return f}
+  if(V&&!A.D.W[w]){const f=V.focusOfWord(w);if(f)return f}return secOf(w)};
+// the tag above a question: the built-in section, or the module a dictionary / material word came from
+const tagName=w=>{if(A.D.W[w])return SEC_NAME[secOf(w)];const V=V_(),id=V&&V.inMods(w)[0];return id?V.modName(id):'词典'};
+const tagOf=w=>{if(A.D.W[w]){const s=secOf(w);return `<span class="t t-${s} qz-sec">${SEC_NAME[s]}</span>`}
+  const V=V_(),id=V&&V.inMods(w)[0];return `<span class="t qz-sec" style="background:#e3f3e8;color:#2f6f4a">${A.esc(id?V.modName(id):'词典')}</span>`};
 const MODES={see:'看词选义',listen:'听音选义',mix:'多题型'};
 
 let A=null; // PTE api
@@ -113,10 +114,10 @@ function newQuestion(){
   // 多题型: mostly “see the word, pick the meaning”; about 3 in 10 use another format that suits the word's section
   const fc=focusFor(S.cfg.scope,w);
   if(S.cfg.mode==='mix'&&window.LEARN&&Math.random()<(LEARN.mixShare?LEARN.mixShare(fc):0.3)){
-    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:2,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
+    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:1,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
     if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
-  const mode=S.cfg.mode==='listen'?'listen':'see';
+  const mode=S.cfg.mode==='listen'&&A.D.W[w]?'listen':'see'; // 听音 needs a recording: module / dictionary words are shown
   return {id,w,opts,mode,spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()};
 }
 
@@ -158,7 +159,7 @@ function finish(){
   CilingStore.after(()=>{
     let i=hist.findIndex(v=>v.id===q.id);if(i<0){hist.push(q);i=hist.length-1}else hist[i]=q;
     const ok=isOk(q,q.picked);
-    pos=i;if(window.LEARN&&!(q.mode==='listen'&&!ok&&false))LEARN.readWord(q.w);if(!ok)retry.push({w:q.w,left:4});
+    pos=i;if(window.LEARN)LEARN.readWord(q.w);if(!ok)retry.push({w:q.w,left:4});
     window.dispatchEvent(new CustomEvent('pte-answer',{detail:{id:q.id,w:q.w,correct:ok,dontKnow:q.picked===-1,reward:q.reward}}));
     stageView=q.stage&&!animated.has('st'+q.id)?q.stage.before:null;draw();stageHit(q);
   });
@@ -169,7 +170,6 @@ let animated=new Set();
 function companion(q){
   const R=q.receipt,G_=window.GAME,first=!animated.has(q.id);animated.add(q.id);
   if(!G_||!G_.portrait)return '';
-  const team=(R.teamBefore||[]).map(id=>[id,G_.portrait(id)]).filter(x=>x[1]);
   const ups={};(R.levelUps||[]).forEach(u=>ups[u.id]=u);
   let h=`<div class="qz-comp${first?' anim':''}">`;
   if(R.correct){
@@ -222,7 +222,7 @@ function stageHit(q){
   const S2=q.stage;stageView=null;
   if(!S2||animated.has('st'+q.id))return;animated.add('st'+q.id);
   const box=$('qzStage');if(!box||!box.firstChild)return;
-  const ok=isOk(q,q.picked),dk=q.picked===-1,R=q.receipt||{};
+  const dk=q.picked===-1,R=q.receipt||{};
   const foe=box.querySelector('.qs-foe'),units=[...box.querySelectorAll('.qs-u')],bb=box.getBoundingClientRect();
   const pos=el=>{const r=el.getBoundingClientRect();return[r.left-bb.left+r.width/2,r.top-bb.top+r.height/3]};
   if(S2.hit&&foe){
@@ -254,8 +254,8 @@ function scopePicker(){
   const t=Date.now(),cnt=ws=>{let d=0,nw=0;for(const w of ws){const r=S.rec[w];if(!r)nw++;else if(r.due<=t)d++}return{n:ws.length,d,nw}};
   const box=document.createElement('div');box.className='qz-pick';
   const sec=[['RA','朗读 · 听读为主','#e8613c'],['FIB','填空 · 例句搭配为主','#3a8fd8'],['WFD','听写 · 听音拼字为主','#3fb08a'],['SST','概括 · 听力为主','#8a6be0'],['DRAG','拖拽 · 词形为主','#a5753f']];
-  const all=cnt(Object.keys(A.D.W)),due=cnt(Object.keys(S.rec).filter(w=>S.rec[w].due<=t)),wrong=Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3).length;
-  const ins=window.GAME&&GAME.inscribed?GAME.inscribed().size:0,books=V_()?VOCAB.modules().filter(x=>x.kind==='book'&&!x.hidden).map(x=>({id:x.id,name:x.name,lemmas:x.words,focus:x.focus})):[];
+  const all=cnt(V_()&&V_().allWords?V_().allWords():Object.keys(A.D.W)),due=cnt(Object.keys(S.rec).filter(w=>S.rec[w].due<=t)),wrong=Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3).length;
+  const ins=window.GAME&&GAME.inscribed?GAME.inscribed().size:0,books=V_()?VOCAB.modules().filter(x=>x.kind==='book'&&!x.hidden).map(x=>({id:x.id,name:x.name,lemmas:x.words,focus:x.focus,src:x.src})):[];
   const card=(k,t1,t2,c,big)=>`<button data-sc="${k}" class="${big?'big':''}${S.cfg.scope===k?' on':''}" style="${c?'background:'+c+';color:#fff;border-color:'+c:''}"><b>${t1}</b><small>${t2}</small></button>`;
   box.innerHTML=`<div class="qz-pk"><div class="qz-pkh">选择闯关范围<button data-x>✕</button></div>
     ${card('ALL','🎲 大杂烩',`全部 ${all.n} 词混在一起 · ${all.d} 个到期 · ${all.nw} 个没见过 · 题型按词所属板块变化`,'linear-gradient(135deg,#6a3fd0,#e8613c)',1)}
@@ -263,7 +263,7 @@ function scopePicker(){
     ${card('DUE','⏰ 只练到期词',due.n?`${due.n} 个到期 · 平时选任何范围都会自动穿插`:'现在没有到期的词 · 平时会自动穿插')}
     ${card('WRONG','❤️ 错题本',`${wrong} 个答错还没巩固的词`)}
     ${card('INS','🪨 铭刻词',`${ins} 个，掌握一个词灵觉醒一次`)}
-    ${books.map(b=>card('book:'+b.id,'📘 '+A.esc(b.name),`我的模块 · ${b.lemmas.length} 词${b.focus?' · '+VOCAB.FOCUS_NAME[b.focus]:''}`)).join('')}</div>
+    ${books.map(b=>card('book:'+b.id,'📘 '+A.esc(b.name),`${b.src==='material'?'资料模块':'我的模块'} · ${b.lemmas.length} 词${b.focus?' · '+VOCAB.FOCUS_NAME[b.focus]:''}`)).join('')}</div>
     <p class="note2">题型：选“多题型”时，大部分是看词选义，其余按板块的需要换成别的题型，只是比例上多一些，不会只出一种：WFD 多一些点字母拼词和听音，SST 多听音，FIB 多例句填空和搭配，拖拽 多词形变化，RA 多听音。自己的模块可以在“词书·模块”里选侧重。</p></div>`;
   document.body.appendChild(box);A.raise&&(box.style.zIndex=9000);
   box.onclick=e=>{if(e.target===box||e.target.closest('[data-x]')){box.remove();return}const b=e.target.closest('[data-sc]');if(!b)return;S.cfg.scope=b.dataset.sc;save();box.remove();restart()};
@@ -478,8 +478,7 @@ function go(d,noAnim,afterTpl){
 }
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}
-function drawRes(){const g=window.GAME&&window.GAME.summary&&window.GAME.summary();
-  const acc=S.day.n?Math.round(S.day.c/S.day.n*100):0;
+function drawRes(){
   const ms=window.HOME&&HOME.studyMs?HOME.studyMs():0,m=Math.floor(ms/60000);
   // study time and today's count only; the ball and keys are already shown under each answer
   // 2.7: today's plan (words studied / daily goal; tap for the plan), then study time
@@ -508,8 +507,7 @@ function draw(){
     b.innerHTML=`<div class="qz-empty">${S.cfg.scope==='INS'?'还没有铭刻词。先去词灵那里领到词灵，它们身上会刻上你还不熟的词。':'这个范围里没有可以出的题了。'}<br>换一个范围试试（点上面的“范围”）。</div>`;return}
   const r=W(q.w),done=q.picked!==null,ok=done&&isOk(q,q.picked),dk=q.picked===-1;
   const hideEn=q.mode==='listen'&&!done;
-  const sec=secOf(q.w);
-  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags"><span class="t t-${sec} qz-sec">${SEC_NAME[sec]}</span>${q.spot?'<span class="qz-spot">抽查</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
+  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.spot?'<span class="qz-spot">抽查</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
     <div class="qz-en fit${hideEn?' hide':''}">${hideEn?'听读音，选意思':A.esc(r[0])}</div>
     <div class="qz-ipa">${!hideEn&&r[1]&&r[1].trim()?'/'+A.esc(r[1])+'/':''}</div>
     <button class="qz-say" data-say>▶ 读音</button></div>
@@ -535,7 +533,7 @@ function draw(){
   if(q.lq&&window.LEARN){const st=Object.assign(q.lqs||(q.lqs={}),{done,ok,answer:q.lq.opts?q.picked:null,dk}); // q.lqs keeps pairing progress (which pair was missed) across redraws
     LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
-      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.practice?'提前练习':q.rv?'复习':'',right:SEC_NAME[sec],onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
+      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
 }
 

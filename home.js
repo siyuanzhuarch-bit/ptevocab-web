@@ -138,7 +138,7 @@ function render(){
   <div class="hm-h">接下来可以做</div>
   ${step(2,'🗺️','远征',G&&G.exp?`进行中：${A.esc(G.exp.region)} 第 ${G.exp.row}/12 步`:'用钥匙出发，边答题边战斗，打首领',G?`钥匙 ${G.keys} 把${G.exp&&G.exp.pending?' · 有选择等你做':''}`:'','exp',G&&(G.keys>=1||G.exp))}
   ${step(3,'🐾','词灵世界',G?`第 ${G.chapter} 章 ${A.esc(G.region)} · 第 ${G.stage} 关`:'你的词灵、队伍和主线','升级、编队、看图鉴','world',G&&G.attention)}
-  ${step(4,'📖','单词表',`五个板块的全部单词，可以遮中文/遮英文自测`,`${wrong?wrong+' 个错题 · ':''}随身听在底部`,'list')}
+  ${step(4,'📖','单词表',`所有模块的单词，可以遮中文/遮英文自测`,`${wrong?wrong+' 个错题 · ':''}随身听在底部`,'list')}
   <button class="hm-more" data-h="more">${moreOpen?'收起更多功能 ▴':'更多功能 ▾'}</button>
   ${moreOpen?`<div class="hm-secs">${SECS.filter(([t,k])=>!(window.VOCAB&&VOCAB.ready&&(VOCAB.modById(k)||{}).hidden)).map(([t,k,el,c,n])=>{const ws=(D&&D.L[k])||[],kn=ws.filter(w=>known[w]).length,nm=window.VOCAB&&VOCAB.ready?VOCAB.modName(k):(k==='DRAG'?'拖拽':k);return `<button class="hm-sec" data-tab="${t}" style="background:${c}"><b>${A.esc(nm)}</b><small>${ws.length} 词</small><div class="pg"><i style="width:${ws.length?kn/ws.length*100:0}%"></i></div></button>`}).join('')}</div>
   <div class="hm-g4" style="margin-top:8px">
@@ -153,7 +153,7 @@ function render(){
     <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
     <button class="hm-t" data-h="sync">☁️ 云同步<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
   </div>`:''}
-  <div class="hm-foot">词灵 · PTE 生词本 3.1 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  <div class="hm-foot">词灵 · PTE 生词本 3.1.1 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
   $('home').innerHTML=h;
 }
 function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}

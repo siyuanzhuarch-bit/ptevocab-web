@@ -285,7 +285,7 @@ const tagsOf=(w,skip)=>(where[w]||[]).filter(o=>o!==skip).map(o=>`<span class="t
 // 3.0: lists can hold words from the dictionary or an imported module (VOCAB entries), not only the built-in book
 const E=w=>D.W[w]||(window.VOCAB&&VOCAB.entry(w))||[w,'','','','','','','','','',[],[]];
 function card(w,i,tabKey){
- const [d,ipa,cn,k,br,nt,col]=E(w);const VS=E(w)[10]||[];
+ const [d,ipa,cn,,br,nt,col]=E(w);const VS=E(w)[10]||[];
  const tg=tagsOf(w,tabKey);
  return `<div class="w${known[w]?' known':''}" data-w="${esc(w)}">
  <div class="l">${i!=null?`<span class="no">${i}</span>`:''}<div class="en fit">${esc(d)}</div>${ipa?`<div class="ipa">/${esc(ipa)}/</div>`:''}${tg?`<div class="also">${tg}</div>`:''}</div>
@@ -393,7 +393,6 @@ function playUrl(url,rate,t){
  });
 }
 let stops=[],curRej=null;
-const wait=(ms,t)=>new Promise((res,rej)=>{if(t!==tok)return rej('stop');const f=()=>{clearTimeout(id);rej('stop')};const id=setTimeout(()=>{stops=stops.filter(x=>x!==f);t===tok?res():rej('stop')},ms);stops.push(f)});
 function stopAll(){tok++;try{if(window.speechSynthesis)speechSynthesis.cancel();if(window.PTEApp&&PTEApp.ttsStop)PTEApp.ttsStop()}catch(e){}if(curRej){const r=curRej;curRej=null;r('stop')}stops.forEach(f=>{try{f()}catch(e){}});stops=[];try{A.pause()}catch(e){}if(btnOn){btnOn.classList.remove('playing');btnOn=null}}
 // 3.0: a word without a recording (dictionary / imported words) is read by the system voice
 function tts(text,t){return new Promise(res=>{
@@ -477,7 +476,7 @@ function openWord(w,push){
  else if(push==='pop'||push==='rerender'){}
  else if(push==='replace'){stack=[w];try{history.replaceState({sh:'ws',w},'')}catch(e){}}
  else{stack=[w];try{wasOpen?history.replaceState({sh:'ws',w},''):history.pushState({sh:'ws',w},'')}catch(e){}}
- const [d,ipa,cn,k,br,nt,col,sh,sen,szh]=D.W[w];
+ const [d,ipa,cn,k,br,nt,col,,sen,szh]=D.W[w];
  const S=markSentence(sen,w);
  let h=`<div class="dw" data-w="${esc(w)}"><div class="dw-en fit">${esc(d)}</div>
  <div class="dw-r"><div class="dw-l">${ipa?`<div class="dw-ipa">/${esc(ipa)}/</div>`:''}<div class="dw-cn">${esc(cn)}</div><div class="also" style="margin-top:8px">${tagsOf(w)}</div></div>
@@ -992,8 +991,7 @@ function secWords(){const T=TABS[cur];return T.key?D.L[T.key]:T.book?((window.VO
 function stat(){if(!D)return;const ws=secWords(),k=ws.filter(w=>known[w]).length,shown=new Set(viewWords).size;$('stat').textContent=`${TABNAME[cur]} ${ws.length} 词`+(shown!==ws.length?` · 显示 ${shown}`:'')+` · 熟 ${k}`}
 function fromHash(){const h=location.hash.slice(1);if(TABS[h])cur=h}
 // 3.0: tabs follow the modules (names, order, hidden, the user's own modules), then 词根 and 拼写
-const SEC_TAB={RA:'ra',FIB:'fib',WFD:'wfd',SST:'sst',DRAG:'drag'},SEC_DEFN={ra:'RA',fib:'FIB',wfd:'WFD',sst:'SST',drag:'拖拽'};
-let SETS0=null;
+const SEC_TAB={RA:'ra',FIB:'fib',WFD:'wfd',SST:'sst',DRAG:'drag'};
 let tabsBuilt=false;
 function buildTabs(){const V=window.VOCAB,ms=V&&V.ready?V.modules():null,tabs=[];
  for(const k in TABS)if(TABS[k].book)delete TABS[k];

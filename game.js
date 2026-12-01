@@ -72,7 +72,6 @@ function talentVal(type){let v=0;for(const t of (TL||[]))if(t.effect.type===type
 const knee=x=>x/(1+x/EC.combat.talentChanceSoftKnee);
 const goldMul=extra=>1+talentVal('goldPct')+(extra||0);
 function fmt(n){n=Math.floor(n);if(n<1e4)return String(n);if(n<1e8)return (n/1e4).toFixed(n<1e5?2:1).replace(/\.?0+$/,'')+'万';return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'亿'}
-function fmtT(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?`${h} 小时 ${m} 分`:`${m} 分 ${s%60} 秒`}
 const pct=x=>(x*100).toFixed(x*100%1?1:0)+'%';
 function addGold(x){G.gf+=x;const n=Math.floor(G.gf);G.gold+=n;G.gf-=n;return n}
 function elemMul(a,b){const e=EC.elements;if(e.advantageOver[a]===b)return e.advantageMultiplier;if(e.advantageOver[b]===a)return e.disadvantageMultiplier;return 1}
@@ -418,16 +417,6 @@ function drawOffer(weights,teamIds,n,exclude,kind){
 const DBF_KEYS=['foeAtkPct','foeHpPct','foeSpdPct','foeVulnPct','foeBurnPct','foeStunPct','executePct','thornsPct'];
 function dbfOf(R){const o={};for(const k of DBF_KEYS)if(R[k])o[k]=R[k];return o}
 function expCtx(E){return{syn:synergy(E.team),relics:relicTotals(E.relics)}}
-function relicScore(id,E){
-  const r=RLID[id],e=r.effect,C=EC.combat,tot=relicTotals(E.relics),tm=E.team;
-  const key=e.type+(e.element?':'+e.element:''),have=tot[key]||0;let inc=e.value;
-  const cap={critPct:C.maxCritChance,lifestealPct:C.maxLifestealPct,shieldStart:C.maxShieldPct,reviveOnce:C.maxRelicReviveHpPct}[e.type];
-  if(cap!==undefined){const base={critPct:C.baseCritChance+knee(talentVal('critPct')),lifestealPct:knee(talentVal('lifestealPct')),shieldStart:knee(talentVal('shieldStart')),reviveOnce:0}[e.type];
-    inc=Math.max(0,Math.min(inc,cap-(base+(tot[e.type]||0)+(e.element?(tot[key]||0):0))))}
-  const frac=e.element?(tm.length?tm.filter(id=>BYID[id].element===e.element).length/tm.length:0):1;
-  const w=EC.rift.relicAutoPickWeights[e.type]||0.5;
-  return inc*frac*w/(1+have)*(e.element&&((tot._byEl||{})[e.element]||0)>=2?1.4:1);
-}
 function bookCoverage(bookId){if(!window.VOCAB||!VOCAB.ready)return{seen:0,learned:0,n:0};return VOCAB.coverage(bookId)}
 function startExp(el,depth,bookId,goal){
   const tm=team();if(!tm.length)return'先答一道题领到初始词灵';
@@ -607,7 +596,7 @@ function fightRun(k){
 /* boss: real turn-based. Each turn: intent → one question (+1 灵力, +1 more if right first time) → pick an action → both sides resolve. */
 // tuning knobs for the manual boss (see evidence/v2/learncombat/boss-balance.md)
 const BT={hp:1.8,strike:2.2,heavy:1.5,enr:1.25,mult:{attack:1,guard:0.6,heal:0.5,interrupt:0.8,burst:2.3},guardSh:0.4,reflect:0.3,heal:0.3};
-const BOSS_HP=BT.hp,MP_MAX=5;
+const MP_MAX=5;
 const BOSS_WORD={guard:'immune',heal:'remedy',interrupt:'intervene',burst:'erupt'};
 const BOSS_ACTS={attack:{n:'攻击',en:'Attack',cost:0,ic:'broadsword',d:'全队普通攻击'},guard:{n:'护盾',en:'Shield',cost:1,ic:'checked-shield',d:'每只上 40% 护盾，吸收的伤害反弹 30%，再打 0.6 倍'},
   heal:{n:'治疗',en:'Heal',cost:2,ic:'heart-plus',d:'全队回复 30% 生命，再打 0.5 倍'},interrupt:{n:'打断',en:'Interrupt',cost:1,ic:'fist',d:'打断首领蓄力（狂暴免疫时无效），再打 0.8 倍'},burst:{n:'爆发',en:'Burst',cost:3,ic:'fire-ring',d:'全队 2.3 倍伤害'}};
@@ -670,30 +659,6 @@ function steleMark(w,how){const E=G.exp,P=E&&E.pending;if(!P||P.k!=='stele'||!P.
 const steleOk=P=>P.words.length===3&&new Set(P.words).size===3&&P.words.every(w=>P.prog[w]);
 
 // automatic play (opt-in): only when the player turned it on; every choice is logged
-function autoStep(){
-  return 0; // learning expeditions need a person: every fight wave and boss turn has a question
-  if(!G.autoExp||!CR)return 0;let n=0;
-  for(let guard=0;guard<120;guard++){
-    let E=G.exp;
-    if(!E){if(G.keys<4||!team().length)break;const el=(G.lastRun&&G.lastRun.el)||'fire',dp=Math.max(1,G.expBest[el]||0);if(startExp(el,dp,(VOCAB&&VOCAB.cfg&&VOCAB.cfg().active||['pte'])[0]))break;E=G.exp}
-    const P=E.pending;
-    if(P){if(P.k==='relic')expResolve(P.opts.slice().sort((a,b)=>relicScore(b,E)-relicScore(a,E))[0]||'skip');
-      else if(P.k==='rest')expResolve(avgHp(E)<0.8?'heal':'meditate');
-      else if(P.k==='shop'){const it=P.items.map((x,i)=>[x,i]).filter(([x])=>!x.sold&&x.p<=G.gold).sort((a,b)=>relicScore(b[0].id,E)-relicScore(a[0].id,E))[0];if(it)expResolve(String(it[1]));else expResolve('leave')}
-      else if(P.k==='words')expResolve('ok');
-      else if(P.k==='event'){const ev=W_().EVENTS.find(x=>x.id===P.ev);expResolve(ev.opts[0].fx.hurt&&avgHp(E)<0.6?'1':'0')}
-      n++;continue}
-    const opts=E.map[E.row];if(!opts)break;const h=avgHp(E);
-    const pref=h<0.5?['rest','event','tablet','chest','shop','battle','elite','boss']:h>0.85?['elite','chest','battle','boss','event','tablet','shop','rest']:['chest','battle','boss','event','tablet','rest','shop','elite'];
-    const i=opts.map((t,i)=>[t,i]).sort((a,b)=>pref.indexOf(a[0])-pref.indexOf(b[0]))[0][1];
-    if(NODE[opts[i]].key&&G.keys<1){const free=opts.findIndex(t=>!NODE[t].key);if(free<0)break;expGo(free)}else expGo(i);n++;
-  }
-  if(n)log(`自动远征执行了 ${n} 步`);
-  return n;
-}
-// 战前词咒：认出一个词的意思 → 本场攻击提升、开场护盾 +10%；连续成功加成递增
-const spellBonus=E=>Math.min(0.3,0.1+0.05*(E.spellStreak||0));
-const avgHp=E=>{const t=E.team.filter(id=>G.coll[id]);return t.length?t.reduce((a,id)=>a+(E.hp[id]||0),0)/t.length:0};
 function talentCost(t){return Math.ceil(t.cost.base*Math.pow(t.cost.mult,tl(t.id)))}
 function buyTalent(id){const t=TL.find(x=>x.id===id),c=talentCost(t);if(G.soul<c)return false;G.soul-=c;G.talents[id]=tl(id)+1;return true}
 function autoTalents(){if(!G.autoTalent)return;for(let i=0;i<200;i++){const t=TL.slice().sort((a,b)=>talentCost(a)-talentCost(b))[0];if(!t||G.soul<talentCost(t))break;buyTalent(t.id)}}
@@ -1018,13 +983,13 @@ function open(t){
   if(t)tab=t;
   if(!isOpen()){try{history.pushState({sh:'gm'},'')}catch(e){}}
   A.raise('gm');$('gm').classList.add('open');$('gm').setAttribute('aria-hidden','false');
-  processIdle(false);refreshInscriptions();if(G.autoExp&&autoStep())changed();render();
+  processIdle(false);refreshInscriptions();render();
   CilingStore.after(showPendingModals);
 }
 function close(){if(history.state&&history.state.sh==='gm'){try{history.back();return}catch(e){}}A.closeSheet('gm')}
 function attention(){if(!G||!CR)return 0;return (G.exp&&G.exp.pending?1:0)+(G.story.length?1:0)+(G.lastRun&&!G.lastRun.seen?1:0)}
 function badge(){const b=$('gmOpen');if(b)b.classList.toggle('dot',attention()>0)}
-function resHtml(){const Q=EC.quiz;
+function resHtml(){
   // 2.6.2: each page shows only what it spends. In a run: 灵石 and 钥匙; expedition start: 钥匙; 养成: 灵石 (魂晶 and 领悟 are on the page).
   // The capture ball lives on the 闯关 stage, so it is not repeated here. Tap a chip for what it is for.
   const it=(k,icon,name,val)=>`<button class="gm-rc" data-res="${k}">${ic(icon)}<b>${val}</b><small>${name}</small></button>`;
@@ -1063,7 +1028,6 @@ function rWorld(){
   h+=`<p class="note2">累计战斗 ${G.stats.battles} 场。输了留在原关，继续做题让词灵升级后会自动再打。</p>`;
   return h;
 }
-function statLine(id,kind,ctx){const u=unitFromCreature(id,0,kind||'main',ctx);return u}
 function rTeam(){
   const tm=team();if(!Object.keys(G.coll).length)return `<div class="gm-box">还没有词灵，先去答一道题吧。</div>`;
   const syn=synergy(tm),ctx={syn};
@@ -1209,7 +1173,7 @@ function labBattle(seed){const S=labSel,tm=team(),syn=synergy(tm);
 function rLog(){return `<label class="tog">音效<input type="checkbox" data-opt="sound"${G.sound?' checked':''}></label><div class="gm-log">${G.log.length?G.log.map(A.esc).join('\n'):'还没有记录'}</div>
   <p class="note2">图标来自 game-icons.net（CC BY 3.0，作者 Lorc、Delapouite 等）；词灵和场景为本项目原创。</p>`}
 
-function onBodyChange(e){const lc=e.target.closest('input[data-learncfg]');if(lc&&window.LEARN){LEARN.setCfg(lc.dataset.learncfg,lc.checked);return}const cb=e.target.closest('input[data-opt]');if(!cb)return;G[cb.dataset.opt]=cb.checked;if(cb.dataset.opt==='autoExp'&&cb.checked)autoStep();if(cb.dataset.opt==='autoTalent'&&cb.checked)autoTalents();changed()}
+function onBodyChange(e){const lc=e.target.closest('input[data-learncfg]');if(lc&&window.LEARN){LEARN.setCfg(lc.dataset.learncfg,lc.checked);return}const cb=e.target.closest('input[data-opt]');if(!cb)return;G[cb.dataset.opt]=cb.checked;if(cb.dataset.opt==='autoTalent'&&cb.checked)autoTalents();changed()}
 function onBodyClick(e){
   const t=e.target;
   if(t.closest('input'))return;
@@ -1329,13 +1293,6 @@ function makeField(ar,U,el){
   const el_=k=>ar.querySelector('#ga'+k);
   const bar=k=>{const e=el_(k);if(!e)return;e.querySelector('.hb i').style.width=Math.max(0,hp[k]/U[k].maxHp*100)+'%';e.querySelector('.hb s').style.width=Math.min(100,sh[k]/U[k].maxHp*100)+'%'};
   const float=(k,txt,cls)=>{const e=el_(k);if(!e)return;const f=document.createElement('div');f.className='ga-fl '+(cls||'');f.textContent=txt;e.appendChild(f);setTimeout(()=>f.remove(),cls==='wd'?1600:1000)};
-  // one word at a time, held ~2.6 s regardless of battle speed, with its meaning underneath
-  let wq=[],wOn=false;
-  const wordBanner=w=>{if(wq.includes(w)||wq.length>2)return;wq.push(w);if(!wOn)nextWord()};
-  const nextWord=()=>{const w=wq.shift();if(!w){wOn=false;return}wOn=true;const f=ar.querySelector('.ga-field');if(!f){wOn=false;return}
-    const e=A.D.W[w]||(window.VOCAB&&VOCAB.entry(w))||[w];const b=document.createElement('div');b.className='ga-word';
-    b.innerHTML=`<div class="en">${A.esc(e[0])}</div><div class="zh">${A.esc(window.LEARN?LEARN.short(w):'')}</div>`;f.appendChild(b);
-    if(window.VOCAB)VOCAB.present(w,'battle');const md=ar.querySelector('#gaMid');if(md)md.style.visibility='hidden';setTimeout(()=>{b.remove();if(md&&!wq.length)md.style.visibility='';nextWord()},2600)};
   // 2.6: a small word tag rises over our attacker on most hits (words of this run, see 2.9.1 below).
   // Real-time pacing, independent of battle speed: at most one new tag every 0.42 s (one per unit at a time), each stays 1.9 s.
   // 2.6.6: the words change from battle to battle: this run's missed words (twice as likely), words from the last
@@ -1533,7 +1490,6 @@ function burst(host,colors,n){
 }
 
 /* ---------- arena: animated battle viewer ---------- */
-const SKILL_FX={dot:'灼烧',shield:'护盾',heal:'回复',buffAtk:'攻击提升',buffSpd:'加速',taunt:'嘲讽',dmg:'追击',aoe:'范围',stun:'眩晕',revive:'复起',crit:'暴击',lifesteal:'吸血'};
 function arena(b,title,el,onEnd,spell){
   const U=b.units,ar=document.createElement('div');ar.className='gm-arena';ar.style.backgroundImage=W_().sceneURL(el||'fire',(title||'').length);
   const uh=(u,i)=>`<div class="ga-u${u.side?' e':''}${u.boss?' boss':''}${u.hp0<=0?' dead':''}" id="ga${i}">${u.boss?'<span class="tag">首领</span>':u.elite?'<span class="tag" style="background:#8a3fb8">精英</span>':''}<div class="sp"><img src="${ROOT+u.img}" alt=""></div><div class="nm">${A.esc(u.name)}</div><div class="hb"><i style="width:${u.hp0/u.maxHp*100}%"></i><s style="width:0"></s></div></div>`;
@@ -1643,7 +1599,7 @@ window.GAME={open,refreshInscriptions,get ready(){return !!EC},reload:load,atten
     const k=goal>=150?2:goal>=50?1:0,ins=goal>=50?1:0,g=addGold(20+Math.round(goal/4));G.keys+=k;G.insight+=ins;
     const msg='奖励：'+[k?`钥匙 +${k}`:'',`灵石 +${g}`,ins?'领悟 +1':''].filter(Boolean).join('、');log(`每日目标 ${goal} 词（${day}）${msg}`);changed();return msg},
   summary(){if(!G||!EC)return'';const Q=EC.quiz;return `球 ${G.correct%Q.captureEveryCorrect}/${Q.captureEveryCorrect} · 钥匙 ${G.keys}`},
-  _debug:{get G(){return G},get EC(){return EC},get SKID(){return SKID},get CR(){return CR},makeUnit,scaleSkill,skDesc,imgOf,evoCost,skillAt,evoOf,evoNext,evolve,canEvolve,evoPassives,showCreature,skillPop,get BYID(){return BYID},reviewPanel,bindReview,fightStart,fightSim,fightAnswer,fightRun,bossStart,bossAnswer,bossAct,bossIntent,steleMark,learnState,newQ,eventAnswer,learnAnswer,chapterRewards,showPendingModals,changed,battle,fightMain,processIdle,capture,startExp,expGo,expResolve,finishExp,autoStep,expEnemies,mainEnemies,team,synergy,relicTotals,unitFromCreature,arena,genMap}};
+  _debug:{get G(){return G},get EC(){return EC},get SKID(){return SKID},get CR(){return CR},makeUnit,scaleSkill,skDesc,imgOf,evoCost,skillAt,evoOf,evoNext,evolve,canEvolve,evoPassives,showCreature,skillPop,get BYID(){return BYID},reviewPanel,bindReview,fightStart,fightSim,fightAnswer,fightRun,bossStart,bossAnswer,bossAct,bossIntent,steleMark,learnState,newQ,eventAnswer,learnAnswer,chapterRewards,showPendingModals,changed,battle,fightMain,processIdle,capture,startExp,expGo,expResolve,finishExp,expEnemies,mainEnemies,team,synergy,relicTotals,unitFromCreature,arena,genMap}};
 
 async function init(){
   A=window.PTE;
@@ -1661,7 +1617,7 @@ async function init(){
   if(G.pendingV1Rift){const R=typeof G.pendingV1Rift==='number'?{floor:G.pendingV1Rift,relics:[]}:G.pendingV1Rift,s=v1RiftSoul(R);G.soul+=s;log(`旧版秘境结算：通过 ${R.floor} 层，魂晶 +${s}`);delete G.pendingV1Rift;changed()}
   else if(G.v1migrated){delete G.v1migrated;changed()} // persist the one-time migration (old state, payout and version in one commit)
   processIdle(true);
-  setInterval(()=>{if(document.visibilityState==='visible'){processIdle(true);if(G.autoExp&&autoStep())changed()}},30000);
+  setInterval(()=>{if(document.visibilityState==='visible')processIdle(true)},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')processIdle(false)});
   window.dispatchEvent(new Event('pte-game-change'));badge();
   if(isOpen())render();
