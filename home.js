@@ -124,6 +124,8 @@ function render(){
     <div class="hm-greet">${greet()} · 今天学了 <b data-studyclock>${fmtMin(studyGet().ms)}</b>${day.n?` · 答了 ${day.n} 题`:''}</div>
     <div class="hm-parade" data-h="team">${team.length?team.map((u,i)=>`<div style="--d:${i*0.25}s"><img src="${u.img}" alt=""><b>Lv${u.lv}</b></div>`).join(''):'<div class="egg">答对第一题，就会有词灵来到这里</div>'}</div>
   </div><div class="hm-wrap">
+  <button class="hm-plan" data-h="team">调整阵容 · 换位 / 换队员<span>›</span></button>
+  <button class="hm-plan" data-h="sync">本机存档 · ${G?'钥匙 '+G.keys+' · 已有 '+G.owned+' 只词灵':'读取中…'}<span>›</span></button>
   <button class="hm-big" data-h="quiz"><div class="t">${gi('crossed-swords')}${day.n?'继续闯关':'开始闯关'}</div>
     <div class="s">${`第 ${st.n} 关 · 再答对 ${10-st.h} 题打倒词魔`}${chest?` · 🎁×${chest}`:''}${due?` · 会穿插 ${due} 个复习词`:''}</div><span class="go">GO ›</span>
     ${T?`<div class="hm-bars"><div>🎯 今日目标 ${T.n}/${T.target}${T.reached?' ✓':''}<div class="hm-bar"><i style="width:${Math.min(100,T.n/T.target*100)}%"></i></div></div><div>本关 ${st.h}/10<div class="hm-bar"><i style="width:${st.h*10}%"></i></div></div></div>`:''}
@@ -131,9 +133,11 @@ function render(){
   ${(()=>{const P=window.VOCAB&&VOCAB.ready&&VOCAB.progress?VOCAB.progress():null;if(!P||!P.n)return '';const ps=Math.round(P.seen/P.n*1000)/10,pk=Math.round(P.ok/P.n*1000)/10;
     return `<button class="hm-prog" data-h="books"><div class="hd">📈 词库进度<small>全部 ${P.n} 词 · 点开看每个模块</small></div>
       <div class="two"><div><b>${ps}<i>%</i></b><span>已接触</span><small>${P.seen} 词</small><div class="pb"><i style="width:${ps}%"></i></div></div>
-      <div><b class="g">${pk}<i>%</i></b><span>已熟</span><small>${P.ok} 词</small><div class="pb g"><i style="width:${pk}%"></i></div></div></div></button>`})()}
+      <div><b class="g">${pk}<i>%</i></b><span>自标熟词或进入长期复习</span><small>${P.ok} 词</small><div class="pb g"><i style="width:${pk}%"></i></div></div></div></button>`})()}
   ${window.TPL&&TPL.ready?(()=>{const c=TPL.counts();return `<button class="hm-plan" data-h="tpl">🗣 背模板：${c.due?`待复习 ${c.due} 句 · `:''}今天还可新学 ${c.newLeft} 句 · 已背到 ${c.done}/${c.total}<span>›</span></button>`})():''}
   ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
+  <button class="hm-plan" data-h="study">研习阁 · WE 论证与 SST 听力摘要<span>›</span></button>
+  <button class="hm-plan" data-h="check">能力自测 · 单词听写与新语境填空<span>›</span></button>
   <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
   <div class="hm-h">接下来可以做</div>
   ${step(2,'🗺️','远征',G&&G.exp?`进行中：${A.esc(G.exp.region)} 第 ${G.exp.row}/12 步`:'用钥匙出发，边答题边战斗，打首领',G?`钥匙 ${G.keys} 把${G.exp&&G.exp.pending?' · 有选择等你做':''}`:'','exp',G&&(G.keys>=1||G.exp))}
@@ -151,9 +155,9 @@ function render(){
     <button class="hm-t" data-h="team">${gi('guards','color:#3a8fd8')}队伍<small>编队</small></button>
     <button class="hm-t" data-h="grow">${gi('upgrade','color:#2f9e47')}养成<small>天赋进化</small></button>
     <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
-    <button class="hm-t" data-h="sync">☁️ 云同步<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
+    <button class="hm-t" data-h="sync">存档备份与恢复<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
   </div>`:''}
-  <div class="hm-foot">词灵 · PTE 生词本 3.2.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  <div class="hm-foot">词灵 · PTE 生词本 3.3.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
   $('home').innerHTML=h;
 }
 function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}
@@ -165,6 +169,9 @@ function onClick(e){
   const t=e.target.closest('[data-tab],[data-h]');if(!t)return;
   if(t.dataset.tab){toList(t.dataset.tab);return}
   const k=t.dataset.h,G=window.GAME;
+  if(k==='study'){StudyHall.open();return}
+  if(k==='essay'){QUIZ.open('book:m-essay-38');return}
+  if(k==='check'){PTECheck.open();return}
   if(k==='guide'){guide(0);return}
   if(k==='plan'){if(window.PLAN)PLAN.openSheet(render);return}
   if(k==='more'){moreOpen=!moreOpen;render();return}

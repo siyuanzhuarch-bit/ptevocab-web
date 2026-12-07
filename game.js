@@ -247,7 +247,9 @@ function battle(P1,P2,ctx){
     m*=1+Math.max(0,bsum(tg,'vuln'))+(tg.side===1?DB.vuln:0);if(src.side===0&&tg.side===1&&DB.exec&&tg.hp<0.3*tg.maxHp)m*=1+DB.exec;return x*m};
   function effect(u,e,tg){
     const t=e.type;if(u.sk&&u.sk.effect===e)L({sk:u.k,name:u.sk.name,type:t});
-    if(t==='shield'){addShield(u,e.pct*u.maxHp);L({hl:u.k})}
+    if(t==='guardNext'){const f=alive(u.side).find(v=>v.slot>u.slot)||u;addShield(f,e.pct*f.maxHp);L({hl:f.k,by:u.k})}
+    else if(t==='mendOne'){const f=alive(u.side).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.slot-b.slot)[0];if(f){heal(f,e.pct*f.maxHp);L({hl:f.k,by:u.k})}}
+    else if(t==='shield'){addShield(u,e.pct*u.maxHp);L({hl:u.k})}
     else if(t==='heal'){heal(u,e.pct*u.maxHp);L({hl:u.k})}
     else if(t==='buffAtk')u.buffs.push({k:'atk',p:e.pct,from:rnd||1,to:(rnd||1)+(e.turns||1)-1});
     else if(t==='buffSpd')u.buffs.push({k:'spd',p:e.pct,from:rnd||1,to:(rnd||1)+(e.turns||1)-1});
@@ -309,7 +311,7 @@ function battle(P1,P2,ctx){
       const ls=Math.min(C.maxLifestealPct,(u.ls||0)+(u.sk&&u.sk.effect.type==='lifesteal'?u.sk.effect.pct:0));if(ls>0&&lost>0){heal(u,lost*ls);L({hl:u.k})}
       if(DB.thorns&&u.side===1&&tg.side===0&&lost>0&&!u.dead){const back=hurt(u,lost*DB.thorns);L({a:tg.k,d:u.k,v:Math.round(back),x:1,th:1})}
       const killed=tg.hp<=0;
-      if(!killed&&tg.sk&&tg.sk.trigger==='onHurt')effect(tg,tg.sk.effect,u);
+      if(lost>0&&!killed&&tg.sk&&tg.sk.trigger==='onHurt')effect(tg,tg.sk.effect,u);
       if(!u.dead&&u.hp>0&&u.sk&&u.sk.trigger==='onHit'&&!['crit','lifesteal'].includes(u.sk.effect.type))effect(u,u.sk.effect,tg);
       if(killed&&u.hp>0&&u.sk&&u.sk.trigger==='onKill')effect(u,u.sk.effect,tg);
       faints();
@@ -671,7 +673,7 @@ const EVO_MAX=2,EVO_STAT=0.10,EVO_SK=[1,1.2,1.4],EVO_NAME=['Ⅰ','Ⅱ','Ⅲ'];
 const evoCost=(c,n)=>({level:n===0?10:20,insight:(n===0?3:6)+((c&&c.rarity)||1)-1}); // n = the stage it is at now
 const EVO_P1={fire:{n:'炽心',d:'攻击 +8%',m:{atk:0.08}},water:{n:'润泽',d:'吸血 +5%',m:{ls:0.05}},wind:{n:'疾风',d:'速度 +8%',m:{spd:0.08}},
   thunder:{n:'电眼',d:'暴击率 +6 个百分点',m:{crit:0.06}},earth:{n:'厚土',d:'生命 +10%',m:{hp:0.10}}};
-const SK_ROLE={execute:'atk',chain:'atk',drain:'atk',rally:'ctrl',haste:'ctrl',healAll:'guard',shieldAll:'guard',cleanse:'guard',dmg:'atk',dot:'atk',aoe:'atk',buffAtk:'atk',crit:'atk',expose:'atk',breakShield:'atk',shield:'guard',heal:'guard',lifesteal:'guard',revive:'guard',taunt:'guard',
+const SK_ROLE={guardNext:'guard',mendOne:'guard',execute:'atk',chain:'atk',drain:'atk',rally:'ctrl',haste:'ctrl',healAll:'guard',shieldAll:'guard',cleanse:'guard',dmg:'atk',dot:'atk',aoe:'atk',buffAtk:'atk',crit:'atk',expose:'atk',breakShield:'atk',shield:'guard',heal:'guard',lifesteal:'guard',revive:'guard',taunt:'guard',
   stun:'ctrl',slow:'ctrl',slowAll:'ctrl',weaken:'ctrl',weakenAll:'ctrl',buffSpd:'ctrl'};
 const EVO_P2={atk:{n:'锋锐',d:'攻击 +6%，对首领伤害 +10%',m:{atk:0.06,boss:0.10}},guard:{n:'护体',d:'开场护盾：最大生命的 8%',m:{shield:0.08}},ctrl:{n:'先机',d:'速度 +6%，生命 +5%',m:{spd:0.06,hp:0.05}}};
 function evoOf(id){const o=G&&G.coll&&G.coll[id];return Math.max(0,Math.min(EVO_MAX,(o&&o.evo)||0))}
@@ -934,6 +936,7 @@ const CSS=`
 @keyframes gaFloat{0%{opacity:0;margin-top:8px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}
 @keyframes gaFade{to{opacity:0}}
 `;
+let movingSlot=null;
 let tab='world',expSel={el:'fire',depth:1,book:'pte',goal:30},labSel={kind:'main',stage:1,el:'fire',depth:1},labRes=null;
 function isOpen(){return $('gm')&&$('gm').classList.contains('open')}
 const ic=n=>`<img src="${ROOT}icons/${n}.svg" alt="">`;
@@ -1032,9 +1035,9 @@ function rTeam(){
   const tm=team();if(!Object.keys(G.coll).length)return `<div class="gm-box">还没有词灵，先去答一道题吧。</div>`;
   const syn=synergy(tm),ctx={syn};
   let h=`<div class="gm-seg">${[['power','自动·最强'],['counter','自动·克制'],['manual','手动编队']].map(([k,n])=>`<button data-mode="${k}" class="${G.teamMode===k?'on':''}">${n}</button>`).join('')}</div>`;
-  h+=`<div class="gm-h">${gi('guards')} 出战阵容 <small>${G.teamMode==='manual'?'点格子换人，长按看技能；1 号位最先挨打':'自动编队，血最厚的站 1 号位；长按看技能'} · 战力 ${fmt(tm.reduce((a,id)=>a+powerOf(id),0))}</small></div><div class="gm-form">`;
+  h+=`<div class="gm-h">${gi('guards')} 出战阵容 <small>${G.teamMode==='manual'?'点两格换位；再点原格选候补；队首优先承伤':'自动编队，血最厚的站 1 号位；长按看技能'} · 战力 ${fmt(tm.reduce((a,id)=>a+powerOf(id),0))}</small></div><div class="gm-form">`;
   const slots=G.teamMode==='manual'?Array.from({length:5},(_,i)=>G.formation[i]&&G.coll[G.formation[i]]?G.formation[i]:null):Array.from({length:5},(_,i)=>tm[i]||null);
-  slots.forEach((id,i)=>{h+=id?`<div class="gm-slot f" data-slot="${i}" data-cid="${id}" style="border-color:${EL_COLOR[BYID[id].element]}"><span class="pos">${i+1}</span><img src="${ROOT+imgOf(id)}"><div>${A.esc(BYID[id].name)}</div><div>Lv${G.coll[id].lv} ${awkTag(G.coll[id])}</div></div>`:`<div class="gm-slot" data-slot="${i}"><span class="pos">${i+1}</span><div style="margin-top:34px;color:var(--sub)">${G.teamMode==='manual'?'+ 上阵':'空'}</div></div>`});
+  slots.forEach((id,i)=>{h+=id?`<div class="gm-slot f" data-slot="${i}" data-cid="${id}" style="border-color:${EL_COLOR[BYID[id].element]}"><span class="pos">${i+1}${movingSlot===i?" ✓":""}</span><img src="${ROOT+imgOf(id)}"><div>${A.esc(BYID[id].name)}</div><div>Lv${G.coll[id].lv} ${awkTag(G.coll[id])}</div></div>`:`<div class="gm-slot" data-slot="${i}"><span class="pos">${i+1}</span><div style="margin-top:34px;color:var(--sub)">${G.teamMode==='manual'?'+ 上阵':'空'}</div></div>`});
   h+=`</div><div class="gm-h">${gi('star-formation')} 羁绊 <small>同属性越多加成越高；五种属性齐全另有加成</small></div><div class="gm-syn">`;
   for(const e of ELS){const n=syn.cnt[e]||0;h+=`<span style="background:${EL_COLOR[e]}" class="${n>=2?'':'off'}">${EL_NAME[e]} ${n}/5${n>=2?' · 攻血 +'+pct(syn.per[e]):''}</span>`}
   h+=`<span style="background:linear-gradient(90deg,${ELS.map(e=>EL_COLOR[e]).join(',')})" class="${syn.rainbow?'':'off'}">五行俱全 · 攻血 +10% 速 +5%</span></div>`;
@@ -1167,7 +1170,7 @@ function rLab(){
   if(labRes)h+=`<div class="gm-box" style="margin-top:8px">胜率 <b style="font-size:20px">${pct(labRes.wins/labRes.n)}</b>（${labRes.wins}/${labRes.n}）· 平均 ${labRes.rounds.toFixed(1)} 轮<br>${labRes.wins/labRes.n>=0.8?'稳赢。':labRes.wins/labRes.n>=0.4?'有机会，带克制属性或者先升级会更稳。':'现在打不过：多做题升级，或换克制属性的词灵。'}</div>`;
   return h;
 }
-function labBattle(seed){const S=labSel,tm=team(),syn=synergy(tm);
+function labBattle(seed,tm=team()){const S=labSel,syn=synergy(tm);
   if(S.kind==='main')return battle(teamUnits(tm,'main',{syn}),mainEnemies(S.stage),{rng:seeded(seed)});
   return battle(teamUnits(tm,'rift',{syn}),expEnemies(S.el,S.depth,ROWS,'boss'),{rng:seeded(seed)})}
 function rLog(){return `<label class="tog">音效<input type="checkbox" data-opt="sound"${G.sound?' checked':''}></label><div class="gm-log">${G.log.length?G.log.map(A.esc).join('\n'):'还没有记录'}</div>
@@ -1177,8 +1180,11 @@ function onBodyChange(e){const lc=e.target.closest('input[data-learncfg]');if(lc
 function onBodyClick(e){
   const t=e.target;
   if(t.closest('input'))return;
-  const md=t.closest('[data-mode]');if(md){G.teamMode=md.dataset.mode;if(G.teamMode==='manual'&&!G.formation.length)G.formation=team();changed();if(tab!=='team'){A.toast('队伍改为自动克制',1500)}return}
-  const sl=t.closest('[data-slot]');if(sl){if(G.teamMode!=='manual'){A.toast('切到“手动编队”就能自己排阵',1800);return}pickFor(+sl.dataset.slot);return}
+  const md=t.closest('[data-mode]');if(md){movingSlot=null;if(md.dataset.mode==='manual'&&!G.formation.some(id=>id&&G.coll[id]))G.formation=team().slice();G.teamMode=md.dataset.mode;changed();if(tab!=='team'){A.toast('队伍改为自动克制',1500)}return}
+  const sl=t.closest('[data-slot]');if(sl){if(G.teamMode!=='manual'){A.toast('切到“手动编队”就能自己排阵',1800);return}const i=+sl.dataset.slot,j=movingSlot;movingSlot=null;
+    if(j===i||j===null&&!G.formation[i]){render();pickFor(i);return}
+    if(j===null){movingSlot=i;render();A.toast('点队友交换，点空格移动，再点原格选候补');return}
+    const f=G.formation.slice();while(f.length<5)f.push(null);[f[i],f[j]]=[f[j],f[i]];G.formation=f;changed();render();return}
   const tb=t.closest('[data-tal]');if(tb){if(buyTalent(tb.dataset.tal)){log(`天赋 ${TL.find(x=>x.id===tb.dataset.tal).name} 升到 ${tl(tb.dataset.tal)} 级`);changed()}return}
   const rc=t.closest('[data-relic]');if(rc){relicInfo(rc.dataset.relic);return}
   const rp=t.closest('[data-replay]');if(rp){const r=rp.dataset.replay==='main'?G.lastMain:G.lastExpBattle;if(r&&r.b)arena(r.b,r.title,r.el);return}
@@ -1230,12 +1236,21 @@ function skillPop(id){const c=BYID[id],o=G.coll[id];if(!c||!o)return;const sk=sk
 function pickFor(slot){
   const ids=Object.keys(G.coll).filter(id=>BYID[id]).sort((a,b)=>powerOf(b)-powerOf(a));
   const cur=G.formation[slot];
-  const {m,done}=modal(`<div class="gm-reveal" style="text-align:left;width:min(380px,100%)"><div class="nm" style="text-align:center;font-size:18px">${slot+1} 号位${slot===0?'（最先挨打）':''}</div><div style="text-align:center;color:var(--sub);font-size:12px;margin-top:2px">长按词灵看技能</div>
+  const {m,done}=modal(`<div class="gm-reveal" style="text-align:left;width:min(380px,100%)"><div class="nm" style="text-align:center;font-size:18px">${slot+1} 号位${slot===0?'（最先挨打）':''}</div><div style="text-align:center;color:var(--sub);font-size:12px;margin-top:2px">长按词灵看技能</div><select data-filter><option value="">全部定位</option><option value="fav">收藏</option><option value="atk">输出</option><option value="guard">守护</option><option value="ctrl">控制与支援</option></select><input data-skillsearch aria-label="搜索词灵或技能" placeholder="搜索名字、护盾、治疗、灼烧…" style="width:100%;padding:8px">
     <div class="gm-pick" style="margin-top:10px">${cur?`<button data-p="">${gi('cog-lock','','color:#999')}<span><b>空出这个位置</b></span></button>`:''}${ids.map(id=>{const o=G.coll[id],c=BYID[id],at=G.formation.indexOf(id);return `<button data-p="${id}" data-cid="${id}" style="${id===cur?'border-color:var(--blue)':''}"><img src="${ROOT+imgOf(id)}" style="width:44px;height:44px"><span><b>${A.esc(c.name)}</b> ${elTag(c.element)} ${awkTag(o)}<small>Lv ${o.lv} · 战力 ${fmt(powerOf(id))}${SKID[c.skill]?' · '+A.esc(SKID[c.skill].name):''}${at>=0&&at!==slot?` · 在 ${at+1} 号位（会交换）`:''}</small></span></button>`}).join('')}</div>
     <div style="text-align:center"><button class="ib" data-x style="margin-top:10px">取消</button></div></div>`);
+  const filter=m.querySelector('[data-filter]'),search=m.querySelector('[data-skillsearch]');filter.onchange=search.oninput=()=>{const key=search.value.trim().toLowerCase(),fav=A.LS.get('pte-favorites',{});for(const b of m.querySelectorAll('[data-cid]')){const c=BYID[b.dataset.cid],sk=skillAt(c.id,evoOf(c.id));const role=SK_ROLE[sk.effect.type]||'atk';b.style.display=(!filter.value||(filter.value==='fav'?fav[c.id]:role===filter.value))&&[c.name,c.nameEn,EL_NAME[c.element],sk.name,sk.desc].join(' ').toLowerCase().includes(key)?'':'none'}};
   onLongPress(m.querySelector('.gm-pick'),'[data-cid]',b=>skillPop(b.dataset.cid));
   m.querySelector('.gm-pick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p,F=G.formation.slice(0,5);while(F.length<5)F.push(null);
-    if(id){const at=F.indexOf(id);if(at>=0)F[at]=F[slot];F[slot]=id}else F[slot]=null;G.formation=F;changed();done()};
+    if(id){const at=F.indexOf(id);if(at>=0)F[at]=F[slot];F[slot]=id}else F[slot]=null;
+    const current=team(),next=F.filter(Boolean);
+    if(!next.length){A.toast('请保留至少一名队员');return}
+    const summary=ids=>{const syn=synergy(ids);return Object.keys(syn.cnt).filter(el=>syn.cnt[el]>0).map(el=>EL_NAME[el]+syn.cnt[el]).join(' · ')};
+    const line=x=>x?A.esc(BYID[x].name)+' · '+A.esc(skillAt(x,evoOf(x)).desc):'空位';
+    const dlg=modal('<div class="gm-reveal"><b>比较 '+(slot+1)+' 号位</b><p>当前：'+line(cur)+'</p><p>换入：'+line(id)+'</p><p>'+summary(current)+' → '+summary(next)+'</p><button class="ib" data-star>收藏切换</button><button class="ib" data-sim>同条件试战 30 场</button><p data-result></p><button class="ib pri" data-use>确认调整</button><button class="ib" data-x>返回筛选</button></div>');
+    dlg.m.querySelector('[data-star]').onclick=e=>{if(id)e.target.textContent=favorite(id)?'已收藏':'收藏'};
+    dlg.m.querySelector('[data-sim]').onclick=()=>{const run=ids=>{let wins=0,rounds=0;for(let i=0;i<30;i++){const b=labBattle(1000+i,ids);wins+=Number(b.win);rounds+=b.rounds}return wins+'胜 / 平均'+(rounds/30).toFixed(1)+'轮'};dlg.m.querySelector('[data-result]').textContent='演武场当前对手 · 原阵 '+run(current)+'，新阵 '+run(next)};
+    dlg.m.querySelector('[data-use]').onclick=()=>{G.formation=F;changed();dlg.done();done()}};
 }
 function showCreature(id){
   const c=BYID[id],o=G.coll[id];if(!o)return;const n=evoOf(id),sk=skillAt(id,n),ps=evoPassives(id,n),nx=evoNext(id),tm=team(),inT=tm.includes(id),syn=synergy(tm);
@@ -1254,13 +1269,14 @@ function showCreature(id){
    <div><button class="ib" data-x style="margin-top:10px">关闭</button></div></div>`);
   const eb=mm.querySelector('[data-evo]');if(eb)eb.onclick=()=>{const r=evolve(id);done();if(r)evoReveal(id,r)};
 }
+function favorite(id){const fav=A.LS.get('pte-favorites',{});if(fav[id])delete fav[id];else fav[id]=1;A.LS.set('pte-favorites',fav);return !!fav[id]}
 let revQ=[],revOn=false;
 function showReveal(r){revQ.push(r);if(!revOn)nextReveal()}
 function nextReveal(){const r=revQ.shift();if(!r){revOn=false;return}revOn=true;const c=BYID[r.id];
   if(!r.starter)playSfx(c.rarity>=3?'capture_rare':'capture_common');
-  modal(`<div class="gm-reveal" style="--glow:${RAR_COLOR[c.rarity]}"><div class="rr" style="color:var(--sub)">${r.starter?'初始词灵':'捕灵球揭晓'}</div><img class="big" src="${ROOT+imgOf(r.id)}" alt="">
-   <div class="nm">${A.esc(c.name)} ${elTag(c.element)}</div>${insHtml(r.id,true)}<div class="rr" style="color:${RAR_COLOR[c.rarity]}">${RAR_NAME[c.rarity]} · ${r.isNew?'新词灵！':r.maxed?'已满星，换成灵石':r.up?'升星！'+'★'.repeat(r.star):'重复 +1'}</div>
-   <div class="ds">${A.esc(c.desc||'')}</div><button class="ib pri" data-x style="margin-top:12px;height:44px;min-width:120px">收下</button></div>`,nextReveal);
+  const reveal=modal(`<div class="gm-reveal" style="--glow:${RAR_COLOR[c.rarity]}"><div class="rr" style="color:var(--sub)">${r.starter?'初始词灵':'捕灵球揭晓'}</div><img class="big" src="${ROOT+imgOf(r.id)}" alt="">
+   <div class="nm">${A.esc(c.name)} ${elTag(c.element)}</div>${insHtml(r.id,true)}<div class="ds"><b>${A.esc(skillAt(r.id,evoOf(r.id)).name)}</b> · ${A.esc(skillAt(r.id,evoOf(r.id)).desc)} · 自动作战</div><div class="rr" style="color:${RAR_COLOR[c.rarity]}">${RAR_NAME[c.rarity]} · ${r.isNew?'新词灵！':r.maxed?'已满星，换成灵石':r.up?'升星！'+'★'.repeat(r.star):'重复 +1'}</div>
+   <div class="ds">${A.esc(c.desc||'')}</div><button class="ib pri" data-x style="margin-top:12px;height:44px;min-width:120px">收下</button><button class="ib" data-fav>收藏切换</button></div>`,nextReveal);reveal.m.querySelector('[data-fav]').onclick=e=>{e.target.textContent=favorite(r.id)?'已收藏':'收藏'};
 }
 function storyModal(s,onClose){
   const c=s.c,R=regionOfChapter(c),cyc=cycleOf(c);

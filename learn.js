@@ -144,7 +144,7 @@ function makeFor(w,ctx){
   const base=isPhrase(w)?{cz:6,mean:1.5,rev:2,col:1}:Object.assign({},ctx.base||{mean:5,rev:2,listen:2,tiles:3,col:1,fib:2,form:2},{vn:2,cz:3});
   if(ctx.avoid&&ctx.avoid.length)for(const t of ctx.avoid)if(base[t])base[t]=Math.max(0.2,base[t]*0.3);
   const ts=Object.keys(base).filter(t=>sup[t]&&(!ctx.only||ctx.only.includes(t)));if(!ts.length)return make('mean',w);
-  let tot=0;const wt=ts.map(t=>{const v=base[t]*(1+(tilt[t]||0)*0.5);tot+=v;return v});let x=Math.random()*tot;
+  let tot=0;const wt=ts.map(t=>{const v=base[t]*(tilt[t]==null?1:tilt[t]);tot+=v;return v});let x=Math.random()*tot;
   for(let i=0;i<ts.length;i++){x-=wt[i];if(x<0)return make(ts[i],w)||make('mean',w)}
   return make('mean',w);
 }
@@ -177,8 +177,9 @@ function tickRetry(list){for(const r of (list||[]))r.left--}
 
 /* ---------- evidence ---------- */
 // every question in the game also feeds the memory model and today's plan (2.7)
-function record(q,ok,src,st){if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.w,DIM[q.type]||'mean',ok,src||'game');
-  if(window.PLAN)PLAN.reviewWord(q.w,!ok?1:(st&&st.hints)?2:3)}
+function record(q,ok,src,st){if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.w,DIM[q.type]||'mean',ok&&!(st&&st.hints),src||'game');
+  if(ok&&st&&st.hints&&q.type==='tiles'&&A.LS.get('pte-quiz-rec',{})[q.w]){PLAN.study(q.w,false);return}
+  if(window.PLAN)PLAN.reviewWord(q.w,!ok||(st&&st.hints)?1:3)}
 
 /* ---------- auto read ---------- */
 const cfg=()=>Object.assign({readOnPick:true},A.LS.get('pte-learn-cfg',{}));
@@ -308,7 +309,7 @@ function render(box,q,st,opts){
     const hint=()=>{let j=-1;for(let k=0;k<nb;k++){const x=fill[k];if(x===undefined||tileC(x)!==word[blank[k]]){j=k;break}}if(j<0)return;
       const need=word[blank[j]],rightAt=k=>fill[k]!==undefined&&tileC(fill[k])===word[blank[k]];
       const tile=q.tiles.find(x=>x.c===need&&!fill.includes(x.id))||q.tiles.find(x=>x.c===need&&!rightAt(fill.indexOf(x.id)));if(!tile)return;
-      const old=fill.indexOf(tile.id);if(old>=0)fill[old]=undefined;fill[j]=tile.id;st.fill=fill;st.hints=(st.hints||0)+1;draw()};
+      const old=fill.indexOf(tile.id);if(old>=0)fill[old]=undefined;fill[j]=tile.id;st.fill=fill;st.hints=(st.hints||0)+1;stChanged();draw()};
     const submit=()=>{const got=Array.from({length:N},(_,i)=>letterAt(i)).join('');const ok=got===word;
       if(!ok&&opts.untilRight){st.tries=(st.tries||0)+1;st.firstWrong=true;stChanged();const sl=body.querySelector('.lq-slots');sl.classList.add('lq-bad','shake');setTimeout(()=>{fill=[];st.fill=fill;draw()},600);return}
       st.fill=fill;finish(ok&&!st.firstWrong,got);draw()};
@@ -359,7 +360,7 @@ function render(box,q,st,opts){
 }
 
 /* ---------- public ---------- */
-window.LEARN={make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
+window.LEARN={dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
 function init(){A=window.PTE;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

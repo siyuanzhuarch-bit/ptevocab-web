@@ -2,7 +2,7 @@
    - 每个词有记忆稳定性 S（天）和难度 D（1–10）。复习时按“现在还记得的概率”R 更新，下次复习定在 R 降到目标记忆率（默认 90%）的那天。
      公式和默认参数取自 FSRS-5（开源间隔重复算法，Anki 内置），学习/重学阶段走 5 分钟、30 分钟两步。
    - 每日目标 = 今天学过的不同单词数（闯关、远征、宝箱、复习都算）。到期复习优先；新词配额 = 目标减去今天到期数，
-     限制在目标的 15%–40% 之间，复习积压时也保证一点新词，复习少时新词也不会多到压垮以后的复习。
+     最多占目标的 40%，到期负荷占满目标时暂停自动新增，复习少时新词也不会多到压垮以后的复习。
    - 达成目标：提示 + 每天一次的奖励；连续达成记为连续天数。
    - 旧的记忆盒记录第一次读到时换算成 S/D，盒号 b 继续由间隔推算，供“已学会”等旧逻辑使用。 */
 (function(){
@@ -77,16 +77,16 @@ function save(v){A().LS.set('pte-plan',v)}
 function dueToday(rec){const end=dayEnd();let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end)n++}return n}
 function snap(v){if(v.day.due0==null||v.day.seen0==null){const rec=recs();if(v.day.due0==null)v.day.due0=dueToday(rec);if(v.day.seen0==null)v.day.seen0=Object.keys(rec).filter(w=>rec[w]&&rec[w].st!=='new'&&!v.day.nw[w]).length;save(v)}return v}
 function quota(v){v=snap(v||state());
-  const g=v.cfg.goal,lo=Math.round(g*0.15),hi=Math.round(g*0.4);
-  return Math.max(lo,Math.min(hi,g-Math.min(g,v.day.due0)))+(v.day.extra||0)}
-function newLeft(){const v=state();return quota(v)-Object.keys(v.day.nw).length}
+  const g=v.cfg.goal,hi=Math.round(g*0.4);
+  return Math.max(0,Math.min(hi,g-Math.min(g,v.day.due0)))+(v.day.extra||0)}
+function newLeft(){const v=state();return Math.max(0,quota(v)-Object.keys(v.day.nw).length)}
 // what can actually be done today: every seen word can be practised plus today's new-word quota. A brand-new profile
 // with goal 80 can reach 32 (the quota); the goal for today is the smaller of the two, shown in the plan.
 function target(v){v=snap(v||state());return Math.max(1,Math.min(v.cfg.goal,(v.day.seen0||0)+quota(v)))}
 const streakNow=v=>(v.streak.last===v.day.d||v.streak.last===dayKey(NOW()-DAY))?v.streak.n:0;
 function todayInfo(){const v=state(),rec=recs(),now=NOW();let due=0,learn=0;
   for(const w in rec){const r=rec[w];if(!r||(r.st&&r.st==='new'))continue;if((r.due||0)<=now)(r.st==='learn'||r.st==='relearn'?learn++:due++)}
-  const n=Object.keys(v.day.w).length,nw=Object.keys(v.day.nw).length,q=quota(v),tg=target(v);
+  const n=Object.keys(v.day.w).length,nw=Object.keys(v.day.nw).length,q=Math.max(nw,quota(v)),tg=target(v);
   return {goal:v.cfg.goal,target:tg,ret:v.cfg.ret,n,nw,quota:q,due,learn,reached:!!v.day.reached,streak:streakNow(v),doneAll:n>=tg,
     rewardPending:!!v.owed[v.day.d],receipt:v.paid[v.day.d]||null,owedDays:Object.keys(v.owed)}}
 function forecast(days){const rec=recs(),out=[],end=dayEnd();for(let i=0;i<days;i++)out.push(0);
@@ -138,7 +138,7 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
     <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
     <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
     <h4>未来 7 天要复习的词</h4><div class="pl-fc">${fc.map((n,i)=>`<div><span style="height:${Math.round(n/mx*48)+2}px"></span><b>${n}</b><small>${i===0?'今天':i===1?'明天':'+'+i}</small></div>`).join('')}</div>
-    <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，限制在目标的 15%–40%；复习积压时也保证一点新词，复习少时新词也不会多到压垮以后几天。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错、用提示或答得很慢都会让它更早回来。</p></div>`;
+    <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，最低为 0，最高为目标的 40%。到期数占满目标时暂停自动新增，仍可手动加 10 个。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错或需要提示时会更早回来。选择题的速度不决定记忆等级。</p></div>`;
   document.body.appendChild(m);
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}
     const gb=e.target.closest('[data-goal]');if(gb){let g=gb.dataset.goal;

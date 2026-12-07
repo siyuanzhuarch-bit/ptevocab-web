@@ -1,0 +1,4241 @@
+{
+ "id": "m-essay-38",
+ "ver": 1,
+ "name": "WE 大作文 · 38题论证",
+ "focus": "WE",
+ "source": "大作文论点合并 38篇 260928",
+ "rows": [
+  {
+   "k": "human behavior can be changed by laws",
+   "word": "human behavior can be changed by laws",
+   "senses": [
+    "法律可以改变人的行为"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 观点：法律可以改变人的行为"
+  },
+  {
+   "k": "laws can reduce juvenile delinquency",
+   "word": "Laws can reduce juvenile delinquency",
+   "senses": [
+    "减少青少年犯罪"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论点 1：减少青少年犯罪"
+  },
+  {
+   "k": "legislation",
+   "word": "legislation",
+   "senses": [
+    "法律"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律 → 对错误行为的惩罚与处罚 → 减少年轻人犯罪行为\nlegislation → punishments and penalties for wrong behavior → reduced criminal activities of teenagers"
+  },
+  {
+   "k": "punishments and penalties for wrong behavior",
+   "word": "punishments and penalties for wrong behavior",
+   "senses": [
+    "对错误行为的惩罚与处罚"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律 → 对错误行为的惩罚与处罚 → 减少年轻人犯罪行为\nlegislation → punishments and penalties for wrong behavior → reduced criminal activities of teenagers",
+   "cues": [
+    "法律改变人的行为 #101003 · 论证：legislation → _____ → reduced criminal activities of teenagers（对错误行为的惩罚与处罚）"
+   ]
+  },
+  {
+   "k": "reduced criminal activities of teenagers",
+   "word": "reduced criminal activities of teenagers",
+   "senses": [
+    "减少年轻人犯罪行为"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律 → 对错误行为的惩罚与处罚 → 减少年轻人犯罪行为\nlegislation → punishments and penalties for wrong behavior → reduced criminal activities of teenagers\n家长需要为孩子的行为负法律责任吗 #101042 · 论证：法律责任的设定 → 家庭监管力度的增强 → 减少年轻人犯罪行为\nthe establishment of parental legal responsibility → an increase in parental supervision → reduced criminal activities of teenagers",
+   "cues": [
+    "法律改变人的行为 #101003 · 论证：legislation → punishments and penalties for wrong behavior → _____（减少年轻人犯罪行为）",
+    "家长需要为孩子的行为负法律责任吗 #101042 · 论证：the establishment of parental legal responsibility → an increase in parental supervision → _____（减少年轻人犯罪行为）"
+   ]
+  },
+  {
+   "k": "severe punishment under the law",
+   "word": "severe punishment under the law",
+   "senses": [
+    "严格的法律制裁"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 例子：严格的法律制裁 → 更少的未成年暴力事件\nsevere punishment under the law → fewer violent incidents caused by minors"
+  },
+  {
+   "k": "fewer violent incidents caused by minors",
+   "word": "fewer violent incidents caused by minors",
+   "senses": [
+    "更少的未成年暴力事件"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 例子：严格的法律制裁 → 更少的未成年暴力事件\nsevere punishment under the law → fewer violent incidents caused by minors\n家长需要为孩子的行为负法律责任吗 #101042 · 例子：⺠事罚款的威慑 → 更少的未成年暴力事件\nthe deterrence of civil fines → fewer violent incidents caused by minors",
+   "cues": [
+    "法律改变人的行为 #101003 · 例子：severe punishment under the law → _____（更少的未成年暴力事件）",
+    "家长需要为孩子的行为负法律责任吗 #101042 · 例子：the deterrence of civil fines → _____（更少的未成年暴力事件）"
+   ]
+  },
+  {
+   "k": "laws can build social responsibility among citizens",
+   "word": "Laws can build social responsibility among citizens",
+   "senses": [
+    "建立社会责任感"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论点 2：建立社会责任感"
+  },
+  {
+   "k": "legal rules",
+   "word": "legal rules",
+   "senses": [
+    "法律规定"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律规定 → 正确和错误行为的清晰指导 → 对社会有益的行为习惯的建立\nlegal rules → clear guidelines of right and wrong behavior → the establishment of beneficial behavior for society"
+  },
+  {
+   "k": "clear guidelines of right and wrong behavior",
+   "word": "clear guidelines of right and wrong behavior",
+   "senses": [
+    "正确和错误行为的清晰指导"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律规定 → 正确和错误行为的清晰指导 → 对社会有益的行为习惯的建立\nlegal rules → clear guidelines of right and wrong behavior → the establishment of beneficial behavior for society",
+   "cues": [
+    "法律改变人的行为 #101003 · 论证：legal rules → _____ → the establishment of beneficial behavior for society（正确和错误行为的清晰指导）"
+   ]
+  },
+  {
+   "k": "the establishment of beneficial behavior for society",
+   "word": "the establishment of beneficial behavior for society",
+   "senses": [
+    "对社会有益的行为习惯的建立"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 论证：法律规定 → 正确和错误行为的清晰指导 → 对社会有益的行为习惯的建立\nlegal rules → clear guidelines of right and wrong behavior → the establishment of beneficial behavior for society\n家长需要为孩子的行为负法律责任吗 #101042 · 论证：父母的监护义务 → 对子女行为的引导和约束 → 对社会有益的行为习惯的建立\nparents' duty of guardianship → the guidance and restraint of children's behavior → the establishment of beneficial behavior for society",
+   "cues": [
+    "法律改变人的行为 #101003 · 论证：legal rules → clear guidelines of right and wrong behavior → _____（对社会有益的行为习惯的建立）",
+    "家长需要为孩子的行为负法律责任吗 #101042 · 论证：parents' duty of guardianship → the guidance and restraint of children's behavior → _____（对社会有益的行为习惯的建立）"
+   ]
+  },
+  {
+   "k": "the standards set by laws",
+   "word": "the standards set by laws",
+   "senses": [
+    "法律的规则设定"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 例子：法律的规则设定 → 遵守公共秩序和社会道德\nthe standards set by laws → observance of public rules and social morality"
+  },
+  {
+   "k": "observance of public rules and social morality",
+   "word": "observance of public rules and social morality",
+   "senses": [
+    "遵守公共秩序和社会道德"
+   ],
+   "topic": "法律改变人的行为 #101003",
+   "note": "法律改变人的行为 #101003 · 例子：法律的规则设定 → 遵守公共秩序和社会道德\nthe standards set by laws → observance of public rules and social morality\n家长需要为孩子的行为负法律责任吗 #101042 · 例子：家长履行监管义务 → 遵守公共秩序和社会道德\nparents' fulfillment of their supervisory duties → observance of public rules and social morality",
+   "cues": [
+    "法律改变人的行为 #101003 · 例子：the standards set by laws → _____（遵守公共秩序和社会道德）",
+    "家长需要为孩子的行为负法律责任吗 #101042 · 例子：parents' fulfillment of their supervisory duties → _____（遵守公共秩序和社会道德）"
+   ]
+  },
+  {
+   "k": "parents should be held legally responsible for the actions of their children",
+   "word": "parents should be held legally responsible for the actions of their children",
+   "senses": [
+    "需要负法律责任"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 观点：需要负法律责任"
+  },
+  {
+   "k": "parents responsible for the actions of their children can reduce juvenile delinquency",
+   "word": "Parents responsible for the actions of their children can reduce juvenile delinquency",
+   "senses": [
+    "减少青少年犯罪"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论点 1：减少青少年犯罪"
+  },
+  {
+   "k": "the establishment of parental legal responsibility",
+   "word": "the establishment of parental legal responsibility",
+   "senses": [
+    "法律责任的设定"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论证：法律责任的设定 → 家庭监管力度的增强 → 减少年轻人犯罪行为\nthe establishment of parental legal responsibility → an increase in parental supervision → reduced criminal activities of teenagers"
+  },
+  {
+   "k": "an increase in parental supervision",
+   "word": "an increase in parental supervision",
+   "senses": [
+    "家庭监管力度的增强"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论证：法律责任的设定 → 家庭监管力度的增强 → 减少年轻人犯罪行为\nthe establishment of parental legal responsibility → an increase in parental supervision → reduced criminal activities of teenagers",
+   "cues": [
+    "家长需要为孩子的行为负法律责任吗 #101042 · 论证：the establishment of parental legal responsibility → _____ → reduced criminal activities of teenagers（家庭监管力度的增强）"
+   ]
+  },
+  {
+   "k": "the deterrence of civil fines",
+   "word": "the deterrence of civil fines",
+   "senses": [
+    "⺠事罚款的威慑"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 例子：⺠事罚款的威慑 → 更少的未成年暴力事件\nthe deterrence of civil fines → fewer violent incidents caused by minors"
+  },
+  {
+   "k": "parents holding legal responsibility for their children’s actions can build social responsibility among teenagers",
+   "word": "Parents holding legal responsibility for their children’s actions can build social responsibility among teenagers",
+   "senses": [
+    "建立社会责任感"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论点 2：建立社会责任感"
+  },
+  {
+   "k": "parents' duty of guardianship",
+   "word": "parents' duty of guardianship",
+   "senses": [
+    "父母的监护义务"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论证：父母的监护义务 → 对子女行为的引导和约束 → 对社会有益的行为习惯的建立\nparents' duty of guardianship → the guidance and restraint of children's behavior → the establishment of beneficial behavior for society"
+  },
+  {
+   "k": "the guidance and restraint of children's behavior",
+   "word": "the guidance and restraint of children's behavior",
+   "senses": [
+    "对子女行为的引导和约束"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 论证：父母的监护义务 → 对子女行为的引导和约束 → 对社会有益的行为习惯的建立\nparents' duty of guardianship → the guidance and restraint of children's behavior → the establishment of beneficial behavior for society",
+   "cues": [
+    "家长需要为孩子的行为负法律责任吗 #101042 · 论证：parents' duty of guardianship → _____ → the establishment of beneficial behavior for society（对子女行为的引导和约束）"
+   ]
+  },
+  {
+   "k": "parents' fulfillment of their supervisory duties",
+   "word": "parents' fulfillment of their supervisory duties",
+   "senses": [
+    "家长履行监管义务"
+   ],
+   "topic": "家长需要为孩子的行为负法律责任吗 #101042",
+   "note": "家长需要为孩子的行为负法律责任吗 #101042 · 例子：家长履行监管义务 → 遵守公共秩序和社会道德\nparents' fulfillment of their supervisory duties → observance of public rules and social morality"
+  },
+  {
+   "k": "the minimum age for driving is eighteen",
+   "word": "the minimum age for driving is eighteen",
+   "senses": [
+    "18 岁为最小驾驶年龄"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 观点：18 岁为最小驾驶年龄"
+  },
+  {
+   "k": "setting a minimum age of eighteen for driving can reduce juvenile delinquency",
+   "word": "Setting a minimum age of eighteen for driving can reduce juvenile delinquency",
+   "senses": [
+    "减少青少年犯罪"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论点 1：减少青少年犯罪"
+  },
+  {
+   "k": "the minimum age of eighteen for driving",
+   "word": "the minimum age of eighteen for driving",
+   "senses": [
+    "开车年龄限制"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论证：开车年龄限制 → 应对突发情况和防止事故的能力 → 减少年轻人道路犯罪行为\nthe minimum age of eighteen for driving → ability to handle emergencies and prevent accidents → reduced criminal activities of teenagers on roads\n年龄限制 #101136 · 例子：18 岁的最低驾驶年龄 → 更少的未成年道路交通事故\nthe minimum age of eighteen for driving → fewer traffic accidents caused by minors\n年龄限制 #101136 · 论证：18 岁的最低驾驶年龄 → 深入理解道路安全知识 → 对社会有益的驾驶行为习惯的建立\nthe minimum age of eighteen for driving → a deep understanding of road safety knowledge → the establishment of safe driving habits for society"
+  },
+  {
+   "k": "ability to handle emergencies and prevent accidents",
+   "word": "ability to handle emergencies and prevent accidents",
+   "senses": [
+    "应对突发情况和防止事故的能力"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论证：开车年龄限制 → 应对突发情况和防止事故的能力 → 减少年轻人道路犯罪行为\nthe minimum age of eighteen for driving → ability to handle emergencies and prevent accidents → reduced criminal activities of teenagers on roads",
+   "cues": [
+    "年龄限制 #101136 · 论证：the minimum age of eighteen for driving → _____ → reduced criminal activities of teenagers on roads（应对突发情况和防止事故的能力）"
+   ]
+  },
+  {
+   "k": "reduced criminal activities of teenagers on roads",
+   "word": "reduced criminal activities of teenagers on roads",
+   "senses": [
+    "减少年轻人道路犯罪行为"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论证：开车年龄限制 → 应对突发情况和防止事故的能力 → 减少年轻人道路犯罪行为\nthe minimum age of eighteen for driving → ability to handle emergencies and prevent accidents → reduced criminal activities of teenagers on roads",
+   "cues": [
+    "年龄限制 #101136 · 论证：the minimum age of eighteen for driving → ability to handle emergencies and prevent accidents → _____（减少年轻人道路犯罪行为）"
+   ]
+  },
+  {
+   "k": "fewer traffic accidents caused by minors",
+   "word": "fewer traffic accidents caused by minors",
+   "senses": [
+    "更少的未成年道路交通事故"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 例子：18 岁的最低驾驶年龄 → 更少的未成年道路交通事故\nthe minimum age of eighteen for driving → fewer traffic accidents caused by minors",
+   "cues": [
+    "年龄限制 #101136 · 例子：the minimum age of eighteen for driving → _____（更少的未成年道路交通事故）"
+   ]
+  },
+  {
+   "k": "setting a minimum age requirement of eighteen for driving can build social responsibility among young drivers",
+   "word": "Setting a minimum age requirement of eighteen for driving can build social responsibility among young drivers",
+   "senses": [
+    "建立社会责任感"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论点 2：建立社会责任感"
+  },
+  {
+   "k": "a deep understanding of road safety knowledge",
+   "word": "a deep understanding of road safety knowledge",
+   "senses": [
+    "深入理解道路安全知识"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论证：18 岁的最低驾驶年龄 → 深入理解道路安全知识 → 对社会有益的驾驶行为习惯的建立\nthe minimum age of eighteen for driving → a deep understanding of road safety knowledge → the establishment of safe driving habits for society",
+   "cues": [
+    "年龄限制 #101136 · 论证：the minimum age of eighteen for driving → _____ → the establishment of safe driving habits for society（深入理解道路安全知识）"
+   ]
+  },
+  {
+   "k": "the establishment of safe driving habits for society",
+   "word": "the establishment of safe driving habits for society",
+   "senses": [
+    "对社会有益的驾驶行为习惯的建立"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 论证：18 岁的最低驾驶年龄 → 深入理解道路安全知识 → 对社会有益的驾驶行为习惯的建立\nthe minimum age of eighteen for driving → a deep understanding of road safety knowledge → the establishment of safe driving habits for society",
+   "cues": [
+    "年龄限制 #101136 · 论证：the minimum age of eighteen for driving → a deep understanding of road safety knowledge → _____（对社会有益的驾驶行为习惯的建立）"
+   ]
+  },
+  {
+   "k": "a minimum driving age of eighteen",
+   "word": "a minimum driving age of eighteen",
+   "senses": [
+    "开车年龄限制"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 例子：开车年龄限制 → 遵守交通秩序和文明驾驶\na minimum driving age of eighteen → observance of traffic rules and civilized driving"
+  },
+  {
+   "k": "observance of traffic rules and civilized driving",
+   "word": "observance of traffic rules and civilized driving",
+   "senses": [
+    "遵守交通秩序和文明驾驶"
+   ],
+   "topic": "年龄限制 #101136",
+   "note": "年龄限制 #101136 · 例子：开车年龄限制 → 遵守交通秩序和文明驾驶\na minimum driving age of eighteen → observance of traffic rules and civilized driving",
+   "cues": [
+    "年龄限制 #101136 · 例子：a minimum driving age of eighteen → _____（遵守交通秩序和文明驾驶）"
+   ]
+  },
+  {
+   "k": "although shortening the working week and putting more people to work has advantages and drawbacks, it can be applied to young people",
+   "word": "although shortening the working week and putting more people to work has advantages and drawbacks, it can be applied to young people",
+   "senses": [
+    "适合于年轻人"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 观点：适合于年轻人"
+  },
+  {
+   "k": "shortening the working week and putting more people to work will improve young people’s work motivation",
+   "word": "Shortening the working week and putting more people to work will improve young people’s work motivation",
+   "senses": [
+    "提高年轻人工作积极性"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论点 1：提高年轻人工作积极性"
+  },
+  {
+   "k": "young workers’ high sensitivity to the balance between work and life",
+   "word": "young workers’ high sensitivity to the balance between work and life",
+   "senses": [
+    "年轻人对生活工作平衡高度敏感"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：年轻人对生活工作平衡高度敏感 → 对较少工时的接受度高 → 更高的工作满意度\nyoung workers’ high sensitivity to the balance between work and life → higher acceptance of fewer working hours → higher job satisfaction"
+  },
+  {
+   "k": "higher acceptance of fewer working hours",
+   "word": "higher acceptance of fewer working hours",
+   "senses": [
+    "对较少工时的接受度高"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：年轻人对生活工作平衡高度敏感 → 对较少工时的接受度高 → 更高的工作满意度\nyoung workers’ high sensitivity to the balance between work and life → higher acceptance of fewer working hours → higher job satisfaction",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 论证：young workers’ high sensitivity to the balance between work and life → _____ → higher job satisfaction（对较少工时的接受度高）"
+   ]
+  },
+  {
+   "k": "higher job satisfaction",
+   "word": "higher job satisfaction",
+   "senses": [
+    "更高的工作满意度"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：年轻人对生活工作平衡高度敏感 → 对较少工时的接受度高 → 更高的工作满意度\nyoung workers’ high sensitivity to the balance between work and life → higher acceptance of fewer working hours → higher job satisfaction\n员工参与决策的利弊 #101004 · 论证：员工参与 → 更强的被认可感和主人翁意识 → 更高的工作满意度\nstaff participation → a stronger sense of recognition and ownership → higher job satisfaction",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 论证：young workers’ high sensitivity to the balance between work and life → higher acceptance of fewer working hours → _____（更高的工作满意度）",
+    "员工参与决策的利弊 #101004 · 论证：staff participation → a stronger sense of recognition and ownership → _____（更高的工作满意度）"
+   ]
+  },
+  {
+   "k": "less working time",
+   "word": "less working time",
+   "senses": [
+    "更短的工作时间"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 例子：更短的工作时间 → 年轻员工的忠诚度提高\nless working time → higher job loyalty for young employees"
+  },
+  {
+   "k": "higher job loyalty for young employees",
+   "word": "higher job loyalty for young employees",
+   "senses": [
+    "年轻员工的忠诚度提高"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 例子：更短的工作时间 → 年轻员工的忠诚度提高\nless working time → higher job loyalty for young employees",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 例子：less working time → _____（年轻员工的忠诚度提高）"
+   ]
+  },
+  {
+   "k": "the shortage of working time for young people will hinder their career development",
+   "word": "The shortage of working time for young people will hinder their career development",
+   "senses": [
+    "影响职业发展"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论点 2：影响职业发展"
+  },
+  {
+   "k": "reduced working time",
+   "word": "reduced working time",
+   "senses": [
+    "减少工作时间"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：减少工作时间 → 积累较少的工作经验 → 无法胜任更高级的职位\nreduced working time → less work experience accumulated → the inability to handle higher-level positions"
+  },
+  {
+   "k": "less work experience accumulated",
+   "word": "less work experience accumulated",
+   "senses": [
+    "积累较少的工作经验"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：减少工作时间 → 积累较少的工作经验 → 无法胜任更高级的职位\nreduced working time → less work experience accumulated → the inability to handle higher-level positions",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 论证：reduced working time → _____ → the inability to handle higher-level positions（积累较少的工作经验）"
+   ]
+  },
+  {
+   "k": "the inability to handle higher-level positions",
+   "word": "the inability to handle higher-level positions",
+   "senses": [
+    "无法胜任更高级的职位"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 论证：减少工作时间 → 积累较少的工作经验 → 无法胜任更高级的职位\nreduced working time → less work experience accumulated → the inability to handle higher-level positions",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 论证：reduced working time → less work experience accumulated → _____（无法胜任更高级的职位）"
+   ]
+  },
+  {
+   "k": "fewer working days per week",
+   "word": "fewer working days per week",
+   "senses": [
+    "缩短工作天数"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 例子：缩短工作天数 → 工作能力提升慢\nfewer working days per week → slower improvement of working abilities"
+  },
+  {
+   "k": "slower improvement of working abilities",
+   "word": "slower improvement of working abilities",
+   "senses": [
+    "工作能力提升慢"
+   ],
+   "topic": "减少工时以缓解失业率 #101132",
+   "note": "减少工时以缓解失业率 #101132 · 例子：缩短工作天数 → 工作能力提升慢\nfewer working days per week → slower improvement of working abilities",
+   "cues": [
+    "减少工时以缓解失业率 #101132 · 例子：fewer working days per week → _____（工作能力提升慢）"
+   ]
+  },
+  {
+   "k": "there should not be a maximum wage for high–paying people",
+   "word": "there should not be a maximum wage for high–paying people",
+   "senses": [
+    "不要限定最高薪资"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 观点：不要限定最高薪资"
+  },
+  {
+   "k": "a maximum wage would weaken talented individuals’ work motivation",
+   "word": "A maximum wage would weaken talented individuals’ work motivation",
+   "senses": [
+    "降低员工工作积极性"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论点 1：降低员工工作积极性"
+  },
+  {
+   "k": "setting a wage cap",
+   "word": "setting a wage cap",
+   "senses": [
+    "设置最高薪资限制"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 对创新和努力工作的回报不足 → 更低的工作满意度\nsetting a wage cap → insufficient rewards for innovation and hard work → lower job satisfaction\n要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 高收入者工作主动性的降低 → 决策延误\nsetting a wage cap → lower motivation for proactive work among high achievers → delays in making business decisions"
+  },
+  {
+   "k": "insufficient rewards for innovation and hard work",
+   "word": "insufficient rewards for innovation and hard work",
+   "senses": [
+    "对创新和努力工作的回报不足"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 对创新和努力工作的回报不足 → 更低的工作满意度\nsetting a wage cap → insufficient rewards for innovation and hard work → lower job satisfaction",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 论证：setting a wage cap → _____ → lower job satisfaction（对创新和努力工作的回报不足）"
+   ]
+  },
+  {
+   "k": "lower job satisfaction",
+   "word": "lower job satisfaction",
+   "senses": [
+    "更低的工作满意度"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 对创新和努力工作的回报不足 → 更低的工作满意度\nsetting a wage cap → insufficient rewards for innovation and hard work → lower job satisfaction\n建筑设计对工作生活的影响 #101056 · 论证：高密度建筑的开发 → 花长时间等电梯 → 更低的工作满意度\nthe development of high-density buildings → long time spent waiting for lifts → lower job satisfaction",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 论证：setting a wage cap → insufficient rewards for innovation and hard work → _____（更低的工作满意度）",
+    "建筑设计对工作生活的影响 #101056 · 论证：the development of high-density buildings → long time spent waiting for lifts → _____（更低的工作满意度）"
+   ]
+  },
+  {
+   "k": "a salary ceiling",
+   "word": "a salary ceiling",
+   "senses": [
+    "薪资上限"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 例子：薪资上限 → 顶尖人才的忠诚度下降\na salary ceiling → lower job loyalty for top talents"
+  },
+  {
+   "k": "lower job loyalty for top talents",
+   "word": "lower job loyalty for top talents",
+   "senses": [
+    "顶尖人才的忠诚度下降"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 例子：薪资上限 → 顶尖人才的忠诚度下降\na salary ceiling → lower job loyalty for top talents",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 例子：a salary ceiling → _____（顶尖人才的忠诚度下降）"
+   ]
+  },
+  {
+   "k": "a maximum wage can hinder business development",
+   "word": "A maximum wage can hinder business development",
+   "senses": [
+    "阻碍商业发展"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论点 2：阻碍商业发展"
+  },
+  {
+   "k": "lower motivation for proactive work among high achievers",
+   "word": "lower motivation for proactive work among high achievers",
+   "senses": [
+    "高收入者工作主动性的降低"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 高收入者工作主动性的降低 → 决策延误\nsetting a wage cap → lower motivation for proactive work among high achievers → delays in making business decisions",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 论证：setting a wage cap → _____ → delays in making business decisions（高收入者工作主动性的降低）"
+   ]
+  },
+  {
+   "k": "delays in making business decisions",
+   "word": "delays in making business decisions",
+   "senses": [
+    "决策延误"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 论证：设置最高薪资限制 → 高收入者工作主动性的降低 → 决策延误\nsetting a wage cap → lower motivation for proactive work among high achievers → delays in making business decisions\n员工参与决策的利弊 #101004 · 论证：员工参与 → 冗长的协商和讨论 → 决策延误\nemployee involvement → lengthy consultation and negotiation → delays in making business decisions",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 论证：setting a wage cap → lower motivation for proactive work among high achievers → _____（决策延误）",
+    "员工参与决策的利弊 #101004 · 论证：employee involvement → lengthy consultation and negotiation → _____（决策延误）"
+   ]
+  },
+  {
+   "k": "a maximum wage for top managers",
+   "word": "a maximum wage for top managers",
+   "senses": [
+    "高管工资有上限"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 例子：高管工资有上限 → 企业运营效率下降\na maximum wage for top managers → lower business operation efficiency"
+  },
+  {
+   "k": "lower business operation efficiency",
+   "word": "lower business operation efficiency",
+   "senses": [
+    "企业运营效率下降"
+   ],
+   "topic": "要不要限定最高薪资 #101140",
+   "note": "要不要限定最高薪资 #101140 · 例子：高管工资有上限 → 企业运营效率下降\na maximum wage for top managers → lower business operation efficiency\n员工参与决策的利弊 #101004 · 例子：员工参与到重复的会议和长时间的咨询中 → 企业运营效率下降\nemployee involvement in repeated meetings and prolonged consultation → lower business operation efficiency",
+   "cues": [
+    "要不要限定最高薪资 #101140 · 例子：a maximum wage for top managers → _____（企业运营效率下降）",
+    "员工参与决策的利弊 #101004 · 例子：employee involvement in repeated meetings and prolonged consultation → _____（企业运营效率下降）"
+   ]
+  },
+  {
+   "k": "there are both advantages and disadvantages of such a policy",
+   "word": "there are both advantages and disadvantages of such a policy",
+   "senses": [
+    "有利有弊"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 观点：有利有弊"
+  },
+  {
+   "k": "involving employees in the decision–making process can increase work motivation",
+   "word": "Involving employees in the decision–making process can increase work motivation",
+   "senses": [
+    "提高员工工作积极性"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论点 1：提高员工工作积极性"
+  },
+  {
+   "k": "staff participation",
+   "word": "staff participation",
+   "senses": [
+    "员工参与"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论证：员工参与 → 更强的被认可感和主人翁意识 → 更高的工作满意度\nstaff participation → a stronger sense of recognition and ownership → higher job satisfaction"
+  },
+  {
+   "k": "a stronger sense of recognition and ownership",
+   "word": "a stronger sense of recognition and ownership",
+   "senses": [
+    "更强的被认可感和主人翁意识"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论证：员工参与 → 更强的被认可感和主人翁意识 → 更高的工作满意度\nstaff participation → a stronger sense of recognition and ownership → higher job satisfaction",
+   "cues": [
+    "员工参与决策的利弊 #101004 · 论证：staff participation → _____ → higher job satisfaction（更强的被认可感和主人翁意识）"
+   ]
+  },
+  {
+   "k": "employees’ suggestions about business decisions being taken seriously",
+   "word": "employees’ suggestions about business decisions being taken seriously",
+   "senses": [
+    "员工的建议得到认真对待"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 例子：员工的建议得到认真对待 → 员工的忠诚度提高\nemployees’ suggestions about business decisions being taken seriously → higher job loyalty for employees"
+  },
+  {
+   "k": "higher job loyalty for employees",
+   "word": "higher job loyalty for employees",
+   "senses": [
+    "员工的忠诚度提高"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 例子：员工的建议得到认真对待 → 员工的忠诚度提高\nemployees’ suggestions about business decisions being taken seriously → higher job loyalty for employees",
+   "cues": [
+    "员工参与决策的利弊 #101004 · 例子：employees’ suggestions about business decisions being taken seriously → _____（员工的忠诚度提高）"
+   ]
+  },
+  {
+   "k": "involving employees in the decision–making process of products and services can hinder business development",
+   "word": "Involving employees in the decision–making process of products and services can hinder business development",
+   "senses": [
+    "阻碍商业发展"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论点 2：阻碍商业发展"
+  },
+  {
+   "k": "employee involvement",
+   "word": "employee involvement",
+   "senses": [
+    "员工参与"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论证：员工参与 → 冗长的协商和讨论 → 决策延误\nemployee involvement → lengthy consultation and negotiation → delays in making business decisions"
+  },
+  {
+   "k": "lengthy consultation and negotiation",
+   "word": "lengthy consultation and negotiation",
+   "senses": [
+    "冗长的协商和讨论"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 论证：员工参与 → 冗长的协商和讨论 → 决策延误\nemployee involvement → lengthy consultation and negotiation → delays in making business decisions",
+   "cues": [
+    "员工参与决策的利弊 #101004 · 论证：employee involvement → _____ → delays in making business decisions（冗长的协商和讨论）"
+   ]
+  },
+  {
+   "k": "employee involvement in repeated meetings and prolonged consultation",
+   "word": "employee involvement in repeated meetings and prolonged consultation",
+   "senses": [
+    "员工参与到重复的会议和长时间的咨询中"
+   ],
+   "topic": "员工参与决策的利弊 #101004",
+   "note": "员工参与决策的利弊 #101004 · 例子：员工参与到重复的会议和长时间的咨询中 → 企业运营效率下降\nemployee involvement in repeated meetings and prolonged consultation → lower business operation efficiency"
+  },
+  {
+   "k": "marketing in companies producing consumer goods like food and clothing should place emphasis on the reputation of the company",
+   "word": "marketing in companies producing consumer goods like food and clothing should place emphasis on the reputation of the company",
+   "senses": [
+    "应该更重品牌声誉"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 观点：应该更重品牌声誉"
+  },
+  {
+   "k": "emphasizing corporate reputation can build consumer loyalty",
+   "word": "Emphasizing corporate reputation can build consumer loyalty",
+   "senses": [
+    "建立顾客忠诚度"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论点 1：建立顾客忠诚度"
+  },
+  {
+   "k": "accumulating corporate reputation",
+   "word": "accumulating corporate reputation",
+   "senses": [
+    "积累公司声誉"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：积累公司声誉 → 对稳定的产品质量的重视 → 复购率的增强\naccumulating corporate reputation → the focus on consistent product quality → higher repeat purchase rates"
+  },
+  {
+   "k": "the focus on consistent product quality",
+   "word": "the focus on consistent product quality",
+   "senses": [
+    "对稳定的产品质量的重视"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：积累公司声誉 → 对稳定的产品质量的重视 → 复购率的增强\naccumulating corporate reputation → the focus on consistent product quality → higher repeat purchase rates",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：accumulating corporate reputation → _____ → higher repeat purchase rates（对稳定的产品质量的重视）"
+   ]
+  },
+  {
+   "k": "higher repeat purchase rates",
+   "word": "higher repeat purchase rates",
+   "senses": [
+    "复购率的增强"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：积累公司声誉 → 对稳定的产品质量的重视 → 复购率的增强\naccumulating corporate reputation → the focus on consistent product quality → higher repeat purchase rates",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：accumulating corporate reputation → the focus on consistent product quality → _____（复购率的增强）"
+   ]
+  },
+  {
+   "k": "the good reputation of well-known brands",
+   "word": "the good reputation of well-known brands",
+   "senses": [
+    "知名品牌的良好口碑"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：知名品牌的良好口碑 → 长期客户群体的稳固\nthe good reputation of well-known brands → a stable long-term customer base"
+  },
+  {
+   "k": "a stable long-term customer base",
+   "word": "a stable long-term customer base",
+   "senses": [
+    "长期客户群体的稳固"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：知名品牌的良好口碑 → 长期客户群体的稳固\nthe good reputation of well-known brands → a stable long-term customer base",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：the good reputation of well-known brands → _____（长期客户群体的稳固）"
+   ]
+  },
+  {
+   "k": "a strong reputation can promote business development",
+   "word": "A strong reputation can promote business development",
+   "senses": [
+    "促进商业发展"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论点 3：促进商业发展"
+  },
+  {
+   "k": "the enhancement of corporate reputation",
+   "word": "the enhancement of corporate reputation",
+   "senses": [
+    "公司声誉的提升"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：公司声誉的提升 → 吸引优质商业合作关系的建立 → 更多有利润的商业决策\nthe enhancement of corporate reputation → greater attraction of establishing quality business collaboration → more profitable business decisions"
+  },
+  {
+   "k": "greater attraction of establishing quality business collaboration",
+   "word": "greater attraction of establishing quality business collaboration",
+   "senses": [
+    "吸引优质商业合作关系的建立"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：公司声誉的提升 → 吸引优质商业合作关系的建立 → 更多有利润的商业决策\nthe enhancement of corporate reputation → greater attraction of establishing quality business collaboration → more profitable business decisions",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：the enhancement of corporate reputation → _____ → more profitable business decisions（吸引优质商业合作关系的建立）"
+   ]
+  },
+  {
+   "k": "more profitable business decisions",
+   "word": "more profitable business decisions",
+   "senses": [
+    "更多有利润的商业决策"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：公司声誉的提升 → 吸引优质商业合作关系的建立 → 更多有利润的商业决策\nthe enhancement of corporate reputation → greater attraction of establishing quality business collaboration → more profitable business decisions",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 论证：the enhancement of corporate reputation → greater attraction of establishing quality business collaboration → _____（更多有利润的商业决策）"
+   ]
+  },
+  {
+   "k": "a strong brand",
+   "word": "a strong brand",
+   "senses": [
+    "良好品牌"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：良好品牌 → 合作机会和企业收入渠道增加\na strong brand → various collaborative opportunities and income channels"
+  },
+  {
+   "k": "various collaborative opportunities and income channels",
+   "word": "various collaborative opportunities and income channels",
+   "senses": [
+    "合作机会和企业收入渠道增加"
+   ],
+   "topic": "日用消费品的营销应该重品牌还是重优惠 #101015",
+   "note": "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：良好品牌 → 合作机会和企业收入渠道增加\na strong brand → various collaborative opportunities and income channels",
+   "cues": [
+    "日用消费品的营销应该重品牌还是重优惠 #101015 · 例子：a strong brand → _____（合作机会和企业收入渠道增加）"
+   ]
+  },
+  {
+   "k": "large shopping malls replacing small local shops is a positive development",
+   "word": "large shopping malls replacing small local shops is a positive development",
+   "senses": [
+    "是积极的发展"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 观点：是积极的发展"
+  },
+  {
+   "k": "large shopping malls can reduce the cost of living",
+   "word": "Large shopping malls can reduce the cost of living",
+   "senses": [
+    "降低成活成本"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论点 1：降低成活成本"
+  },
+  {
+   "k": "the operation of large shopping malls",
+   "word": "the operation of large shopping malls",
+   "senses": [
+    "大型购物中心的运营"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大型购物中心的运营 → 多品牌的集中 → 消费者选择便宜的商品\nthe operation of large shopping malls → the concentration of multiple brands → more affordable choices for consumers"
+  },
+  {
+   "k": "the concentration of multiple brands",
+   "word": "the concentration of multiple brands",
+   "senses": [
+    "多品牌的集中"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大型购物中心的运营 → 多品牌的集中 → 消费者选择便宜的商品\nthe operation of large shopping malls → the concentration of multiple brands → more affordable choices for consumers",
+   "cues": [
+    "大商场代替小商铺 #101030 · 论证：the operation of large shopping malls → _____ → more affordable choices for consumers（多品牌的集中）"
+   ]
+  },
+  {
+   "k": "more affordable choices for consumers",
+   "word": "more affordable choices for consumers",
+   "senses": [
+    "消费者选择便宜的商品"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大型购物中心的运营 → 多品牌的集中 → 消费者选择便宜的商品\nthe operation of large shopping malls → the concentration of multiple brands → more affordable choices for consumers",
+   "cues": [
+    "大商场代替小商铺 #101030 · 论证：the operation of large shopping malls → the concentration of multiple brands → _____（消费者选择便宜的商品）"
+   ]
+  },
+  {
+   "k": "holiday discount campaigns in big shopping malls",
+   "word": "holiday discount campaigns in big shopping malls",
+   "senses": [
+    "购物中心内的假日促销活动"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 例子：购物中心内的假日促销活动 → 日用品的花费较低\nholiday discount campaigns in big shopping malls → lower spending on daily necessities"
+  },
+  {
+   "k": "lower spending on daily necessities",
+   "word": "lower spending on daily necessities",
+   "senses": [
+    "日用品的花费较低"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 例子：购物中心内的假日促销活动 → 日用品的花费较低\nholiday discount campaigns in big shopping malls → lower spending on daily necessities",
+   "cues": [
+    "大商场代替小商铺 #101030 · 例子：holiday discount campaigns in big shopping malls → _____（日用品的花费较低）"
+   ]
+  },
+  {
+   "k": "large shopping malls can improve the employment rate",
+   "word": "Large shopping malls can improve the employment rate",
+   "senses": [
+    "提高就业率"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论点 2：提高就业率"
+  },
+  {
+   "k": "large-scale shopping malls",
+   "word": "large-scale shopping malls",
+   "senses": [
+    "大规模商场"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大规模商场 → 对服务和管理人才的需求 → 更多就业机会\nlarge-scale shopping malls → increased labor demand such as service and management personnel → more employment opportunities"
+  },
+  {
+   "k": "increased labor demand such as service and management personnel",
+   "word": "increased labor demand such as service and management personnel",
+   "senses": [
+    "对服务和管理人才的需求"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大规模商场 → 对服务和管理人才的需求 → 更多就业机会\nlarge-scale shopping malls → increased labor demand such as service and management personnel → more employment opportunities\n欠发达国家旅游业利弊相当 #101007 · 论证：旅游业的发展 → 对服务和管理人才的需求 → 更多就业机会\nthe development of the tourism industry → increased labor demand such as service and management personnel → more employment opportunities",
+   "cues": [
+    "大商场代替小商铺 #101030 · 论证：large-scale shopping malls → _____ → more employment opportunities（对服务和管理人才的需求）",
+    "欠发达国家旅游业利弊相当 #101007 · 论证：the development of the tourism industry → _____ → more employment opportunities（对服务和管理人才的需求）"
+   ]
+  },
+  {
+   "k": "more employment opportunities",
+   "word": "more employment opportunities",
+   "senses": [
+    "更多就业机会"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 论证：大规模商场 → 对服务和管理人才的需求 → 更多就业机会\nlarge-scale shopping malls → increased labor demand such as service and management personnel → more employment opportunities\n政府应该改善公共交通还是多修路 #101124 · 论证：公共交通网络的优化 → 更多劳动力需求 → 更多就业机会\nthe improvement of public transport networks → increased labor demand such as subway and bus drivers → more employment opportunities\n欠发达国家旅游业利弊相当 #101007 · 论证：旅游业的发展 → 对服务和管理人才的需求 → 更多就业机会\nthe development of the tourism industry → increased labor demand such as service and management personnel → more employment opportunities\n国家把钱花在建筑修复,而非现代住房 #101138 · 论证：建筑修复 → 对建筑和设计人才的需求 → 更多就业机会\nbuilding restoration → increased labor demand such as construction workers and designers → more employment opportunities",
+   "cues": [
+    "大商场代替小商铺 #101030 · 论证：large-scale shopping malls → increased labor demand such as service and management personnel → _____（更多就业机会）",
+    "政府应该改善公共交通还是多修路 #101124 · 论证：the improvement of public transport networks → increased labor demand such as subway and bus drivers → _____（更多就业机会）",
+    "欠发达国家旅游业利弊相当 #101007 · 论证：the development of the tourism industry → increased labor demand such as service and management personnel → _____（更多就业机会）",
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：building restoration → increased labor demand such as construction workers and designers → _____（更多就业机会）"
+   ]
+  },
+  {
+   "k": "the arrival of large malls",
+   "word": "the arrival of large malls",
+   "senses": [
+    "大型商场的入驻"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 例子：大型商场的入驻 → 对零售销售人员的需求\nthe arrival of large malls → higher demand for retail sales staff"
+  },
+  {
+   "k": "higher demand for retail sales staff",
+   "word": "higher demand for retail sales staff",
+   "senses": [
+    "对零售销售人员的需求"
+   ],
+   "topic": "大商场代替小商铺 #101030",
+   "note": "大商场代替小商铺 #101030 · 例子：大型商场的入驻 → 对零售销售人员的需求\nthe arrival of large malls → higher demand for retail sales staff",
+   "cues": [
+    "大商场代替小商铺 #101030 · 例子：the arrival of large malls → _____（对零售销售人员的需求）"
+   ]
+  },
+  {
+   "k": "governments should create better networks of public transport available for everyone",
+   "word": "governments should create better networks of public transport available for everyone",
+   "senses": [
+    "应该改善公共交通"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 观点：应该改善公共交通"
+  },
+  {
+   "k": "creating better networks of public transport will reduce the cost of living",
+   "word": "Creating better networks of public transport will reduce the cost of living",
+   "senses": [
+    "降低生活成本"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论点 1：降低生活成本"
+  },
+  {
+   "k": "the affordable fares of public transport",
+   "word": "the affordable fares of public transport",
+   "senses": [
+    "公共交通的廉价票价"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论证：公共交通的廉价票价 → 对私家车支出的替代 → 低收入群体出行负担的减轻\nthe affordable fares of public transport → the substitution for private car expenses → a lighter travel burden for low-income groups"
+  },
+  {
+   "k": "the substitution for private car expenses",
+   "word": "the substitution for private car expenses",
+   "senses": [
+    "对私家车支出的替代"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论证：公共交通的廉价票价 → 对私家车支出的替代 → 低收入群体出行负担的减轻\nthe affordable fares of public transport → the substitution for private car expenses → a lighter travel burden for low-income groups",
+   "cues": [
+    "政府应该改善公共交通还是多修路 #101124 · 论证：the affordable fares of public transport → _____ → a lighter travel burden for low-income groups（对私家车支出的替代）"
+   ]
+  },
+  {
+   "k": "a lighter travel burden for low-income groups",
+   "word": "a lighter travel burden for low-income groups",
+   "senses": [
+    "低收入群体出行负担的减轻"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论证：公共交通的廉价票价 → 对私家车支出的替代 → 低收入群体出行负担的减轻\nthe affordable fares of public transport → the substitution for private car expenses → a lighter travel burden for low-income groups",
+   "cues": [
+    "政府应该改善公共交通还是多修路 #101124 · 论证：the affordable fares of public transport → the substitution for private car expenses → _____（低收入群体出行负担的减轻）"
+   ]
+  },
+  {
+   "k": "the promotion of buses and trains",
+   "word": "the promotion of buses and trains",
+   "senses": [
+    "公交车和地铁的推广"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 例子：公交车和地铁的推广 → 出行的花费较低\nthe promotion of buses and trains → lower spending on transportation"
+  },
+  {
+   "k": "lower spending on transportation",
+   "word": "lower spending on transportation",
+   "senses": [
+    "出行的花费较低"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 例子：公交车和地铁的推广 → 出行的花费较低\nthe promotion of buses and trains → lower spending on transportation\n描述一个新发明及其优点或缺点 #101128 · 例子：在家庭为电动汽车充电 → 出行的花费较低\nhome charging for electric vehicles → lower spending on transportation",
+   "cues": [
+    "政府应该改善公共交通还是多修路 #101124 · 例子：the promotion of buses and trains → _____（出行的花费较低）",
+    "描述一个新发明及其优点或缺点 #101128 · 例子：home charging for electric vehicles → _____（出行的花费较低）"
+   ]
+  },
+  {
+   "k": "better public transport can improve the employment rate",
+   "word": "Better public transport can improve the employment rate",
+   "senses": [
+    "提高就业率"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论点 2：提高就业率"
+  },
+  {
+   "k": "the improvement of public transport networks",
+   "word": "the improvement of public transport networks",
+   "senses": [
+    "公共交通网络的优化"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论证：公共交通网络的优化 → 更多劳动力需求 → 更多就业机会\nthe improvement of public transport networks → increased labor demand such as subway and bus drivers → more employment opportunities"
+  },
+  {
+   "k": "increased labor demand such as subway and bus drivers",
+   "word": "increased labor demand such as subway and bus drivers",
+   "senses": [
+    "更多劳动力需求"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 论证：公共交通网络的优化 → 更多劳动力需求 → 更多就业机会\nthe improvement of public transport networks → increased labor demand such as subway and bus drivers → more employment opportunities",
+   "cues": [
+    "政府应该改善公共交通还是多修路 #101124 · 论证：the improvement of public transport networks → _____ → more employment opportunities（更多劳动力需求）"
+   ]
+  },
+  {
+   "k": "rail transit development",
+   "word": "rail transit development",
+   "senses": [
+    "轨道交通的发展"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 例子：轨道交通的发展 → 对地铁服务人员的需求\nrail transit development → higher demand for subway service staff"
+  },
+  {
+   "k": "higher demand for subway service staff",
+   "word": "higher demand for subway service staff",
+   "senses": [
+    "对地铁服务人员的需求"
+   ],
+   "topic": "政府应该改善公共交通还是多修路 #101124",
+   "note": "政府应该改善公共交通还是多修路 #101124 · 例子：轨道交通的发展 → 对地铁服务人员的需求\nrail transit development → higher demand for subway service staff",
+   "cues": [
+    "政府应该改善公共交通还是多修路 #101124 · 例子：rail transit development → _____（对地铁服务人员的需求）"
+   ]
+  },
+  {
+   "k": "the new invention is the electric vehicle, and it will have beneficial impacts on society",
+   "word": "the new invention is the electric vehicle, and it will have beneficial impacts on society",
+   "senses": [
+    "电动汽车"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 观点：电动汽车"
+  },
+  {
+   "k": "electric vehicles will reduce the cost of living",
+   "word": "Electric vehicles will reduce the cost of living",
+   "senses": [
+    "降低生活成本"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论点 1：降低生活成本"
+  },
+  {
+   "k": "the charging cost of electric vehicles",
+   "word": "the charging cost of electric vehicles",
+   "senses": [
+    "电动汽车的充电成本"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车的充电成本 → 对高价燃油的替代 → 出行负担的减轻\nthe charging cost of electric vehicles → the substitution for expensive fuel → a lighter travel burden"
+  },
+  {
+   "k": "the substitution for expensive fuel",
+   "word": "the substitution for expensive fuel",
+   "senses": [
+    "对高价燃油的替代"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车的充电成本 → 对高价燃油的替代 → 出行负担的减轻\nthe charging cost of electric vehicles → the substitution for expensive fuel → a lighter travel burden",
+   "cues": [
+    "描述一个新发明及其优点或缺点 #101128 · 论证：the charging cost of electric vehicles → _____ → a lighter travel burden（对高价燃油的替代）"
+   ]
+  },
+  {
+   "k": "a lighter travel burden",
+   "word": "a lighter travel burden",
+   "senses": [
+    "出行负担的减轻"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车的充电成本 → 对高价燃油的替代 → 出行负担的减轻\nthe charging cost of electric vehicles → the substitution for expensive fuel → a lighter travel burden",
+   "cues": [
+    "描述一个新发明及其优点或缺点 #101128 · 论证：the charging cost of electric vehicles → the substitution for expensive fuel → _____（出行负担的减轻）"
+   ]
+  },
+  {
+   "k": "home charging for electric vehicles",
+   "word": "home charging for electric vehicles",
+   "senses": [
+    "在家庭为电动汽车充电"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 例子：在家庭为电动汽车充电 → 出行的花费较低\nhome charging for electric vehicles → lower spending on transportation"
+  },
+  {
+   "k": "the electric vehicle industry can improve the employment rate",
+   "word": "The electric vehicle industry can improve the employment rate",
+   "senses": [
+    "提高就业率"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论点 2：提高就业率"
+  },
+  {
+   "k": "the development of the electric vehicle industry",
+   "word": "the development of the electric vehicle industry",
+   "senses": [
+    "电动汽车行业的发展"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车行业的发展 → 需要电池研发人员 → 更多就业机会给毕业生们\nthe development of the electric vehicle industry → increased labor demand for battery development staff → more employment opportunities for graduates"
+  },
+  {
+   "k": "increased labor demand for battery development staff",
+   "word": "increased labor demand for battery development staff",
+   "senses": [
+    "需要电池研发人员"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车行业的发展 → 需要电池研发人员 → 更多就业机会给毕业生们\nthe development of the electric vehicle industry → increased labor demand for battery development staff → more employment opportunities for graduates",
+   "cues": [
+    "描述一个新发明及其优点或缺点 #101128 · 论证：the development of the electric vehicle industry → _____ → more employment opportunities for graduates（需要电池研发人员）"
+   ]
+  },
+  {
+   "k": "more employment opportunities for graduates",
+   "word": "more employment opportunities for graduates",
+   "senses": [
+    "更多就业机会给毕业生们"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 论证：电动汽车行业的发展 → 需要电池研发人员 → 更多就业机会给毕业生们\nthe development of the electric vehicle industry → increased labor demand for battery development staff → more employment opportunities for graduates",
+   "cues": [
+    "描述一个新发明及其优点或缺点 #101128 · 论证：the development of the electric vehicle industry → increased labor demand for battery development staff → _____（更多就业机会给毕业生们）"
+   ]
+  },
+  {
+   "k": "the promotion of plug-in vehicles",
+   "word": "the promotion of plug-in vehicles",
+   "senses": [
+    "电动汽车的发展"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 例子：电动汽车的发展 → 对新能源汽车设计师的需求\nthe promotion of plug-in vehicles → higher demand for electric vehicle designers"
+  },
+  {
+   "k": "higher demand for electric vehicle designers",
+   "word": "higher demand for electric vehicle designers",
+   "senses": [
+    "对新能源汽车设计师的需求"
+   ],
+   "topic": "描述一个新发明及其优点或缺点 #101128",
+   "note": "描述一个新发明及其优点或缺点 #101128 · 例子：电动汽车的发展 → 对新能源汽车设计师的需求\nthe promotion of plug-in vehicles → higher demand for electric vehicle designers",
+   "cues": [
+    "描述一个新发明及其优点或缺点 #101128 · 例子：the promotion of plug-in vehicles → _____（对新能源汽车设计师的需求）"
+   ]
+  },
+  {
+   "k": "the disadvantages of tourism are as great as the advantages",
+   "word": "the disadvantages of tourism are as great as the advantages",
+   "senses": [
+    "利弊相当"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 观点：利弊相当"
+  },
+  {
+   "k": "tourism can improve the employment rate in less developed countries",
+   "word": "Tourism can improve the employment rate in less developed countries",
+   "senses": [
+    "提高就业率"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论点 1：提高就业率"
+  },
+  {
+   "k": "the development of the tourism industry",
+   "word": "the development of the tourism industry",
+   "senses": [
+    "旅游业的发展"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论证：旅游业的发展 → 对服务和管理人才的需求 → 更多就业机会\nthe development of the tourism industry → increased labor demand such as service and management personnel → more employment opportunities"
+  },
+  {
+   "k": "the increasing demand for catering in the development of tourism",
+   "word": "the increasing demand for catering in the development of tourism",
+   "senses": [
+    "发展旅游业时对餐饮的需求增加"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 例子：发展旅游业时对餐饮的需求增加 → 为厨师和司机的需求\nthe increasing demand for catering in the development of tourism → higher demand for chefs and drivers"
+  },
+  {
+   "k": "higher demand for chefs and drivers",
+   "word": "higher demand for chefs and drivers",
+   "senses": [
+    "为厨师和司机的需求"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 例子：发展旅游业时对餐饮的需求增加 → 为厨师和司机的需求\nthe increasing demand for catering in the development of tourism → higher demand for chefs and drivers",
+   "cues": [
+    "欠发达国家旅游业利弊相当 #101007 · 例子：the increasing demand for catering in the development of tourism → _____（为厨师和司机的需求）"
+   ]
+  },
+  {
+   "k": "rapid tourism development can damage the local environment",
+   "word": "Rapid tourism development can damage the local environment",
+   "senses": [
+    "破坏环境"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论点 2：破坏环境"
+  },
+  {
+   "k": "unregulated tourism development",
+   "word": "unregulated tourism development",
+   "senses": [
+    "缺乏监管的旅游开发"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论证：缺乏监管的旅游开发 → 垃圾和资源消耗增加 → 生态系统和自然区域的破坏\nunregulated tourism development → greater waste production and resource use → destruction of ecosystem and natural areas"
+  },
+  {
+   "k": "greater waste production and resource use",
+   "word": "greater waste production and resource use",
+   "senses": [
+    "垃圾和资源消耗增加"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论证：缺乏监管的旅游开发 → 垃圾和资源消耗增加 → 生态系统和自然区域的破坏\nunregulated tourism development → greater waste production and resource use → destruction of ecosystem and natural areas",
+   "cues": [
+    "欠发达国家旅游业利弊相当 #101007 · 论证：unregulated tourism development → _____ → destruction of ecosystem and natural areas（垃圾和资源消耗增加）"
+   ]
+  },
+  {
+   "k": "destruction of ecosystem and natural areas",
+   "word": "destruction of ecosystem and natural areas",
+   "senses": [
+    "生态系统和自然区域的破坏"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 论证：缺乏监管的旅游开发 → 垃圾和资源消耗增加 → 生态系统和自然区域的破坏\nunregulated tourism development → greater waste production and resource use → destruction of ecosystem and natural areas",
+   "cues": [
+    "欠发达国家旅游业利弊相当 #101007 · 论证：unregulated tourism development → greater waste production and resource use → _____（生态系统和自然区域的破坏）"
+   ]
+  },
+  {
+   "k": "the construction of beach resorts for tourism",
+   "word": "the construction of beach resorts for tourism",
+   "senses": [
+    "为旅游业而进行的海滩度假村建设"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 例子：为旅游业而进行的海滩度假村建设 → 沿海植被减少\nthe construction of beach resorts for tourism → the loss of coastal vegetation"
+  },
+  {
+   "k": "the loss of coastal vegetation",
+   "word": "the loss of coastal vegetation",
+   "senses": [
+    "沿海植被减少"
+   ],
+   "topic": "欠发达国家旅游业利弊相当 #101007",
+   "note": "欠发达国家旅游业利弊相当 #101007 · 例子：为旅游业而进行的海滩度假村建设 → 沿海植被减少\nthe construction of beach resorts for tourism → the loss of coastal vegetation",
+   "cues": [
+    "欠发达国家旅游业利弊相当 #101007 · 例子：the construction of beach resorts for tourism → _____（沿海植被减少）"
+   ]
+  },
+  {
+   "k": "countries should spend large amounts of money on the restoration of buildings, and there are both advantages and disadvantages",
+   "word": "countries should spend large amounts of money on the restoration of buildings, and there are both advantages and disadvantages",
+   "senses": [
+    "国家应该把钱花在建筑修复,并且优缺共存"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 观点：国家应该把钱花在建筑修复,并且优缺共存"
+  },
+  {
+   "k": "the restoration of historic buildings can improve the employment rate",
+   "word": "The restoration of historic buildings can improve the employment rate",
+   "senses": [
+    "提高就业率"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论点 1：提高就业率"
+  },
+  {
+   "k": "building restoration",
+   "word": "building restoration",
+   "senses": [
+    "建筑修复"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：建筑修复 → 对建筑和设计人才的需求 → 更多就业机会\nbuilding restoration → increased labor demand such as construction workers and designers → more employment opportunities"
+  },
+  {
+   "k": "increased labor demand such as construction workers and designers",
+   "word": "increased labor demand such as construction workers and designers",
+   "senses": [
+    "对建筑和设计人才的需求"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：建筑修复 → 对建筑和设计人才的需求 → 更多就业机会\nbuilding restoration → increased labor demand such as construction workers and designers → more employment opportunities",
+   "cues": [
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：building restoration → _____ → more employment opportunities（对建筑和设计人才的需求）"
+   ]
+  },
+  {
+   "k": "the refurbishment of historic buildings",
+   "word": "the refurbishment of historic buildings",
+   "senses": [
+    "历史建筑的修缮"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：历史建筑的修缮 → 对建筑修复技术人员的需求\nthe refurbishment of historic buildings → higher demand for building restoration technicians"
+  },
+  {
+   "k": "higher demand for building restoration technicians",
+   "word": "higher demand for building restoration technicians",
+   "senses": [
+    "对建筑修复技术人员的需求"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：历史建筑的修缮 → 对建筑修复技术人员的需求\nthe refurbishment of historic buildings → higher demand for building restoration technicians",
+   "cues": [
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：the refurbishment of historic buildings → _____（对建筑修复技术人员的需求）"
+   ]
+  },
+  {
+   "k": "the restoration of aging buildings can damage the local environment",
+   "word": "The restoration of aging buildings can damage the local environment",
+   "senses": [
+    "破坏环境"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论点 2：破坏环境"
+  },
+  {
+   "k": "repairing and maintaining old buildings",
+   "word": "repairing and maintaining old buildings",
+   "senses": [
+    "修缮和维护老建筑"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：修缮和维护老建筑 → 对有害装修材料的使用 → 城市生存环境的破坏\nrepairing and maintaining old buildings → the use of harmful decoration materials → destruction of urban living environment"
+  },
+  {
+   "k": "the use of harmful decoration materials",
+   "word": "the use of harmful decoration materials",
+   "senses": [
+    "对有害装修材料的使用"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：修缮和维护老建筑 → 对有害装修材料的使用 → 城市生存环境的破坏\nrepairing and maintaining old buildings → the use of harmful decoration materials → destruction of urban living environment",
+   "cues": [
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：repairing and maintaining old buildings → _____ → destruction of urban living environment（对有害装修材料的使用）"
+   ]
+  },
+  {
+   "k": "destruction of urban living environment",
+   "word": "destruction of urban living environment",
+   "senses": [
+    "城市生存环境的破坏"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：修缮和维护老建筑 → 对有害装修材料的使用 → 城市生存环境的破坏\nrepairing and maintaining old buildings → the use of harmful decoration materials → destruction of urban living environment",
+   "cues": [
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 论证：repairing and maintaining old buildings → the use of harmful decoration materials → _____（城市生存环境的破坏）"
+   ]
+  },
+  {
+   "k": "the renovation of old buildings",
+   "word": "the renovation of old buildings",
+   "senses": [
+    "老旧建筑的翻新"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：老旧建筑的翻新 → 噪音和空气污染\nthe renovation of old buildings → noise and air pollution"
+  },
+  {
+   "k": "noise and air pollution",
+   "word": "noise and air pollution",
+   "senses": [
+    "噪音和空气污染"
+   ],
+   "topic": "国家把钱花在建筑修复,而非现代住房 #101138",
+   "note": "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：老旧建筑的翻新 → 噪音和空气污染\nthe renovation of old buildings → noise and air pollution",
+   "cues": [
+    "国家把钱花在建筑修复,而非现代住房 #101138 · 例子：the renovation of old buildings → _____（噪音和空气污染）"
+   ]
+  },
+  {
+   "k": "the increase in life expectancy brought by advanced medical technology is a curse",
+   "word": "the increase in life expectancy brought by advanced medical technology is a curse",
+   "senses": [
+    "是坏事"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 观点：是坏事"
+  },
+  {
+   "k": "longer life expectancy caused by advanced technology may limit the employment rate for young people",
+   "word": "Longer life expectancy caused by advanced technology may limit the employment rate for young people",
+   "senses": [
+    "降低年轻人就业率"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论点 1：降低年轻人就业率"
+  },
+  {
+   "k": "longer careers for elders",
+   "word": "longer careers for elders",
+   "senses": [
+    "更长的职业生涯"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：更长的职业生涯 → 对工作岗位和工作资源的占据 → 年轻人更少就业机会\nlonger careers for elders → occupation of limited job positions and work resources → fewer employment opportunities for younger generation"
+  },
+  {
+   "k": "occupation of limited job positions and work resources",
+   "word": "occupation of limited job positions and work resources",
+   "senses": [
+    "对工作岗位和工作资源的占据"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：更长的职业生涯 → 对工作岗位和工作资源的占据 → 年轻人更少就业机会\nlonger careers for elders → occupation of limited job positions and work resources → fewer employment opportunities for younger generation",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 论证：longer careers for elders → _____ → fewer employment opportunities for younger generation（对工作岗位和工作资源的占据）"
+   ]
+  },
+  {
+   "k": "fewer employment opportunities for younger generation",
+   "word": "fewer employment opportunities for younger generation",
+   "senses": [
+    "年轻人更少就业机会"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：更长的职业生涯 → 对工作岗位和工作资源的占据 → 年轻人更少就业机会\nlonger careers for elders → occupation of limited job positions and work resources → fewer employment opportunities for younger generation",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 论证：longer careers for elders → occupation of limited job positions and work resources → _____（年轻人更少就业机会）"
+   ]
+  },
+  {
+   "k": "later retirement of senior managers",
+   "word": "later retirement of senior managers",
+   "senses": [
+    "高级管理者晚退休"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 例子：高级管理者晚退休 → 初级员工晋升推迟\nlater retirement of senior managers → delayed promotion for junior employees"
+  },
+  {
+   "k": "delayed promotion for junior employees",
+   "word": "delayed promotion for junior employees",
+   "senses": [
+    "初级员工晋升推迟"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 例子：高级管理者晚退休 → 初级员工晋升推迟\nlater retirement of senior managers → delayed promotion for junior employees",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 例子：later retirement of senior managers → _____（初级员工晋升推迟）"
+   ]
+  },
+  {
+   "k": "longer life expectancy caused by advanced technology can damage the environment",
+   "word": "Longer life expectancy caused by advanced technology can damage the environment",
+   "senses": [
+    "破坏环境"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论点 2：破坏环境"
+  },
+  {
+   "k": "the extension of average life expectancy",
+   "word": "the extension of average life expectancy",
+   "senses": [
+    "人均寿命的延长"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：人均寿命的延长 → 人口总量增加并且对自然资源的需求增长 → 自然资源的压力加剧\nthe extension of average life expectancy → increased population and demand on natural resources → huge pressure on the environment"
+  },
+  {
+   "k": "increased population and demand on natural resources",
+   "word": "increased population and demand on natural resources",
+   "senses": [
+    "人口总量增加并且对自然资源的需求增长"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：人均寿命的延长 → 人口总量增加并且对自然资源的需求增长 → 自然资源的压力加剧\nthe extension of average life expectancy → increased population and demand on natural resources → huge pressure on the environment",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 论证：the extension of average life expectancy → _____ → huge pressure on the environment（人口总量增加并且对自然资源的需求增长）"
+   ]
+  },
+  {
+   "k": "huge pressure on the environment",
+   "word": "huge pressure on the environment",
+   "senses": [
+    "自然资源的压力加剧"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 论证：人均寿命的延长 → 人口总量增加并且对自然资源的需求增长 → 自然资源的压力加剧\nthe extension of average life expectancy → increased population and demand on natural resources → huge pressure on the environment",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 论证：the extension of average life expectancy → increased population and demand on natural resources → _____（自然资源的压力加剧）"
+   ]
+  },
+  {
+   "k": "population expansion by longer life span",
+   "word": "population expansion by longer life span",
+   "senses": [
+    "人口膨胀"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 例子：人口膨胀 → 粮⻝、水资源和能源短缺⻛险的过度使用\npopulation expansion by longer life span → the overuse of food, water and energy resources"
+  },
+  {
+   "k": "the overuse of food, water and energy resources",
+   "word": "the overuse of food, water and energy resources",
+   "senses": [
+    "粮⻝、水资源和能源短缺⻛险的过度使用"
+   ],
+   "topic": "医学技术延长人们寿命是好是坏 #101039",
+   "note": "医学技术延长人们寿命是好是坏 #101039 · 例子：人口膨胀 → 粮⻝、水资源和能源短缺⻛险的过度使用\npopulation expansion by longer life span → the overuse of food, water and energy resources",
+   "cues": [
+    "医学技术延长人们寿命是好是坏 #101039 · 例子：population expansion by longer life span → _____（粮⻝、水资源和能源短缺⻛险的过度使用）"
+   ]
+  },
+  {
+   "k": "the information revolution by modern mass communication has both advantages and disadvantages for individuals and for society",
+   "word": "the information revolution by modern mass communication has both advantages and disadvantages for individuals and for society",
+   "senses": [
+    "既有优点,又有缺点"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 观点：既有优点,又有缺点"
+  },
+  {
+   "k": "modern mass communication can provide people with updated information",
+   "word": "Modern mass communication can provide people with updated information",
+   "senses": [
+    "提供即时的信息"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论点 1：提供即时的信息"
+  },
+  {
+   "k": "digital mass media",
+   "word": "digital mass media",
+   "senses": [
+    "数字大众传媒"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：数字大众传媒 → 新闻通过互联网进行传播而不用打印 → 社会事件的速达\ndigital mass media → distribution of news through the Internet rather than printing → rapid access to the latest social affairs"
+  },
+  {
+   "k": "distribution of news through the internet rather than printing",
+   "word": "distribution of news through the Internet rather than printing",
+   "senses": [
+    "新闻通过互联网进行传播而不用打印"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：数字大众传媒 → 新闻通过互联网进行传播而不用打印 → 社会事件的速达\ndigital mass media → distribution of news through the Internet rather than printing → rapid access to the latest social affairs",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 论证：digital mass media → _____ → rapid access to the latest social affairs（新闻通过互联网进行传播而不用打印）"
+   ]
+  },
+  {
+   "k": "rapid access to the latest social affairs",
+   "word": "rapid access to the latest social affairs",
+   "senses": [
+    "社会事件的速达"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：数字大众传媒 → 新闻通过互联网进行传播而不用打印 → 社会事件的速达\ndigital mass media → distribution of news through the Internet rather than printing → rapid access to the latest social affairs",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 论证：digital mass media → distribution of news through the Internet rather than printing → _____（社会事件的速达）"
+   ]
+  },
+  {
+   "k": "social media platform",
+   "word": "social media platform",
+   "senses": [
+    "社交媒体平台上"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 例子：社交媒体平台上 → 所有市⺠立即接收时政要闻\nsocial media platform → political news quickly delivered to all citizens"
+  },
+  {
+   "k": "political news quickly delivered to all citizens",
+   "word": "political news quickly delivered to all citizens",
+   "senses": [
+    "所有市⺠立即接收时政要闻"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 例子：社交媒体平台上 → 所有市⺠立即接收时政要闻\nsocial media platform → political news quickly delivered to all citizens",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 例子：social media platform → _____（所有市⺠立即接收时政要闻）"
+   ]
+  },
+  {
+   "k": "constant use of modern media can reduce academic performance",
+   "word": "Constant use of modern media can reduce academic performance",
+   "senses": [
+    "降低学习表现"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论点 2：降低学习表现"
+  },
+  {
+   "k": "frequent app notifications",
+   "word": "frequent app notifications",
+   "senses": [
+    "频繁的应用程序通知"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：频繁的应用程序通知 → 学习反复中断 → 学习专注力和效率下降\nfrequent app notifications → repeated interruptions to study → lower learning concentration and productivity"
+  },
+  {
+   "k": "repeated interruptions to study",
+   "word": "repeated interruptions to study",
+   "senses": [
+    "学习反复中断"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：频繁的应用程序通知 → 学习反复中断 → 学习专注力和效率下降\nfrequent app notifications → repeated interruptions to study → lower learning concentration and productivity",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 论证：frequent app notifications → _____ → lower learning concentration and productivity（学习反复中断）"
+   ]
+  },
+  {
+   "k": "lower learning concentration and productivity",
+   "word": "lower learning concentration and productivity",
+   "senses": [
+    "学习专注力和效率下降"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 论证：频繁的应用程序通知 → 学习反复中断 → 学习专注力和效率下降\nfrequent app notifications → repeated interruptions to study → lower learning concentration and productivity\n大学购买数码媒体取代纸质书的利弊 #101123 · 论证：电子屏幕阅读 → 短视频和游戏应用的诱惑 → 学习专注力和效率下降\nusing electronic devices to read → the lure of short-video and gaming apps → lower learning concentration and productivity",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 论证：frequent app notifications → repeated interruptions to study → _____（学习专注力和效率下降）",
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：using electronic devices to read → the lure of short-video and gaming apps → _____（学习专注力和效率下降）"
+   ]
+  },
+  {
+   "k": "checking social media during study sessions",
+   "word": "checking social media during study sessions",
+   "senses": [
+    "学习时不断查看社交媒体"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 例子：学习时不断查看社交媒体 → 作业未能按时完成\nchecking social media during study sessions → unfinished assignments by the deadline\n大学购买数码媒体取代纸质书的利弊 #101123 · 例子：学习时不断查看社交媒体 → 作业未能按时完成\nchecking social media during study sessions → unfinished assignments by the deadline"
+  },
+  {
+   "k": "unfinished assignments by the deadline",
+   "word": "unfinished assignments by the deadline",
+   "senses": [
+    "作业未能按时完成"
+   ],
+   "topic": "大众传媒引发的信息革命带来的利弊 #101009",
+   "note": "大众传媒引发的信息革命带来的利弊 #101009 · 例子：学习时不断查看社交媒体 → 作业未能按时完成\nchecking social media during study sessions → unfinished assignments by the deadline\n大学购买数码媒体取代纸质书的利弊 #101123 · 例子：学习时不断查看社交媒体 → 作业未能按时完成\nchecking social media during study sessions → unfinished assignments by the deadline",
+   "cues": [
+    "大众传媒引发的信息革命带来的利弊 #101009 · 例子：checking social media during study sessions → _____（作业未能按时完成）",
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 例子：checking social media during study sessions → _____（作业未能按时完成）"
+   ]
+  },
+  {
+   "k": "there are both advantages and disadvantages of universities procuring new digital media rather than constantly updating textbooks",
+   "word": "there are both advantages and disadvantages of universities procuring new digital media rather than constantly updating textbooks",
+   "senses": [
+    "既有优点,又有缺点"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 观点：既有优点,又有缺点"
+  },
+  {
+   "k": "procuring new digital media can provide students with updated knowledge",
+   "word": "Procuring new digital media can provide students with updated knowledge",
+   "senses": [
+    "提供即时的知识"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论点 1：提供即时的知识"
+  },
+  {
+   "k": "digital books",
+   "word": "digital books",
+   "senses": [
+    "数字书籍"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：数字书籍 → 通过互联网进行内容改动而不是打印 → 最新知识的速达\ndigital books → content changes through the Internet rather than printing → rapid access to the latest findings and theories"
+  },
+  {
+   "k": "content changes through the internet rather than printing",
+   "word": "content changes through the Internet rather than printing",
+   "senses": [
+    "通过互联网进行内容改动而不是打印"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：数字书籍 → 通过互联网进行内容改动而不是打印 → 最新知识的速达\ndigital books → content changes through the Internet rather than printing → rapid access to the latest findings and theories",
+   "cues": [
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：digital books → _____ → rapid access to the latest findings and theories（通过互联网进行内容改动而不是打印）"
+   ]
+  },
+  {
+   "k": "rapid access to the latest findings and theories",
+   "word": "rapid access to the latest findings and theories",
+   "senses": [
+    "最新知识的速达"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：数字书籍 → 通过互联网进行内容改动而不是打印 → 最新知识的速达\ndigital books → content changes through the Internet rather than printing → rapid access to the latest findings and theories",
+   "cues": [
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：digital books → content changes through the Internet rather than printing → _____（最新知识的速达）"
+   ]
+  },
+  {
+   "k": "reading on online platforms",
+   "word": "reading on online platforms",
+   "senses": [
+    "在在线平台上做阅读"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 例子：在在线平台上做阅读 → 时效性的知识点\nreading on online platforms → timely knowledge delivered to all students"
+  },
+  {
+   "k": "timely knowledge delivered to all students",
+   "word": "timely knowledge delivered to all students",
+   "senses": [
+    "时效性的知识点"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 例子：在在线平台上做阅读 → 时效性的知识点\nreading on online platforms → timely knowledge delivered to all students",
+   "cues": [
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 例子：reading on online platforms → _____（时效性的知识点）"
+   ]
+  },
+  {
+   "k": "using digital media rather than textbooks can reduce academic performance",
+   "word": "Using digital media rather than textbooks can reduce academic performance",
+   "senses": [
+    "降低学习表现"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论点 2：降低学习表现"
+  },
+  {
+   "k": "using electronic devices to read",
+   "word": "using electronic devices to read",
+   "senses": [
+    "电子屏幕阅读"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：电子屏幕阅读 → 短视频和游戏应用的诱惑 → 学习专注力和效率下降\nusing electronic devices to read → the lure of short-video and gaming apps → lower learning concentration and productivity"
+  },
+  {
+   "k": "the lure of short-video and gaming apps",
+   "word": "the lure of short-video and gaming apps",
+   "senses": [
+    "短视频和游戏应用的诱惑"
+   ],
+   "topic": "大学购买数码媒体取代纸质书的利弊 #101123",
+   "note": "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：电子屏幕阅读 → 短视频和游戏应用的诱惑 → 学习专注力和效率下降\nusing electronic devices to read → the lure of short-video and gaming apps → lower learning concentration and productivity",
+   "cues": [
+    "大学购买数码媒体取代纸质书的利弊 #101123 · 论证：using electronic devices to read → _____ → lower learning concentration and productivity（短视频和游戏应用的诱惑）"
+   ]
+  },
+  {
+   "k": "the mass media influence our society and shape our opinions and characters",
+   "word": "the mass media influence our society and shape our opinions and characters",
+   "senses": [
+    "影响社会与个性"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 观点：影响社会与个性"
+  },
+  {
+   "k": "the mass media can improve people’s social morality",
+   "word": "The mass media can improve people’s social morality",
+   "senses": [
+    "提升社会道德观念"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论点 1：提升社会道德观念"
+  },
+  {
+   "k": "educational programs and public-service content",
+   "word": "educational programs and public-service content",
+   "senses": [
+    "教育节目和公益内容"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility\n大众传媒对年轻人的影响 #101011 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility"
+  },
+  {
+   "k": "repeated exposure to positive role models",
+   "word": "repeated exposure to positive role models",
+   "senses": [
+    "反复接触积极榜样"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility\n大众传媒对年轻人的影响 #101011 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 论证：educational programs and public-service content → _____ → greater awareness of social responsibility（反复接触积极榜样）",
+    "大众传媒对年轻人的影响 #101011 · 论证：educational programs and public-service content → _____ → greater awareness of social responsibility（反复接触积极榜样）"
+   ]
+  },
+  {
+   "k": "greater awareness of social responsibility",
+   "word": "greater awareness of social responsibility",
+   "senses": [
+    "增强对社会负责的认识"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility\n大众传媒对年轻人的影响 #101011 · 论证：教育节目和公益内容 → 反复接触积极榜样 → 增强对社会负责的认识\neducational programs and public-service content → repeated exposure to positive role models → greater awareness of social responsibility",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 论证：educational programs and public-service content → repeated exposure to positive role models → _____（增强对社会负责的认识）",
+    "大众传媒对年轻人的影响 #101011 · 论证：educational programs and public-service content → repeated exposure to positive role models → _____（增强对社会负责的认识）"
+   ]
+  },
+  {
+   "k": "the new media promoting positive values",
+   "word": "the new media promoting positive values",
+   "senses": [
+    "新媒体传播积极价值观"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 例子：新媒体传播积极价值观 → 社区道德观念的提升\nthe new media promoting positive values → the improvement of ethical opinions in communities\n大众传媒对年轻人的影响 #101011 · 例子：新媒体传播积极价值观 → 青少年道德观念的提升\nthe new media promoting positive values → the improvement of ethical opinions among teenagers"
+  },
+  {
+   "k": "the improvement of ethical opinions in communities",
+   "word": "the improvement of ethical opinions in communities",
+   "senses": [
+    "社区道德观念的提升"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 例子：新媒体传播积极价值观 → 社区道德观念的提升\nthe new media promoting positive values → the improvement of ethical opinions in communities",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 例子：the new media promoting positive values → _____（社区道德观念的提升）"
+   ]
+  },
+  {
+   "k": "the mass media can diversify people’s opinions",
+   "word": "The mass media can diversify people’s opinions",
+   "senses": [
+    "丰富人们的观点"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论点 2：丰富人们的观点"
+  },
+  {
+   "k": "diverse news reports from mass media",
+   "word": "diverse news reports from mass media",
+   "senses": [
+    "大众传媒中的多样化新闻"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：大众传媒中的多样化新闻 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\ndiverse news reports from mass media → multi–angle opinions on hot issues → more critical perspectives on social issues"
+  },
+  {
+   "k": "multi–angle opinions on hot issues",
+   "word": "multi–angle opinions on hot issues",
+   "senses": [
+    "对热点问题有多角度的观点"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：大众传媒中的多样化新闻 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\ndiverse news reports from mass media → multi–angle opinions on hot issues → more critical perspectives on social issues\n外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：阅读外文文章 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\nreading articles in foreign languages → multi–angle opinions on hot issues → more critical perspectives on social issues",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 论证：diverse news reports from mass media → _____ → more critical perspectives on social issues（对热点问题有多角度的观点）",
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：reading articles in foreign languages → _____ → more critical perspectives on social issues（对热点问题有多角度的观点）"
+   ]
+  },
+  {
+   "k": "more critical perspectives on social issues",
+   "word": "more critical perspectives on social issues",
+   "senses": [
+    "对社会问题有批判性的观点"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 论证：大众传媒中的多样化新闻 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\ndiverse news reports from mass media → multi–angle opinions on hot issues → more critical perspectives on social issues\n大众传媒对年轻人的影响 #101011 · 论证：多样化的新闻和纪录片 → 接触不同观点 → 对社会问题有批判性的观点\ndiverse news reports and documentaries → exposure to multiple viewpoints → more critical perspectives on social issues\n外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：阅读外文文章 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\nreading articles in foreign languages → multi–angle opinions on hot issues → more critical perspectives on social issues\n旅行对于教育的必要性 #101006 · 论证：出国学习 → 直接接触不同文化和社会习惯 → 对社会问题有批判性的观点\nlearning overseas → direct exposure to unfamiliar cultures and social practices → more critical perspectives on social issues",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 论证：diverse news reports from mass media → multi–angle opinions on hot issues → _____（对社会问题有批判性的观点）",
+    "大众传媒对年轻人的影响 #101011 · 论证：diverse news reports and documentaries → exposure to multiple viewpoints → _____（对社会问题有批判性的观点）",
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：reading articles in foreign languages → multi–angle opinions on hot issues → _____（对社会问题有批判性的观点）",
+    "旅行对于教育的必要性 #101006 · 论证：learning overseas → direct exposure to unfamiliar cultures and social practices → _____（对社会问题有批判性的观点）"
+   ]
+  },
+  {
+   "k": "watching international news",
+   "word": "watching international news",
+   "senses": [
+    "观看国际新闻"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 例子：观看国际新闻 → 更好地理解文化和政治的差异\nwatching international news → a balanced view of cultural and political differences\n大众传媒对年轻人的影响 #101011 · 例子：观看国际新闻 → 更好地理解文化差异\nwatching international news → a balanced view of cultural differences"
+  },
+  {
+   "k": "a balanced view of cultural and political differences",
+   "word": "a balanced view of cultural and political differences",
+   "senses": [
+    "更好地理解文化和政治的差异"
+   ],
+   "topic": "大众传媒影响社会与个性 #101010",
+   "note": "大众传媒影响社会与个性 #101010 · 例子：观看国际新闻 → 更好地理解文化和政治的差异\nwatching international news → a balanced view of cultural and political differences\n外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：学习外语 → 更好地理解文化和政治的差异\nlearning a foreign language → a balanced view of cultural and political differences",
+   "cues": [
+    "大众传媒影响社会与个性 #101010 · 例子：watching international news → _____（更好地理解文化和政治的差异）",
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：learning a foreign language → _____（更好地理解文化和政治的差异）"
+   ]
+  },
+  {
+   "k": "mass media have a pivotal role in shaping younger people’s opinions",
+   "word": "mass media have a pivotal role in shaping younger people’s opinions",
+   "senses": [
+    "塑造年轻人的观念"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 观点：塑造年轻人的观念"
+  },
+  {
+   "k": "mass media can improve young people’s morality",
+   "word": "Mass media can improve young people’s morality",
+   "senses": [
+    "提升年轻人道德观念"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 论点 1：提升年轻人道德观念"
+  },
+  {
+   "k": "the improvement of ethical opinions among teenagers",
+   "word": "the improvement of ethical opinions among teenagers",
+   "senses": [
+    "青少年道德观念的提升"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 例子：新媒体传播积极价值观 → 青少年道德观念的提升\nthe new media promoting positive values → the improvement of ethical opinions among teenagers",
+   "cues": [
+    "大众传媒对年轻人的影响 #101011 · 例子：the new media promoting positive values → _____（青少年道德观念的提升）"
+   ]
+  },
+  {
+   "k": "mass media can diversify young people’s opinions",
+   "word": "Mass media can diversify young people’s opinions",
+   "senses": [
+    "丰富年轻人的观点"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 论点 2：丰富年轻人的观点"
+  },
+  {
+   "k": "diverse news reports and documentaries",
+   "word": "diverse news reports and documentaries",
+   "senses": [
+    "多样化的新闻和纪录片"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 论证：多样化的新闻和纪录片 → 接触不同观点 → 对社会问题有批判性的观点\ndiverse news reports and documentaries → exposure to multiple viewpoints → more critical perspectives on social issues"
+  },
+  {
+   "k": "exposure to multiple viewpoints",
+   "word": "exposure to multiple viewpoints",
+   "senses": [
+    "接触不同观点"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 论证：多样化的新闻和纪录片 → 接触不同观点 → 对社会问题有批判性的观点\ndiverse news reports and documentaries → exposure to multiple viewpoints → more critical perspectives on social issues",
+   "cues": [
+    "大众传媒对年轻人的影响 #101011 · 论证：diverse news reports and documentaries → _____ → more critical perspectives on social issues（接触不同观点）"
+   ]
+  },
+  {
+   "k": "a balanced view of cultural differences",
+   "word": "a balanced view of cultural differences",
+   "senses": [
+    "更好地理解文化差异"
+   ],
+   "topic": "大众传媒对年轻人的影响 #101011",
+   "note": "大众传媒对年轻人的影响 #101011 · 例子：观看国际新闻 → 更好地理解文化差异\nwatching international news → a balanced view of cultural differences",
+   "cues": [
+    "大众传媒对年轻人的影响 #101011 · 例子：watching international news → _____（更好地理解文化差异）"
+   ]
+  },
+  {
+   "k": "global warming should be a main study area in climate change",
+   "word": "global warming should be a main study area in climate change",
+   "senses": [
+    "研究气候变暖"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 观点：研究气候变暖"
+  },
+  {
+   "k": "global warming can lead to the reduction of biodiversity",
+   "word": "Global warming can lead to the reduction of biodiversity",
+   "senses": [
+    "生物多样性减少"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论点 1：生物多样性减少\n政府面临的最严重的问题是什么 #101055 · 论点 1：生物多样性减少"
+  },
+  {
+   "k": "the acceleration of climate warming",
+   "word": "the acceleration of climate warming",
+   "senses": [
+    "气候变暖的加速"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth\n政府面临的最严重的问题是什么 #101055 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth"
+  },
+  {
+   "k": "the disappearance of species habitats",
+   "word": "the disappearance of species habitats",
+   "senses": [
+    "物种栖息地的消失"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth\n政府面临的最严重的问题是什么 #101055 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 论证：the acceleration of climate warming → _____ → the loss of ecological balance on Earth（物种栖息地的消失）",
+    "政府面临的最严重的问题是什么 #101055 · 论证：the acceleration of climate warming → _____ → the loss of ecological balance on Earth（物种栖息地的消失）"
+   ]
+  },
+  {
+   "k": "the loss of ecological balance on earth",
+   "word": "the loss of ecological balance on Earth",
+   "senses": [
+    "地球生态平衡的丧失"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth\n政府面临的最严重的问题是什么 #101055 · 论证：气候变暖的加速 → 物种栖息地的消失 → 地球生态平衡的丧失\nthe acceleration of climate warming → the disappearance of species habitats → the loss of ecological balance on Earth",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 论证：the acceleration of climate warming → the disappearance of species habitats → _____（地球生态平衡的丧失）",
+    "政府面临的最严重的问题是什么 #101055 · 论证：the acceleration of climate warming → the disappearance of species habitats → _____（地球生态平衡的丧失）"
+   ]
+  },
+  {
+   "k": "frequent forest fires caused by global warming",
+   "word": "frequent forest fires caused by global warming",
+   "senses": [
+    "频繁的由气候变暖引发的森林火灾"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 例子：频繁的由气候变暖引发的森林火灾 → 物种灭绝速度和生态不可逆损害的加快\nfrequent forest fires caused by global warming → an acceleration of species extinction\n政府面临的最严重的问题是什么 #101055 · 例子：频繁的由气候变暖引发的森林火灾 → 物种灭绝速度和生态不可逆损害的加快\nfrequent forest fires caused by global warming → an acceleration of species extinction"
+  },
+  {
+   "k": "an acceleration of species extinction",
+   "word": "an acceleration of species extinction",
+   "senses": [
+    "物种灭绝速度和生态不可逆损害的加快"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 例子：频繁的由气候变暖引发的森林火灾 → 物种灭绝速度和生态不可逆损害的加快\nfrequent forest fires caused by global warming → an acceleration of species extinction\n政府面临的最严重的问题是什么 #101055 · 例子：频繁的由气候变暖引发的森林火灾 → 物种灭绝速度和生态不可逆损害的加快\nfrequent forest fires caused by global warming → an acceleration of species extinction",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 例子：frequent forest fires caused by global warming → _____（物种灭绝速度和生态不可逆损害的加快）",
+    "政府面临的最严重的问题是什么 #101055 · 例子：frequent forest fires caused by global warming → _____（物种灭绝速度和生态不可逆损害的加快）"
+   ]
+  },
+  {
+   "k": "global warming is directly linked to human survival",
+   "word": "Global warming is directly linked to human survival",
+   "senses": [
+    "人类生存"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论点 2：人类生存"
+  },
+  {
+   "k": "the intensification of global warming",
+   "word": "the intensification of global warming",
+   "senses": [
+    "全球变暖的加剧"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：全球变暖的加剧 → 农业产量不稳定 → 粮⻝和人类生命安全的威胁\nthe intensification of global warming → the instability of agricultural output → a threat to food and human life security"
+  },
+  {
+   "k": "the instability of agricultural output",
+   "word": "the instability of agricultural output",
+   "senses": [
+    "农业产量不稳定"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：全球变暖的加剧 → 农业产量不稳定 → 粮⻝和人类生命安全的威胁\nthe intensification of global warming → the instability of agricultural output → a threat to food and human life security",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 论证：the intensification of global warming → _____ → a threat to food and human life security（农业产量不稳定）"
+   ]
+  },
+  {
+   "k": "a threat to food and human life security",
+   "word": "a threat to food and human life security",
+   "senses": [
+    "粮⻝和人类生命安全的威胁"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 论证：全球变暖的加剧 → 农业产量不稳定 → 粮⻝和人类生命安全的威胁\nthe intensification of global warming → the instability of agricultural output → a threat to food and human life security",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 论证：the intensification of global warming → the instability of agricultural output → _____（粮⻝和人类生命安全的威胁）"
+   ]
+  },
+  {
+   "k": "extreme heat and drought",
+   "word": "extreme heat and drought",
+   "senses": [
+    "极端高温和干旱"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 例子：极端高温和干旱 → 农作物减产和饥饿人群的增加\nextreme heat and drought → a decline in crop yields and an increase in the hungry population"
+  },
+  {
+   "k": "a decline in crop yields and an increase in the hungry population",
+   "word": "a decline in crop yields and an increase in the hungry population",
+   "senses": [
+    "农作物减产和饥饿人群的增加"
+   ],
+   "topic": "研究气候变化的某方面 #101016",
+   "note": "研究气候变化的某方面 #101016 · 例子：极端高温和干旱 → 农作物减产和饥饿人群的增加\nextreme heat and drought → a decline in crop yields and an increase in the hungry population",
+   "cues": [
+    "研究气候变化的某方面 #101016 · 例子：extreme heat and drought → _____（农作物减产和饥饿人群的增加）"
+   ]
+  },
+  {
+   "k": "global warming is the most pressing issue for the inhabitants on our planet, but there are solutions to it",
+   "word": "global warming is the most pressing issue for the inhabitants on our planet, but there are solutions to it",
+   "senses": [
+    "最严重的问题是全球变暖,并且有解决办法"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 观点：最严重的问题是全球变暖,并且有解决办法"
+  },
+  {
+   "k": "people should take public transport to tackle global warming",
+   "word": "People should take public transport to tackle global warming",
+   "senses": [
+    "乘坐公共交通"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 论点 2：乘坐公共交通"
+  },
+  {
+   "k": "taking buses powered by electricity",
+   "word": "taking buses powered by electricity",
+   "senses": [
+    "乘坐由电力驱动的公交车"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 论证：乘坐由电力驱动的公交车 → 更少的化石燃料使用 → 更少的温室气体排放\ntaking buses powered by electricity → less fossil-fuel use → reduced greenhouse gas emissions"
+  },
+  {
+   "k": "less fossil-fuel use",
+   "word": "less fossil-fuel use",
+   "senses": [
+    "更少的化石燃料使用"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 论证：乘坐由电力驱动的公交车 → 更少的化石燃料使用 → 更少的温室气体排放\ntaking buses powered by electricity → less fossil-fuel use → reduced greenhouse gas emissions",
+   "cues": [
+    "政府面临的最严重的问题是什么 #101055 · 论证：taking buses powered by electricity → _____ → reduced greenhouse gas emissions（更少的化石燃料使用）"
+   ]
+  },
+  {
+   "k": "reduced greenhouse gas emissions",
+   "word": "reduced greenhouse gas emissions",
+   "senses": [
+    "更少的温室气体排放"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 论证：乘坐由电力驱动的公交车 → 更少的化石燃料使用 → 更少的温室气体排放\ntaking buses powered by electricity → less fossil-fuel use → reduced greenhouse gas emissions",
+   "cues": [
+    "政府面临的最严重的问题是什么 #101055 · 论证：taking buses powered by electricity → less fossil-fuel use → _____（更少的温室气体排放）"
+   ]
+  },
+  {
+   "k": "taking electric buses as a daily commuting mode",
+   "word": "taking electric buses as a daily commuting mode",
+   "senses": [
+    "电动公交作为通勤首选"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 例子：电动公交作为通勤首选 → 城市二氧化碳排放下降且极端高温的日子越来越少\ntaking electric buses as a daily commuting mode → lower urban carbon dioxide emissions and fewer days of extreme high temperature"
+  },
+  {
+   "k": "lower urban carbon dioxide emissions and fewer days of extreme high temperature",
+   "word": "lower urban carbon dioxide emissions and fewer days of extreme high temperature",
+   "senses": [
+    "城市二氧化碳排放下降且极端高温的日子越来越少"
+   ],
+   "topic": "政府面临的最严重的问题是什么 #101055",
+   "note": "政府面临的最严重的问题是什么 #101055 · 例子：电动公交作为通勤首选 → 城市二氧化碳排放下降且极端高温的日子越来越少\ntaking electric buses as a daily commuting mode → lower urban carbon dioxide emissions and fewer days of extreme high temperature",
+   "cues": [
+    "政府面临的最严重的问题是什么 #101055 · 例子：taking electric buses as a daily commuting mode → _____（城市二氧化碳排放下降且极端高温的日子越来越少）"
+   ]
+  },
+  {
+   "k": "governments should take responsibility for climate change",
+   "word": "governments should take responsibility for climate change",
+   "senses": [
+    "政府负责"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 观点：政府负责"
+  },
+  {
+   "k": "governments can promote the development of low-carbon technology",
+   "word": "Governments can promote the development of low-carbon technology",
+   "senses": [
+    "发展低碳科技"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论点 1：发展低碳科技"
+  },
+  {
+   "k": "launching clean-energy research projects",
+   "word": "launching clean-energy research projects",
+   "senses": [
+    "发起清洁能源研究课题"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：发起清洁能源研究课题 → 低碳技术增加创新 → 对传统燃料的依赖下降\nlaunching clean-energy research projects → faster innovation in low-carbon technology → lower reliance on fossil fuels"
+  },
+  {
+   "k": "faster innovation in low-carbon technology",
+   "word": "faster innovation in low-carbon technology",
+   "senses": [
+    "低碳技术增加创新"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：发起清洁能源研究课题 → 低碳技术增加创新 → 对传统燃料的依赖下降\nlaunching clean-energy research projects → faster innovation in low-carbon technology → lower reliance on fossil fuels",
+   "cues": [
+    "气候变化谁负责 #101012 · 论证：launching clean-energy research projects → _____ → lower reliance on fossil fuels（低碳技术增加创新）"
+   ]
+  },
+  {
+   "k": "lower reliance on fossil fuels",
+   "word": "lower reliance on fossil fuels",
+   "senses": [
+    "对传统燃料的依赖下降"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：发起清洁能源研究课题 → 低碳技术增加创新 → 对传统燃料的依赖下降\nlaunching clean-energy research projects → faster innovation in low-carbon technology → lower reliance on fossil fuels",
+   "cues": [
+    "气候变化谁负责 #101012 · 论证：launching clean-energy research projects → faster innovation in low-carbon technology → _____（对传统燃料的依赖下降）"
+   ]
+  },
+  {
+   "k": "governmental campaign for solar energy research",
+   "word": "governmental campaign for solar energy research",
+   "senses": [
+    "政府推广太阳能的研究"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 例子：政府推广太阳能的研究 → 更多家庭使用可再生电力\ngovernmental campaign for solar energy research → more households using renewable electricity"
+  },
+  {
+   "k": "more households using renewable electricity",
+   "word": "more households using renewable electricity",
+   "senses": [
+    "更多家庭使用可再生电力"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 例子：政府推广太阳能的研究 → 更多家庭使用可再生电力\ngovernmental campaign for solar energy research → more households using renewable electricity",
+   "cues": [
+    "气候变化谁负责 #101012 · 例子：governmental campaign for solar energy research → _____（更多家庭使用可再生电力）"
+   ]
+  },
+  {
+   "k": "governments can provide financial support to tackle climate change",
+   "word": "Governments can provide financial support to tackle climate change",
+   "senses": [
+    "财政支持"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论点 2：财政支持"
+  },
+  {
+   "k": "public climate funding",
+   "word": "public climate funding",
+   "senses": [
+    "公共气候资金"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：公共气候资金 → 低碳基础设施更加可负担 → 清洁方案得到广泛采用\npublic climate funding → more affordable low-carbon infrastructure → wider adoption of clean solutions"
+  },
+  {
+   "k": "more affordable low-carbon infrastructure",
+   "word": "more affordable low-carbon infrastructure",
+   "senses": [
+    "低碳基础设施更加可负担"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：公共气候资金 → 低碳基础设施更加可负担 → 清洁方案得到广泛采用\npublic climate funding → more affordable low-carbon infrastructure → wider adoption of clean solutions",
+   "cues": [
+    "气候变化谁负责 #101012 · 论证：public climate funding → _____ → wider adoption of clean solutions（低碳基础设施更加可负担）"
+   ]
+  },
+  {
+   "k": "wider adoption of clean solutions",
+   "word": "wider adoption of clean solutions",
+   "senses": [
+    "清洁方案得到广泛采用"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 论证：公共气候资金 → 低碳基础设施更加可负担 → 清洁方案得到广泛采用\npublic climate funding → more affordable low-carbon infrastructure → wider adoption of clean solutions",
+   "cues": [
+    "气候变化谁负责 #101012 · 论证：public climate funding → more affordable low-carbon infrastructure → _____（清洁方案得到广泛采用）"
+   ]
+  },
+  {
+   "k": "governmental funds for building public transport",
+   "word": "governmental funds for building public transport",
+   "senses": [
+    "政府资助公共交通建设"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 例子：政府资助公共交通建设 → 城市增加电动公交车\ngovernmental funds for building public transport → more electric buses in cities"
+  },
+  {
+   "k": "more electric buses in cities",
+   "word": "more electric buses in cities",
+   "senses": [
+    "城市增加电动公交车"
+   ],
+   "topic": "气候变化谁负责 #101012",
+   "note": "气候变化谁负责 #101012 · 例子：政府资助公共交通建设 → 城市增加电动公交车\ngovernmental funds for building public transport → more electric buses in cities",
+   "cues": [
+    "气候变化谁负责 #101012 · 例子：governmental funds for building public transport → _____（城市增加电动公交车）"
+   ]
+  },
+  {
+   "k": "i prefer living in the countryside",
+   "word": "I prefer living in the countryside",
+   "senses": [
+    "喜欢乡村生活"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 观点：喜欢乡村生活"
+  },
+  {
+   "k": "countryside life can provide residents with a healthy living environment",
+   "word": "Countryside life can provide residents with a healthy living environment",
+   "senses": [
+    "生存环境"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论点 1：生存环境"
+  },
+  {
+   "k": "the natural surroundings of rural areas",
+   "word": "the natural surroundings of rural areas",
+   "senses": [
+    "乡村的自然环境"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村的自然环境 → 污染和噪音的减少 → 身体健康的改善\nthe natural surroundings of rural areas → lower levels of pollution and noise → an improvement in physical well-being"
+  },
+  {
+   "k": "lower levels of pollution and noise",
+   "word": "lower levels of pollution and noise",
+   "senses": [
+    "污染和噪音的减少"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村的自然环境 → 污染和噪音的减少 → 身体健康的改善\nthe natural surroundings of rural areas → lower levels of pollution and noise → an improvement in physical well-being",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：the natural surroundings of rural areas → _____ → an improvement in physical well-being（污染和噪音的减少）"
+   ]
+  },
+  {
+   "k": "an improvement in physical well-being",
+   "word": "an improvement in physical well-being",
+   "senses": [
+    "身体健康的改善"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村的自然环境 → 污染和噪音的减少 → 身体健康的改善\nthe natural surroundings of rural areas → lower levels of pollution and noise → an improvement in physical well-being",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：the natural surroundings of rural areas → lower levels of pollution and noise → _____（身体健康的改善）"
+   ]
+  },
+  {
+   "k": "fresh air and green landscapes in suburbs",
+   "word": "fresh air and green landscapes in suburbs",
+   "senses": [
+    "郊区清新的空气和绿色景观"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：郊区清新的空气和绿色景观 → 人们的呼吸道疾病降低\nfresh air and green landscapes in suburbs → a reduction in respiratory diseases of people"
+  },
+  {
+   "k": "a reduction in respiratory diseases of people",
+   "word": "a reduction in respiratory diseases of people",
+   "senses": [
+    "人们的呼吸道疾病降低"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：郊区清新的空气和绿色景观 → 人们的呼吸道疾病降低\nfresh air and green landscapes in suburbs → a reduction in respiratory diseases of people",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：fresh air and green landscapes in suburbs → _____（人们的呼吸道疾病降低）"
+   ]
+  },
+  {
+   "k": "living in the countryside will lead to less mental stress",
+   "word": "Living in the countryside will lead to less mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论点 2：精神压力"
+  },
+  {
+   "k": "countryside life",
+   "word": "countryside life",
+   "senses": [
+    "乡村生活"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村生活 → 竞争和工作压力的减少 → 更少的心理压力\ncountryside life → lower levels of competition and work pressure → a decrease in psychological distress"
+  },
+  {
+   "k": "lower levels of competition and work pressure",
+   "word": "lower levels of competition and work pressure",
+   "senses": [
+    "竞争和工作压力的减少"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村生活 → 竞争和工作压力的减少 → 更少的心理压力\ncountryside life → lower levels of competition and work pressure → a decrease in psychological distress",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：countryside life → _____ → a decrease in psychological distress（竞争和工作压力的减少）"
+   ]
+  },
+  {
+   "k": "a decrease in psychological distress",
+   "word": "a decrease in psychological distress",
+   "senses": [
+    "更少的心理压力"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：乡村生活 → 竞争和工作压力的减少 → 更少的心理压力\ncountryside life → lower levels of competition and work pressure → a decrease in psychological distress\n兼顾工作与私人生活(重要性与成因)#101127 · 论证：更多个人和休闲时间 → 缓解工作压力的机会 → 更少的心理压力\nmore personal and leisure time → chances to relax the stress from work → a decrease in psychological distress\n电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：电视节目 → 工作后获得休息和恢复 → 更少的心理压力\nTV shows → a sense of rest and recovery after work → a decrease in psychological distress\n建筑设计对工作生活的影响 #101056 · 论证：建筑设计的优化 → 良好的通⻛和采光去放松情绪 → 更少的心理压力\nthe optimization of building design → good ventilation and lighting to ease emotions → a decrease in psychological distress",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 论证：countryside life → lower levels of competition and work pressure → _____（更少的心理压力）",
+    "兼顾工作与私人生活(重要性与成因)#101127 · 论证：more personal and leisure time → chances to relax the stress from work → _____（更少的心理压力）",
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：TV shows → a sense of rest and recovery after work → _____（更少的心理压力）",
+    "建筑设计对工作生活的影响 #101056 · 论证：the optimization of building design → good ventilation and lighting to ease emotions → _____（更少的心理压力）"
+   ]
+  },
+  {
+   "k": "low material desire of rural life",
+   "word": "low material desire of rural life",
+   "senses": [
+    "乡村的低物欲生活"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：乡村的低物欲生活 → 没有由攀比和竞争引发的心理压力\nlow material desire of rural life → zero mental stress caused by comparison and competition"
+  },
+  {
+   "k": "zero mental stress caused by comparison and competition",
+   "word": "zero mental stress caused by comparison and competition",
+   "senses": [
+    "没有由攀比和竞争引发的心理压力"
+   ],
+   "topic": "城市生活与乡村生活,你喜欢哪个? #101062",
+   "note": "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：乡村的低物欲生活 → 没有由攀比和竞争引发的心理压力\nlow material desire of rural life → zero mental stress caused by comparison and competition",
+   "cues": [
+    "城市生活与乡村生活,你喜欢哪个? #101062 · 例子：low material desire of rural life → _____（没有由攀比和竞争引发的心理压力）"
+   ]
+  },
+  {
+   "k": "it is getting harder for children to live and grow in the 21st century than in the past",
+   "word": "it is getting harder for children to live and grow in the 21st century than in the past",
+   "senses": [
+    "同意"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 观点：同意"
+  },
+  {
+   "k": "21st-century children face an unhealthy living environment",
+   "word": "21st-century children face an unhealthy living environment",
+   "senses": [
+    "生存环境"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论点 1：生存环境"
+  },
+  {
+   "k": "the industrial development in the 21st century",
+   "word": "the industrial development in the 21st century",
+   "senses": [
+    "21 世纪的工业发展"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的工业发展 → 汽车尾气和有害气体大量排放 → 身体健康的下降\nthe industrial development in the 21st century → massive emissions of vehicle exhaust and harmful gases → a decrease in physical well- being"
+  },
+  {
+   "k": "massive emissions of vehicle exhaust and harmful gases",
+   "word": "massive emissions of vehicle exhaust and harmful gases",
+   "senses": [
+    "汽车尾气和有害气体大量排放"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的工业发展 → 汽车尾气和有害气体大量排放 → 身体健康的下降\nthe industrial development in the 21st century → massive emissions of vehicle exhaust and harmful gases → a decrease in physical well- being",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 论证：the industrial development in the 21st century → _____ → a decrease in physical well- being（汽车尾气和有害气体大量排放）"
+   ]
+  },
+  {
+   "k": "a decrease in physical well- being",
+   "word": "a decrease in physical well- being",
+   "senses": [
+    "身体健康的下降"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的工业发展 → 汽车尾气和有害气体大量排放 → 身体健康的下降\nthe industrial development in the 21st century → massive emissions of vehicle exhaust and harmful gases → a decrease in physical well- being",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 论证：the industrial development in the 21st century → massive emissions of vehicle exhaust and harmful gases → _____（身体健康的下降）"
+   ]
+  },
+  {
+   "k": "severe air pollution since the 21st century",
+   "word": "severe air pollution since the 21st century",
+   "senses": [
+    "21 世纪以来的空气污染"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 例子：21 世纪以来的空气污染 → 儿童的呼吸道疾病增加\nsevere air pollution since the 21st century → an increase in respiratory diseases of children"
+  },
+  {
+   "k": "an increase in respiratory diseases of children",
+   "word": "an increase in respiratory diseases of children",
+   "senses": [
+    "儿童的呼吸道疾病增加"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 例子：21 世纪以来的空气污染 → 儿童的呼吸道疾病增加\nsevere air pollution since the 21st century → an increase in respiratory diseases of children",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 例子：severe air pollution since the 21st century → _____（儿童的呼吸道疾病增加）"
+   ]
+  },
+  {
+   "k": "life in the 21st century will lead to more mental stress",
+   "word": "Life in the 21st century will lead to more mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论点 2：精神压力"
+  },
+  {
+   "k": "the development of the internet in the 21st century",
+   "word": "the development of the Internet in the 21st century",
+   "senses": [
+    "21 世纪的网络发展"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的网络发展 → 社交媒体上的攀比⻛盛行 → 心理困扰的增加\nthe development of the Internet in the 21st century → the prevalence of comparison on social media → an increase in psychological distress"
+  },
+  {
+   "k": "the prevalence of comparison on social media",
+   "word": "the prevalence of comparison on social media",
+   "senses": [
+    "社交媒体上的攀比⻛盛行"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的网络发展 → 社交媒体上的攀比⻛盛行 → 心理困扰的增加\nthe development of the Internet in the 21st century → the prevalence of comparison on social media → an increase in psychological distress",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 论证：the development of the Internet in the 21st century → _____ → an increase in psychological distress（社交媒体上的攀比⻛盛行）"
+   ]
+  },
+  {
+   "k": "an increase in psychological distress",
+   "word": "an increase in psychological distress",
+   "senses": [
+    "心理困扰的增加"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 论证：21 世纪的网络发展 → 社交媒体上的攀比⻛盛行 → 心理困扰的增加\nthe development of the Internet in the 21st century → the prevalence of comparison on social media → an increase in psychological distress\n兼顾工作和私人生活(普遍性与后果)#101126 · 论证：没时间给私人生活 → 长期焦虑压抑 → 心理困扰的增加\nlittle time for personal life → fewer chances to relieve pressure from work → an increase in psychological distress\n名人是否要放弃隐私 #101134 · 论证：将私生活暴露给媒体 → 一直维持紧绷的生活状态 → 心理困扰的增加\nthe exposure of private life to the media → the state of a tense lifestyle for a long time → an increase in psychological distress",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 论证：the development of the Internet in the 21st century → the prevalence of comparison on social media → _____（心理困扰的增加）",
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：little time for personal life → fewer chances to relieve pressure from work → _____（心理困扰的增加）",
+    "名人是否要放弃隐私 #101134 · 论证：the exposure of private life to the media → the state of a tense lifestyle for a long time → _____（心理困扰的增加）"
+   ]
+  },
+  {
+   "k": "the online social life of today’s teenagers",
+   "word": "the online social life of today’s teenagers",
+   "senses": [
+    "现在青少年的网络社交"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 例子：现在青少年的网络社交 → 由攀比和竞争引发的心理压力的攀升\nthe online social life of today’s teenagers → huge mental stress caused by comparison and competition"
+  },
+  {
+   "k": "huge mental stress caused by comparison and competition",
+   "word": "huge mental stress caused by comparison and competition",
+   "senses": [
+    "由攀比和竞争引发的心理压力的攀升"
+   ],
+   "topic": "21 世纪的孩子越来越难 #101139",
+   "note": "21 世纪的孩子越来越难 #101139 · 例子：现在青少年的网络社交 → 由攀比和竞争引发的心理压力的攀升\nthe online social life of today’s teenagers → huge mental stress caused by comparison and competition",
+   "cues": [
+    "21 世纪的孩子越来越难 #101139 · 例子：the online social life of today’s teenagers → _____（由攀比和竞争引发的心理压力的攀升）"
+   ]
+  },
+  {
+   "k": "the problem is extremely widespread in modern cities and this shortage of time will cause problems",
+   "word": "the problem is extremely widespread in modern cities and this shortage of time will cause problems",
+   "senses": [
+    "都市中很普遍,并且有后果"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 观点：都市中很普遍,并且有后果"
+  },
+  {
+   "k": "high living expenses make the imbalance problem widespread in modern cities",
+   "word": "High living expenses make the imbalance problem widespread in modern cities",
+   "senses": [
+    "生活成本"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论点 1：生活成本"
+  },
+  {
+   "k": "high living costs",
+   "word": "high living costs",
+   "senses": [
+    "高生活成本"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life\n兼顾工作与私人生活(重要性与成因)#101127 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life"
+  },
+  {
+   "k": "more work shifts to earn money",
+   "word": "more work shifts to earn money",
+   "senses": [
+    "为赚取收入而增加工作班次"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life\n兼顾工作与私人生活(重要性与成因)#101127 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life",
+   "cues": [
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：high living costs → _____ → less time for personal life（为赚取收入而增加工作班次）",
+    "兼顾工作与私人生活(重要性与成因)#101127 · 论证：high living costs → _____ → less time for personal life（为赚取收入而增加工作班次）"
+   ]
+  },
+  {
+   "k": "less time for personal life",
+   "word": "less time for personal life",
+   "senses": [
+    "个人生活时间减少"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life\n兼顾工作与私人生活(重要性与成因)#101127 · 论证：高生活成本 → 为赚取收入而增加工作班次 → 个人生活时间减少\nhigh living costs → more work shifts to earn money → less time for personal life",
+   "cues": [
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：high living costs → more work shifts to earn money → _____（个人生活时间减少）",
+    "兼顾工作与私人生活(重要性与成因)#101127 · 论证：high living costs → more work shifts to earn money → _____（个人生活时间减少）"
+   ]
+  },
+  {
+   "k": "high home loans in large cities",
+   "word": "high home loans in large cities",
+   "senses": [
+    "大城市的高房贷"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：大城市的高房贷 → 下班后再去跑 Uber\nhigh home loans in large cities → Uber driving after office hours"
+  },
+  {
+   "k": "uber driving after office hours",
+   "word": "Uber driving after office hours",
+   "senses": [
+    "下班后再去跑 Uber"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：大城市的高房贷 → 下班后再去跑 Uber\nhigh home loans in large cities → Uber driving after office hours\n兼顾工作与私人生活(重要性与成因)#101127 · 例子：大城市的高生活成本 → 下班后再去跑 Uber\nhigh home loans in modern cities → Uber driving after office hours",
+   "cues": [
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：high home loans in large cities → _____（下班后再去跑 Uber）",
+    "兼顾工作与私人生活(重要性与成因)#101127 · 例子：high home loans in modern cities → _____（下班后再去跑 Uber）"
+   ]
+  },
+  {
+   "k": "the problem of work–life balance will lead to mental stress",
+   "word": "The problem of work–life balance will lead to mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论点 2：精神压力"
+  },
+  {
+   "k": "little time for personal life",
+   "word": "little time for personal life",
+   "senses": [
+    "没时间给私人生活"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：没时间给私人生活 → 长期焦虑压抑 → 心理困扰的增加\nlittle time for personal life → fewer chances to relieve pressure from work → an increase in psychological distress"
+  },
+  {
+   "k": "fewer chances to relieve pressure from work",
+   "word": "fewer chances to relieve pressure from work",
+   "senses": [
+    "长期焦虑压抑"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：没时间给私人生活 → 长期焦虑压抑 → 心理困扰的增加\nlittle time for personal life → fewer chances to relieve pressure from work → an increase in psychological distress",
+   "cues": [
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 论证：little time for personal life → _____ → an increase in psychological distress（长期焦虑压抑）"
+   ]
+  },
+  {
+   "k": "less leisure time to do exercise or catch up with friends",
+   "word": "less leisure time to do exercise or catch up with friends",
+   "senses": [
+    "休闲时间减少"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：休闲时间减少 → 严重的抑郁症\nless leisure time to do exercise or catch up with friends → serious depression"
+  },
+  {
+   "k": "serious depression",
+   "word": "serious depression",
+   "senses": [
+    "严重的抑郁症"
+   ],
+   "topic": "兼顾工作和私人生活(普遍性与后果)#101126",
+   "note": "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：休闲时间减少 → 严重的抑郁症\nless leisure time to do exercise or catch up with friends → serious depression\n名人是否要放弃隐私 #101134 · 例子：狗仔队的跟踪偷拍 → 严重的抑郁症\nthe pursuit of celebrities by paparazzi → serious depression",
+   "cues": [
+    "兼顾工作和私人生活(普遍性与后果)#101126 · 例子：less leisure time to do exercise or catch up with friends → _____（严重的抑郁症）",
+    "名人是否要放弃隐私 #101134 · 例子：the pursuit of celebrities by paparazzi → _____（严重的抑郁症）"
+   ]
+  },
+  {
+   "k": "the balance between work and life is very important but people find it hard to achieve",
+   "word": "the balance between work and life is very important but people find it hard to achieve",
+   "senses": [
+    "很重要,并且难以实现"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 观点：很重要,并且难以实现"
+  },
+  {
+   "k": "the work–life balance will lead to less mental stress",
+   "word": "The work–life balance will lead to less mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 论点 1：精神压力"
+  },
+  {
+   "k": "more personal and leisure time",
+   "word": "more personal and leisure time",
+   "senses": [
+    "更多个人和休闲时间"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 论证：更多个人和休闲时间 → 缓解工作压力的机会 → 更少的心理压力\nmore personal and leisure time → chances to relax the stress from work → a decrease in psychological distress"
+  },
+  {
+   "k": "chances to relax the stress from work",
+   "word": "chances to relax the stress from work",
+   "senses": [
+    "缓解工作压力的机会"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 论证：更多个人和休闲时间 → 缓解工作压力的机会 → 更少的心理压力\nmore personal and leisure time → chances to relax the stress from work → a decrease in psychological distress",
+   "cues": [
+    "兼顾工作与私人生活(重要性与成因)#101127 · 论证：more personal and leisure time → _____ → a decrease in psychological distress（缓解工作压力的机会）"
+   ]
+  },
+  {
+   "k": "the balance between work and personal time",
+   "word": "the balance between work and personal time",
+   "senses": [
+    "工作生活平衡"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 例子：工作生活平衡 → 严重抑郁症的概率降低\nthe balance between work and personal time → lower risk of serious depression"
+  },
+  {
+   "k": "lower risk of serious depression",
+   "word": "lower risk of serious depression",
+   "senses": [
+    "严重抑郁症的概率降低"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 例子：工作生活平衡 → 严重抑郁症的概率降低\nthe balance between work and personal time → lower risk of serious depression\n电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：睡前观看自然纪录片 → 严重抑郁症的概率降低\nwatching a nature documentary before bedtime → lower risk of serious depression\n建筑设计对工作生活的影响 #101056 · 例子：大窗户的设计带来很多新鲜空气 → 严重抑郁症的概率降低\nenough fresh air brought by buildings with big windows → lower risk of serious depression",
+   "cues": [
+    "兼顾工作与私人生活(重要性与成因)#101127 · 例子：the balance between work and personal time → _____（严重抑郁症的概率降低）",
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：watching a nature documentary before bedtime → _____（严重抑郁症的概率降低）",
+    "建筑设计对工作生活的影响 #101056 · 例子：enough fresh air brought by buildings with big windows → _____（严重抑郁症的概率降低）"
+   ]
+  },
+  {
+   "k": "high living expenses make it hard for people to achieve a balance between work and life",
+   "word": "High living expenses make it hard for people to achieve a balance between work and life",
+   "senses": [
+    "生活成本"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 论点 2：生活成本"
+  },
+  {
+   "k": "high home loans in modern cities",
+   "word": "high home loans in modern cities",
+   "senses": [
+    "大城市的高生活成本"
+   ],
+   "topic": "兼顾工作与私人生活(重要性与成因)#101127",
+   "note": "兼顾工作与私人生活(重要性与成因)#101127 · 例子：大城市的高生活成本 → 下班后再去跑 Uber\nhigh home loans in modern cities → Uber driving after office hours"
+  },
+  {
+   "k": "television can offer relaxation and companionship",
+   "word": "television can offer relaxation and companionship",
+   "senses": [
+    "电视能帮助放松、提供陪伴"
+   ],
+   "topic": "电视功能 #101013",
+   "note": "电视功能 #101013 · 观点"
+  },
+  {
+   "k": "television helps people to relax and can also be seen as a companion for the lonely",
+   "word": "television helps people to relax and can also be seen as a companion for the lonely",
+   "senses": [
+    "既可放松,也可陪伴"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 观点：既可放松,也可陪伴"
+  },
+  {
+   "k": "watching television can lead to less mental stress",
+   "word": "Watching television can lead to less mental stress",
+   "senses": [
+    "减少精神压力"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论点 1：减少精神压力"
+  },
+  {
+   "k": "tv shows",
+   "word": "TV shows",
+   "senses": [
+    "电视节目"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：电视节目 → 工作后获得休息和恢复 → 更少的心理压力\nTV shows → a sense of rest and recovery after work → a decrease in psychological distress"
+  },
+  {
+   "k": "a sense of rest and recovery after work",
+   "word": "a sense of rest and recovery after work",
+   "senses": [
+    "工作后获得休息和恢复"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：电视节目 → 工作后获得休息和恢复 → 更少的心理压力\nTV shows → a sense of rest and recovery after work → a decrease in psychological distress",
+   "cues": [
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：TV shows → _____ → a decrease in psychological distress（工作后获得休息和恢复）"
+   ]
+  },
+  {
+   "k": "watching a nature documentary before bedtime",
+   "word": "watching a nature documentary before bedtime",
+   "senses": [
+    "睡前观看自然纪录片"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：睡前观看自然纪录片 → 严重抑郁症的概率降低\nwatching a nature documentary before bedtime → lower risk of serious depression"
+  },
+  {
+   "k": "television can reduce feelings of loneliness",
+   "word": "Television can reduce feelings of loneliness",
+   "senses": [
+    "减少孤独感"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论点 2：减少孤独感"
+  },
+  {
+   "k": "regular voices and familiar presenters",
+   "word": "regular voices and familiar presenters",
+   "senses": [
+    "经常出现的声音和熟悉的主持人"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：经常出现的声音和熟悉的主持人 → 产生身临其境的感觉 → 孤独感降低\nregular voices and familiar presenters → a sense of social presence → reduced feelings of loneliness"
+  },
+  {
+   "k": "a sense of social presence",
+   "word": "a sense of social presence",
+   "senses": [
+    "产生身临其境的感觉"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：经常出现的声音和熟悉的主持人 → 产生身临其境的感觉 → 孤独感降低\nregular voices and familiar presenters → a sense of social presence → reduced feelings of loneliness",
+   "cues": [
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：regular voices and familiar presenters → _____ → reduced feelings of loneliness（产生身临其境的感觉）"
+   ]
+  },
+  {
+   "k": "reduced feelings of loneliness",
+   "word": "reduced feelings of loneliness",
+   "senses": [
+    "孤独感降低"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：经常出现的声音和熟悉的主持人 → 产生身临其境的感觉 → 孤独感降低\nregular voices and familiar presenters → a sense of social presence → reduced feelings of loneliness",
+   "cues": [
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 论证：regular voices and familiar presenters → a sense of social presence → _____（孤独感降低）"
+   ]
+  },
+  {
+   "k": "watching a daily talk show",
+   "word": "watching a daily talk show",
+   "senses": [
+    "每天观看谈话节目"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：每天观看谈话节目 → 从熟悉的主持人身上获得情感支持\nwatching a daily talk show → emotional support from familiar hosts"
+  },
+  {
+   "k": "emotional support from familiar hosts",
+   "word": "emotional support from familiar hosts",
+   "senses": [
+    "从熟悉的主持人身上获得情感支持"
+   ],
+   "topic": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130",
+   "note": "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：每天观看谈话节目 → 从熟悉的主持人身上获得情感支持\nwatching a daily talk show → emotional support from familiar hosts",
+   "cues": [
+    "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130 · 例子：watching a daily talk show → _____（从熟悉的主持人身上获得情感支持）"
+   ]
+  },
+  {
+   "k": "the design of buildings can affect, either positively or negatively, where people work and live",
+   "word": "the design of buildings can affect, either positively or negatively, where people work and live",
+   "senses": [
+    "建筑设计会对工作和生活造成影响"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 观点：建筑设计会对工作和生活造成影响"
+  },
+  {
+   "k": "good building design can lead to less mental stress",
+   "word": "Good building design can lead to less mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论点 1：精神压力"
+  },
+  {
+   "k": "the optimization of building design",
+   "word": "the optimization of building design",
+   "senses": [
+    "建筑设计的优化"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论证：建筑设计的优化 → 良好的通⻛和采光去放松情绪 → 更少的心理压力\nthe optimization of building design → good ventilation and lighting to ease emotions → a decrease in psychological distress"
+  },
+  {
+   "k": "good ventilation and lighting to ease emotions",
+   "word": "good ventilation and lighting to ease emotions",
+   "senses": [
+    "良好的通⻛和采光去放松情绪"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论证：建筑设计的优化 → 良好的通⻛和采光去放松情绪 → 更少的心理压力\nthe optimization of building design → good ventilation and lighting to ease emotions → a decrease in psychological distress",
+   "cues": [
+    "建筑设计对工作生活的影响 #101056 · 论证：the optimization of building design → _____ → a decrease in psychological distress（良好的通⻛和采光去放松情绪）"
+   ]
+  },
+  {
+   "k": "enough fresh air brought by buildings with big windows",
+   "word": "enough fresh air brought by buildings with big windows",
+   "senses": [
+    "大窗户的设计带来很多新鲜空气"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 例子：大窗户的设计带来很多新鲜空气 → 严重抑郁症的概率降低\nenough fresh air brought by buildings with big windows → lower risk of serious depression"
+  },
+  {
+   "k": "inefficient architectural design can weaken employees’ work motivation",
+   "word": "Inefficient architectural design can weaken employees’ work motivation",
+   "senses": [
+    "降低员工工作积极性"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论点 2：降低员工工作积极性"
+  },
+  {
+   "k": "the development of high-density buildings",
+   "word": "the development of high-density buildings",
+   "senses": [
+    "高密度建筑的开发"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论证：高密度建筑的开发 → 花长时间等电梯 → 更低的工作满意度\nthe development of high-density buildings → long time spent waiting for lifts → lower job satisfaction"
+  },
+  {
+   "k": "long time spent waiting for lifts",
+   "word": "long time spent waiting for lifts",
+   "senses": [
+    "花长时间等电梯"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 论证：高密度建筑的开发 → 花长时间等电梯 → 更低的工作满意度\nthe development of high-density buildings → long time spent waiting for lifts → lower job satisfaction",
+   "cues": [
+    "建筑设计对工作生活的影响 #101056 · 论证：the development of high-density buildings → _____ → lower job satisfaction（花长时间等电梯）"
+   ]
+  },
+  {
+   "k": "working in a high-rise office building",
+   "word": "working in a high-rise office building",
+   "senses": [
+    "在一个高层写字楼工作"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 例子：在一个高层写字楼工作 → 追求高工作效率的员工的忠诚度下降\nworking in a high-rise office building → lower job loyalty for employees who seek a high-efficiency working environment"
+  },
+  {
+   "k": "lower job loyalty for employees who seek a high-efficiency working environment",
+   "word": "lower job loyalty for employees who seek a high-efficiency working environment",
+   "senses": [
+    "追求高工作效率的员工的忠诚度下降"
+   ],
+   "topic": "建筑设计对工作生活的影响 #101056",
+   "note": "建筑设计对工作生活的影响 #101056 · 例子：在一个高层写字楼工作 → 追求高工作效率的员工的忠诚度下降\nworking in a high-rise office building → lower job loyalty for employees who seek a high-efficiency working environment",
+   "cues": [
+    "建筑设计对工作生活的影响 #101056 · 例子：working in a high-rise office building → _____（追求高工作效率的员工的忠诚度下降）"
+   ]
+  },
+  {
+   "k": "people who are famous entertainers or sportspeople should not give up the right to privacy",
+   "word": "people who are famous entertainers or sportspeople should not give up the right to privacy",
+   "senses": [
+    "名人不应放弃隐私"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 观点：名人不应放弃隐私"
+  },
+  {
+   "k": "celebrities who give up their right to privacy can lead to more mental stress",
+   "word": "Celebrities who give up their right to privacy can lead to more mental stress",
+   "senses": [
+    "精神压力"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论点 1：精神压力"
+  },
+  {
+   "k": "the exposure of private life to the media",
+   "word": "the exposure of private life to the media",
+   "senses": [
+    "将私生活暴露给媒体"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论证：将私生活暴露给媒体 → 一直维持紧绷的生活状态 → 心理困扰的增加\nthe exposure of private life to the media → the state of a tense lifestyle for a long time → an increase in psychological distress"
+  },
+  {
+   "k": "the state of a tense lifestyle for a long time",
+   "word": "the state of a tense lifestyle for a long time",
+   "senses": [
+    "一直维持紧绷的生活状态"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论证：将私生活暴露给媒体 → 一直维持紧绷的生活状态 → 心理困扰的增加\nthe exposure of private life to the media → the state of a tense lifestyle for a long time → an increase in psychological distress",
+   "cues": [
+    "名人是否要放弃隐私 #101134 · 论证：the exposure of private life to the media → _____ → an increase in psychological distress（一直维持紧绷的生活状态）"
+   ]
+  },
+  {
+   "k": "the pursuit of celebrities by paparazzi",
+   "word": "the pursuit of celebrities by paparazzi",
+   "senses": [
+    "狗仔队的跟踪偷拍"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 例子：狗仔队的跟踪偷拍 → 严重的抑郁症\nthe pursuit of celebrities by paparazzi → serious depression"
+  },
+  {
+   "k": "famous individuals giving up the right to privacy can cause safety risks",
+   "word": "Famous individuals giving up the right to privacy can cause safety risks",
+   "senses": [
+    "安全问题"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论点 2：安全问题"
+  },
+  {
+   "k": "exposure of personal privacy",
+   "word": "exposure of personal privacy",
+   "senses": [
+    "个人隐私泄露"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论证：个人隐私泄露 → 跟踪与骚扰 → 人身和财产安全受到威胁\nexposure of personal privacy → stalking and harassment → the threat to personal safety and property security"
+  },
+  {
+   "k": "stalking and harassment",
+   "word": "stalking and harassment",
+   "senses": [
+    "跟踪与骚扰"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论证：个人隐私泄露 → 跟踪与骚扰 → 人身和财产安全受到威胁\nexposure of personal privacy → stalking and harassment → the threat to personal safety and property security",
+   "cues": [
+    "名人是否要放弃隐私 #101134 · 论证：exposure of personal privacy → _____ → the threat to personal safety and property security（跟踪与骚扰）"
+   ]
+  },
+  {
+   "k": "the threat to personal safety and property security",
+   "word": "the threat to personal safety and property security",
+   "senses": [
+    "人身和财产安全受到威胁"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 论证：个人隐私泄露 → 跟踪与骚扰 → 人身和财产安全受到威胁\nexposure of personal privacy → stalking and harassment → the threat to personal safety and property security",
+   "cues": [
+    "名人是否要放弃隐私 #101134 · 论证：exposure of personal privacy → stalking and harassment → _____（人身和财产安全受到威胁）"
+   ]
+  },
+  {
+   "k": "giving up personal privacy",
+   "word": "giving up personal privacy",
+   "senses": [
+    "放弃个人隐私"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 例子：放弃个人隐私 → 更高⻛险遭到抢劫或绑架\ngiving up personal privacy → a higher risk of being robbed or kidnapped"
+  },
+  {
+   "k": "a higher risk of being robbed or kidnapped",
+   "word": "a higher risk of being robbed or kidnapped",
+   "senses": [
+    "更高⻛险遭到抢劫或绑架"
+   ],
+   "topic": "名人是否要放弃隐私 #101134",
+   "note": "名人是否要放弃隐私 #101134 · 例子：放弃个人隐私 → 更高⻛险遭到抢劫或绑架\ngiving up personal privacy → a higher risk of being robbed or kidnapped",
+   "cues": [
+    "名人是否要放弃隐私 #101134 · 例子：giving up personal privacy → _____（更高⻛险遭到抢劫或绑架）"
+   ]
+  },
+  {
+   "k": "people will work fewer hours at their jobs",
+   "word": "people will work fewer hours at their jobs",
+   "senses": [
+    "未来人们工作时间会更短"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 观点：未来人们工作时间会更短"
+  },
+  {
+   "k": "the advancement of technology can improve working efficiency",
+   "word": "The advancement of technology can improve working efficiency",
+   "senses": [
+    "科技发展"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论点 1：科技发展"
+  },
+  {
+   "k": "internet and ai development",
+   "word": "Internet and AI development",
+   "senses": [
+    "互联网和人工智能的发展"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：互联网和人工智能的发展 → 办公自动化的应用 → 工作生产力提升\nInternet and AI development → the application of office automation tools → the improvement of work productivity\n兼顾工作和学习 #101044 · 论证：互联网和人工智能的发展 → 在线教育和工作的应用 → 学习和工作的生产力提升\nInternet and AI development → the application of online education and work tools → the improvement of work and study productivity"
+  },
+  {
+   "k": "the application of office automation tools",
+   "word": "the application of office automation tools",
+   "senses": [
+    "办公自动化的应用"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：互联网和人工智能的发展 → 办公自动化的应用 → 工作生产力提升\nInternet and AI development → the application of office automation tools → the improvement of work productivity",
+   "cues": [
+    "未来人们工时会减少 #101135 · 论证：Internet and AI development → _____ → the improvement of work productivity（办公自动化的应用）"
+   ]
+  },
+  {
+   "k": "the improvement of work productivity",
+   "word": "the improvement of work productivity",
+   "senses": [
+    "工作生产力提升"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：互联网和人工智能的发展 → 办公自动化的应用 → 工作生产力提升\nInternet and AI development → the application of office automation tools → the improvement of work productivity",
+   "cues": [
+    "未来人们工时会减少 #101135 · 论证：Internet and AI development → the application of office automation tools → _____（工作生产力提升）"
+   ]
+  },
+  {
+   "k": "automation and artificial intelligence",
+   "word": "automation and artificial intelligence",
+   "senses": [
+    "自动化与人工智能"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 例子：自动化与人工智能 → 重复性工作完成得很快\nautomation and artificial intelligence → the quick completion of repetitive tasks\n兼顾工作和学习 #101044 · 例子：自动化与人工智能 → 快速同时完成工作和学习任务\nautomation and artificial intelligence → the quick completion of work and study tasks at the same time"
+  },
+  {
+   "k": "the quick completion of repetitive tasks",
+   "word": "the quick completion of repetitive tasks",
+   "senses": [
+    "重复性工作完成得很快"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 例子：自动化与人工智能 → 重复性工作完成得很快\nautomation and artificial intelligence → the quick completion of repetitive tasks",
+   "cues": [
+    "未来人们工时会减少 #101135 · 例子：automation and artificial intelligence → _____（重复性工作完成得很快）"
+   ]
+  },
+  {
+   "k": "flexible working systems can promote fewer working hours",
+   "word": "Flexible working systems can promote fewer working hours",
+   "senses": [
+    "灵活的工作安排"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论点 2：灵活的工作安排"
+  },
+  {
+   "k": "working from home and taking part-time jobs",
+   "word": "working from home and taking part-time jobs",
+   "senses": [
+    "远程办公和兼职工作"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 有效工作时间的优化\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → the optimization of effective working hours\n兼顾工作和学习 #101044 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 学习与工作兼顾可行性的提高\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → an improvement in the feasibility of combining study and work"
+  },
+  {
+   "k": "the flexible adjustment of working hours based on self-needs",
+   "word": "the flexible adjustment of working hours based on self-needs",
+   "senses": [
+    "根据自身需求灵活控制工作时长"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 有效工作时间的优化\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → the optimization of effective working hours\n兼顾工作和学习 #101044 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 学习与工作兼顾可行性的提高\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → an improvement in the feasibility of combining study and work",
+   "cues": [
+    "未来人们工时会减少 #101135 · 论证：working from home and taking part-time jobs → _____ → the optimization of effective working hours（根据自身需求灵活控制工作时长）",
+    "兼顾工作和学习 #101044 · 论证：working from home and taking part-time jobs → _____ → an improvement in the feasibility of combining study and work（根据自身需求灵活控制工作时长）"
+   ]
+  },
+  {
+   "k": "the optimization of effective working hours",
+   "word": "the optimization of effective working hours",
+   "senses": [
+    "有效工作时间的优化"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 有效工作时间的优化\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → the optimization of effective working hours",
+   "cues": [
+    "未来人们工时会减少 #101135 · 论证：working from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → _____（有效工作时间的优化）"
+   ]
+  },
+  {
+   "k": "the widespread adoption of remote work",
+   "word": "the widespread adoption of remote work",
+   "senses": [
+    "远程办公的普及"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 例子：远程办公的普及 → 员工可自由支配时间的增加\nthe widespread adoption of remote work → an increase in employees' freely disposable time\n兼顾工作和学习 #101044 · 例子：远程办公的普及 → 学生同时安排工作和学习\nthe widespread adoption of remote work → the management of study and work tasks at the same time"
+  },
+  {
+   "k": "an increase in employees' freely disposable time",
+   "word": "an increase in employees' freely disposable time",
+   "senses": [
+    "员工可自由支配时间的增加"
+   ],
+   "topic": "未来人们工时会减少 #101135",
+   "note": "未来人们工时会减少 #101135 · 例子：远程办公的普及 → 员工可自由支配时间的增加\nthe widespread adoption of remote work → an increase in employees' freely disposable time",
+   "cues": [
+    "未来人们工时会减少 #101135 · 例子：the widespread adoption of remote work → _____（员工可自由支配时间的增加）"
+   ]
+  },
+  {
+   "k": "it is realistic to combine learning and employment at the same time in our life today",
+   "word": "it is realistic to combine learning and employment at the same time in our life today",
+   "senses": [
+    "兼顾工作和学习是现实的"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 观点：兼顾工作和学习是现实的"
+  },
+  {
+   "k": "the advancement of technology can combine work and study",
+   "word": "The advancement of technology can combine work and study",
+   "senses": [
+    "科技发展"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 论点 1：科技发展"
+  },
+  {
+   "k": "the application of online education and work tools",
+   "word": "the application of online education and work tools",
+   "senses": [
+    "在线教育和工作的应用"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 论证：互联网和人工智能的发展 → 在线教育和工作的应用 → 学习和工作的生产力提升\nInternet and AI development → the application of online education and work tools → the improvement of work and study productivity",
+   "cues": [
+    "兼顾工作和学习 #101044 · 论证：Internet and AI development → _____ → the improvement of work and study productivity（在线教育和工作的应用）"
+   ]
+  },
+  {
+   "k": "the improvement of work and study productivity",
+   "word": "the improvement of work and study productivity",
+   "senses": [
+    "学习和工作的生产力提升"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 论证：互联网和人工智能的发展 → 在线教育和工作的应用 → 学习和工作的生产力提升\nInternet and AI development → the application of online education and work tools → the improvement of work and study productivity",
+   "cues": [
+    "兼顾工作和学习 #101044 · 论证：Internet and AI development → the application of online education and work tools → _____（学习和工作的生产力提升）"
+   ]
+  },
+  {
+   "k": "the quick completion of work and study tasks at the same time",
+   "word": "the quick completion of work and study tasks at the same time",
+   "senses": [
+    "快速同时完成工作和学习任务"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 例子：自动化与人工智能 → 快速同时完成工作和学习任务\nautomation and artificial intelligence → the quick completion of work and study tasks at the same time",
+   "cues": [
+    "兼顾工作和学习 #101044 · 例子：automation and artificial intelligence → _____（快速同时完成工作和学习任务）"
+   ]
+  },
+  {
+   "k": "flexible working systems can promote the realization of a study–work combination",
+   "word": "Flexible working systems can promote the realization of a study–work combination",
+   "senses": [
+    "灵活工作制度"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 论点 2：灵活工作制度"
+  },
+  {
+   "k": "an improvement in the feasibility of combining study and work",
+   "word": "an improvement in the feasibility of combining study and work",
+   "senses": [
+    "学习与工作兼顾可行性的提高"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 论证：远程办公和兼职工作 → 根据自身需求灵活控制工作时长 → 学习与工作兼顾可行性的提高\nworking from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → an improvement in the feasibility of combining study and work",
+   "cues": [
+    "兼顾工作和学习 #101044 · 论证：working from home and taking part-time jobs → the flexible adjustment of working hours based on self-needs → _____（学习与工作兼顾可行性的提高）"
+   ]
+  },
+  {
+   "k": "the management of study and work tasks at the same time",
+   "word": "the management of study and work tasks at the same time",
+   "senses": [
+    "学生同时安排工作和学习"
+   ],
+   "topic": "兼顾工作和学习 #101044",
+   "note": "兼顾工作和学习 #101044 · 例子：远程办公的普及 → 学生同时安排工作和学习\nthe widespread adoption of remote work → the management of study and work tasks at the same time",
+   "cues": [
+    "兼顾工作和学习 #101044 · 例子：the widespread adoption of remote work → _____（学生同时安排工作和学习）"
+   ]
+  },
+  {
+   "k": "the formal written examination is not a valid method to assess students’ learning",
+   "word": "the formal written examination is not a valid method to assess students’ learning",
+   "senses": [
+    "不是有效方法"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 观点：不是有效方法"
+  },
+  {
+   "k": "a formal written exam cannot evaluate students’ practical skills",
+   "word": "A formal written exam cannot evaluate students’ practical skills",
+   "senses": [
+    "实践技能"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论点 1：实践技能"
+  },
+  {
+   "k": "written tests",
+   "word": "written tests",
+   "senses": [
+    "书面考试"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：书面考试 → 缺少动手实践任务 → 对实践能力的观察不完整\nwritten tests → the absence of hands-on tasks → an incomplete observation of practical competence"
+  },
+  {
+   "k": "the absence of hands-on tasks",
+   "word": "the absence of hands-on tasks",
+   "senses": [
+    "缺少动手实践任务"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：书面考试 → 缺少动手实践任务 → 对实践能力的观察不完整\nwritten tests → the absence of hands-on tasks → an incomplete observation of practical competence",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 论证：written tests → _____ → an incomplete observation of practical competence（缺少动手实践任务）"
+   ]
+  },
+  {
+   "k": "an incomplete observation of practical competence",
+   "word": "an incomplete observation of practical competence",
+   "senses": [
+    "对实践能力的观察不完整"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：书面考试 → 缺少动手实践任务 → 对实践能力的观察不完整\nwritten tests → the absence of hands-on tasks → an incomplete observation of practical competence",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 论证：written tests → the absence of hands-on tasks → _____（对实践能力的观察不完整）"
+   ]
+  },
+  {
+   "k": "the absence of experiments, presentations and group projects in a written test",
+   "word": "the absence of experiments, presentations and group projects in a written test",
+   "senses": [
+    "书面考试缺少实验、演讲和小组项目"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 例子：书面考试缺少实验、演讲和小组项目 → 对团队合作和问题解决能力的不完整评估\nthe absence of experiments, presentations and group projects in a written test → an incomplete evaluation of teamwork and problem- solving ability"
+  },
+  {
+   "k": "an incomplete evaluation of teamwork and problem- solving ability",
+   "word": "an incomplete evaluation of teamwork and problem- solving ability",
+   "senses": [
+    "对团队合作和问题解决能力的不完整评估"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 例子：书面考试缺少实验、演讲和小组项目 → 对团队合作和问题解决能力的不完整评估\nthe absence of experiments, presentations and group projects in a written test → an incomplete evaluation of teamwork and problem- solving ability",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 例子：the absence of experiments, presentations and group projects in a written test → _____（对团队合作和问题解决能力的不完整评估）"
+   ]
+  },
+  {
+   "k": "a formal written exam cannot accurately evaluate students’ mastery of knowledge",
+   "word": "A formal written exam cannot accurately evaluate students’ mastery of knowledge",
+   "senses": [
+    "知识掌握"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论点 2：知识掌握"
+  },
+  {
+   "k": "heavy reliance on written examinations",
+   "word": "heavy reliance on written examinations",
+   "senses": [
+    "过度依赖书面考试"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：过度依赖书面考试 → 学生以考试为导向的记忆 → 不理解知识导致考试后快速遗忘\nheavy reliance on written examinations → test-oriented memorization for students → the rapid forgetting of knowledge after exams due to limited understanding"
+  },
+  {
+   "k": "test-oriented memorization for students",
+   "word": "test-oriented memorization for students",
+   "senses": [
+    "学生以考试为导向的记忆"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：过度依赖书面考试 → 学生以考试为导向的记忆 → 不理解知识导致考试后快速遗忘\nheavy reliance on written examinations → test-oriented memorization for students → the rapid forgetting of knowledge after exams due to limited understanding",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 论证：heavy reliance on written examinations → _____ → the rapid forgetting of knowledge after exams due to limited understanding（学生以考试为导向的记忆）"
+   ]
+  },
+  {
+   "k": "the rapid forgetting of knowledge after exams due to limited understanding",
+   "word": "the rapid forgetting of knowledge after exams due to limited understanding",
+   "senses": [
+    "不理解知识导致考试后快速遗忘"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 论证：过度依赖书面考试 → 学生以考试为导向的记忆 → 不理解知识导致考试后快速遗忘\nheavy reliance on written examinations → test-oriented memorization for students → the rapid forgetting of knowledge after exams due to limited understanding",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 论证：heavy reliance on written examinations → test-oriented memorization for students → _____（不理解知识导致考试后快速遗忘）"
+   ]
+  },
+  {
+   "k": "the reliance on rushed memorization to cram for a written final test",
+   "word": "the reliance on rushed memorization to cram for a written final test",
+   "senses": [
+    "对临时突击纸质期末考试的依赖"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 例子：对临时突击纸质期末考试的依赖 → 知识理解不足\nthe reliance on rushed memorization to cram for a written final test → insufficient knowledge comprehension"
+  },
+  {
+   "k": "insufficient knowledge comprehension",
+   "word": "insufficient knowledge comprehension",
+   "senses": [
+    "知识理解不足"
+   ],
+   "topic": "书面考试是否有效评估学习成果 #101005",
+   "note": "书面考试是否有效评估学习成果 #101005 · 例子：对临时突击纸质期末考试的依赖 → 知识理解不足\nthe reliance on rushed memorization to cram for a written final test → insufficient knowledge comprehension",
+   "cues": [
+    "书面考试是否有效评估学习成果 #101005 · 例子：the reliance on rushed memorization to cram for a written final test → _____（知识理解不足）"
+   ]
+  },
+  {
+   "k": "experiential learning is extremely beneficial in high school or college",
+   "word": "experiential learning is extremely beneficial in high school or college",
+   "senses": [
+    "体验式学习有益"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 观点：体验式学习有益"
+  },
+  {
+   "k": "experiential learning can develop students’ practical skills",
+   "word": "Experiential learning can develop students’ practical skills",
+   "senses": [
+    "实践技能"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论点 1：实践技能"
+  },
+  {
+   "k": "the process of learning by doing",
+   "word": "the process of learning by doing",
+   "senses": [
+    "在“做中学”"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills"
+  },
+  {
+   "k": "the application of theory and resolution of practical challenges",
+   "word": "the application of theory and resolution of practical challenges",
+   "senses": [
+    "应用理论知识并解决实际挑战"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 论证：the process of learning by doing → _____ → stronger problem-solving skills（应用理论知识并解决实际挑战）",
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：the process of learning by doing → _____ → stronger problem-solving skills（应用理论知识并解决实际挑战）"
+   ]
+  },
+  {
+   "k": "stronger problem-solving skills",
+   "word": "stronger problem-solving skills",
+   "senses": [
+    "更强的问题处理能力"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：在“做中学” → 应用理论知识并解决实际挑战 → 更强的问题处理能力\nthe process of learning by doing → the application of theory and resolution of practical challenges → stronger problem-solving skills",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 论证：the process of learning by doing → the application of theory and resolution of practical challenges → _____（更强的问题处理能力）",
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：the process of learning by doing → the application of theory and resolution of practical challenges → _____（更强的问题处理能力）"
+   ]
+  },
+  {
+   "k": "laboratory training",
+   "word": "laboratory training",
+   "senses": [
+    "实验室操作训练"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 例子：实验室操作训练 → 学生动手能力和逻辑思维能力提高\nlaboratory training → enhanced hands-on abilities and critical thinking skills"
+  },
+  {
+   "k": "enhanced hands-on abilities and critical thinking skills",
+   "word": "enhanced hands-on abilities and critical thinking skills",
+   "senses": [
+    "学生动手能力和逻辑思维能力提高"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 例子：实验室操作训练 → 学生动手能力和逻辑思维能力提高\nlaboratory training → enhanced hands-on abilities and critical thinking skills\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：通过生活经历去学习 → 学生动手能力和逻辑思维能力提高\nlearning through life experience → enhanced hands-on abilities and critical thinking skills",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 例子：laboratory training → _____（学生动手能力和逻辑思维能力提高）",
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：learning through life experience → _____（学生动手能力和逻辑思维能力提高）"
+   ]
+  },
+  {
+   "k": "learning by doing can deepen students' mastery of knowledge",
+   "word": "Learning by doing can deepen students' mastery of knowledge",
+   "senses": [
+    "知识掌握"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论点 2：知识掌握\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论点 2：知识掌握"
+  },
+  {
+   "k": "active application of knowledge",
+   "word": "active application of knowledge",
+   "senses": [
+    "主动应用知识"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge → the integration of abstract knowledge with concrete experience → longer knowledge retention"
+  },
+  {
+   "k": "the integration of abstract knowledge with concrete experience",
+   "word": "the integration of abstract knowledge with concrete experience",
+   "senses": [
+    "抽象知识与具体经验的结合"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge → the integration of abstract knowledge with concrete experience → longer knowledge retention\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：生活中主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge in life → the integration of abstract knowledge with concrete experience → longer knowledge retention",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 论证：active application of knowledge → _____ → longer knowledge retention（抽象知识与具体经验的结合）",
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：active application of knowledge in life → _____ → longer knowledge retention（抽象知识与具体经验的结合）"
+   ]
+  },
+  {
+   "k": "longer knowledge retention",
+   "word": "longer knowledge retention",
+   "senses": [
+    "更持久的记忆"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 论证：主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge → the integration of abstract knowledge with concrete experience → longer knowledge retention\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：生活中主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge in life → the integration of abstract knowledge with concrete experience → longer knowledge retention",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 论证：active application of knowledge → the integration of abstract knowledge with concrete experience → _____（更持久的记忆）",
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：active application of knowledge in life → the integration of abstract knowledge with concrete experience → _____（更持久的记忆）"
+   ]
+  },
+  {
+   "k": "conducting a school survey",
+   "word": "conducting a school survey",
+   "senses": [
+    "完成校园调查"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 例子：完成校园调查 → 更好地理解统计方法\nconducting a school survey → a better understanding of statistical methods\n与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：完成校园调查 → 更好地理解统计方法\nconducting a school survey → better understanding of statistical methods"
+  },
+  {
+   "k": "a better understanding of statistical methods",
+   "word": "a better understanding of statistical methods",
+   "senses": [
+    "更好地理解统计方法"
+   ],
+   "topic": "体验式学习在学校有无好处 #101040",
+   "note": "体验式学习在学校有无好处 #101040 · 例子：完成校园调查 → 更好地理解统计方法\nconducting a school survey → a better understanding of statistical methods",
+   "cues": [
+    "体验式学习在学校有无好处 #101040 · 例子：conducting a school survey → _____（更好地理解统计方法）"
+   ]
+  },
+  {
+   "k": "life experiences can teach more effectively than books or formal school education",
+   "word": "life experiences can teach more effectively than books or formal school education",
+   "senses": [
+    "是更好的老师"
+   ],
+   "topic": "与书本,正统教育相比,人生经历经验是更好的老师?#101122",
+   "note": "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 观点：是更好的老师"
+  },
+  {
+   "k": "life experience can develop students’ practical skills",
+   "word": "Life experience can develop students’ practical skills",
+   "senses": [
+    "实践技能"
+   ],
+   "topic": "与书本,正统教育相比,人生经历经验是更好的老师?#101122",
+   "note": "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论点 1：实践技能"
+  },
+  {
+   "k": "learning through life experience",
+   "word": "learning through life experience",
+   "senses": [
+    "通过生活经历去学习"
+   ],
+   "topic": "与书本,正统教育相比,人生经历经验是更好的老师?#101122",
+   "note": "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：通过生活经历去学习 → 学生动手能力和逻辑思维能力提高\nlearning through life experience → enhanced hands-on abilities and critical thinking skills"
+  },
+  {
+   "k": "active application of knowledge in life",
+   "word": "active application of knowledge in life",
+   "senses": [
+    "生活中主动应用知识"
+   ],
+   "topic": "与书本,正统教育相比,人生经历经验是更好的老师?#101122",
+   "note": "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 论证：生活中主动应用知识 → 抽象知识与具体经验的结合 → 更持久的记忆\nactive application of knowledge in life → the integration of abstract knowledge with concrete experience → longer knowledge retention"
+  },
+  {
+   "k": "better understanding of statistical methods",
+   "word": "better understanding of statistical methods",
+   "senses": [
+    "更好地理解统计方法"
+   ],
+   "topic": "与书本,正统教育相比,人生经历经验是更好的老师?#101122",
+   "note": "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：完成校园调查 → 更好地理解统计方法\nconducting a school survey → better understanding of statistical methods",
+   "cues": [
+    "与书本,正统教育相比,人生经历经验是更好的老师?#101122 · 例子：conducting a school survey → _____（更好地理解统计方法）"
+   ]
+  },
+  {
+   "k": "schools should make learning a foreign language compulsory",
+   "word": "schools should make learning a foreign language compulsory",
+   "senses": [
+    "学校应把外语列为必修课"
+   ],
+   "topic": "外语必修 #101137",
+   "note": "外语必修 #101137 · 观点"
+  },
+  {
+   "k": "learning a foreign language is necessary",
+   "word": "learning a foreign language is necessary",
+   "senses": [
+    "应该 / 需要"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 观点：应该 / 需要"
+  },
+  {
+   "k": "learning a foreign language can diversify people’s opinions",
+   "word": "Learning a foreign language can diversify people’s opinions",
+   "senses": [
+    "丰富人们的观点"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论点 1：丰富人们的观点"
+  },
+  {
+   "k": "reading articles in foreign languages",
+   "word": "reading articles in foreign languages",
+   "senses": [
+    "阅读外文文章"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：阅读外文文章 → 对热点问题有多角度的观点 → 对社会问题有批判性的观点\nreading articles in foreign languages → multi–angle opinions on hot issues → more critical perspectives on social issues"
+  },
+  {
+   "k": "learning a foreign language",
+   "word": "learning a foreign language",
+   "senses": [
+    "学习外语"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：学习外语 → 更好地理解文化和政治的差异\nlearning a foreign language → a balanced view of cultural and political differences"
+  },
+  {
+   "k": "learning a foreign language will improve competitiveness in job hunting",
+   "word": "Learning a foreign language will improve competitiveness in job hunting",
+   "senses": [
+    "找工作有竞争力"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论点 2：找工作有竞争力"
+  },
+  {
+   "k": "mastering foreign languages",
+   "word": "mastering foreign languages",
+   "senses": [
+    "掌握外语"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：掌握外语 → 满足跨国公司对雇员素质的需求 → 更具职场竞争力\nmastering foreign languages → the satisfaction of multinational companies’ demands on employees’ qualities → enhanced advantages in the job market"
+  },
+  {
+   "k": "the satisfaction of multinational companies’ demands on employees’ qualities",
+   "word": "the satisfaction of multinational companies’ demands on employees’ qualities",
+   "senses": [
+    "满足跨国公司对雇员素质的需求"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：掌握外语 → 满足跨国公司对雇员素质的需求 → 更具职场竞争力\nmastering foreign languages → the satisfaction of multinational companies’ demands on employees’ qualities → enhanced advantages in the job market",
+   "cues": [
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：mastering foreign languages → _____ → enhanced advantages in the job market（满足跨国公司对雇员素质的需求）"
+   ]
+  },
+  {
+   "k": "enhanced advantages in the job market",
+   "word": "enhanced advantages in the job market",
+   "senses": [
+    "更具职场竞争力"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：掌握外语 → 满足跨国公司对雇员素质的需求 → 更具职场竞争力\nmastering foreign languages → the satisfaction of multinational companies’ demands on employees’ qualities → enhanced advantages in the job market\n旅行对于教育的必要性 #101006 · 论证：海外留学 → 实践能力和外语能力增强 → 更具职场竞争力\noverseas study → strengthened hands-on skills and linguistic proficiency → enhanced advantages in the job market",
+   "cues": [
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 论证：mastering foreign languages → the satisfaction of multinational companies’ demands on employees’ qualities → _____（更具职场竞争力）",
+    "旅行对于教育的必要性 #101006 · 论证：overseas study → strengthened hands-on skills and linguistic proficiency → _____（更具职场竞争力）"
+   ]
+  },
+  {
+   "k": "studying a foreign language",
+   "word": "studying a foreign language",
+   "senses": [
+    "学习外语"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：学习外语 → 有能力应聘外企的工作岗位\nstudying a foreign language → ability to apply for job positions in foreign enterprises"
+  },
+  {
+   "k": "ability to apply for job positions in foreign enterprises",
+   "word": "ability to apply for job positions in foreign enterprises",
+   "senses": [
+    "有能力应聘外企的工作岗位"
+   ],
+   "topic": "外语必修 #101137 / 人工智能与外语学习 #101143",
+   "note": "外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：学习外语 → 有能力应聘外企的工作岗位\nstudying a foreign language → ability to apply for job positions in foreign enterprises\n旅行对于教育的必要性 #101006 · 例子：海外学术交流的经验 → 有能力应聘外企的工作岗位\nthe experience of overseas academic exchange → ability to apply for job positions in foreign enterprises",
+   "cues": [
+    "外语必修 #101137 / 人工智能与外语学习 #101143 · 例子：studying a foreign language → _____（有能力应聘外企的工作岗位）",
+    "旅行对于教育的必要性 #101006 · 例子：the experience of overseas academic exchange → _____（有能力应聘外企的工作岗位）"
+   ]
+  },
+  {
+   "k": "travel/studying overseas is a necessary component of a quality education",
+   "word": "travel/studying overseas is a necessary component of a quality education",
+   "senses": [
+    "有必要"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 观点：有必要"
+  },
+  {
+   "k": "travel can diversify students’ opinions",
+   "word": "Travel can diversify students’ opinions",
+   "senses": [
+    "丰富学生的观点"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论点 1：丰富学生的观点"
+  },
+  {
+   "k": "learning overseas",
+   "word": "learning overseas",
+   "senses": [
+    "出国学习"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论证：出国学习 → 直接接触不同文化和社会习惯 → 对社会问题有批判性的观点\nlearning overseas → direct exposure to unfamiliar cultures and social practices → more critical perspectives on social issues"
+  },
+  {
+   "k": "direct exposure to unfamiliar cultures and social practices",
+   "word": "direct exposure to unfamiliar cultures and social practices",
+   "senses": [
+    "直接接触不同文化和社会习惯"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论证：出国学习 → 直接接触不同文化和社会习惯 → 对社会问题有批判性的观点\nlearning overseas → direct exposure to unfamiliar cultures and social practices → more critical perspectives on social issues",
+   "cues": [
+    "旅行对于教育的必要性 #101006 · 论证：learning overseas → _____ → more critical perspectives on social issues（直接接触不同文化和社会习惯）"
+   ]
+  },
+  {
+   "k": "a visit to a school in another country",
+   "word": "a visit to a school in another country",
+   "senses": [
+    "到访国外学校"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 例子：到访国外学校 → 更好地理解文化和政治的差异\na visit to a school in another country → a balanced view of cultural and political"
+  },
+  {
+   "k": "a balanced view of cultural and political",
+   "word": "a balanced view of cultural and political",
+   "senses": [
+    "更好地理解文化和政治的差异"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 例子：到访国外学校 → 更好地理解文化和政治的差异\na visit to a school in another country → a balanced view of cultural and political",
+   "cues": [
+    "旅行对于教育的必要性 #101006 · 例子：a visit to a school in another country → _____（更好地理解文化和政治的差异）"
+   ]
+  },
+  {
+   "k": "travel will improve competitiveness in job hunting",
+   "word": "Travel will improve competitiveness in job hunting",
+   "senses": [
+    "找工作有竞争力"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论点 2：找工作有竞争力"
+  },
+  {
+   "k": "overseas study",
+   "word": "overseas study",
+   "senses": [
+    "海外留学"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论证：海外留学 → 实践能力和外语能力增强 → 更具职场竞争力\noverseas study → strengthened hands-on skills and linguistic proficiency → enhanced advantages in the job market"
+  },
+  {
+   "k": "strengthened hands-on skills and linguistic proficiency",
+   "word": "strengthened hands-on skills and linguistic proficiency",
+   "senses": [
+    "实践能力和外语能力增强"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 论证：海外留学 → 实践能力和外语能力增强 → 更具职场竞争力\noverseas study → strengthened hands-on skills and linguistic proficiency → enhanced advantages in the job market",
+   "cues": [
+    "旅行对于教育的必要性 #101006 · 论证：overseas study → _____ → enhanced advantages in the job market（实践能力和外语能力增强）"
+   ]
+  },
+  {
+   "k": "the experience of overseas academic exchange",
+   "word": "the experience of overseas academic exchange",
+   "senses": [
+    "海外学术交流的经验"
+   ],
+   "topic": "旅行对于教育的必要性 #101006",
+   "note": "旅行对于教育的必要性 #101006 · 例子：海外学术交流的经验 → 有能力应聘外企的工作岗位\nthe experience of overseas academic exchange → ability to apply for job positions in foreign enterprises"
+  },
+  {
+   "k": "there are both benefits and problems for high school students to study plays and works of theaters written centuries ago",
+   "word": "there are both benefits and problems for high school students to study plays and works of theaters written centuries ago",
+   "senses": [
+    "有利有弊"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 观点：有利有弊"
+  },
+  {
+   "k": "classical theatre can deepen students' understanding of history",
+   "word": "Classical theatre can deepen students' understanding of history",
+   "senses": [
+    "对历史的理解"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论点 1：对历史的理解"
+  },
+  {
+   "k": "reading classical theater scripts",
+   "word": "reading classical theater scripts",
+   "senses": [
+    "阅读古典剧本"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：阅读古典剧本 → 接触过去的社会规范和生活方式 → 更丰富的旧社会的理解\nreading classical theater scripts → exposure to past social norms and lifestyles → a richer understanding of past society"
+  },
+  {
+   "k": "exposure to past social norms and lifestyles",
+   "word": "exposure to past social norms and lifestyles",
+   "senses": [
+    "接触过去的社会规范和生活方式"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：阅读古典剧本 → 接触过去的社会规范和生活方式 → 更丰富的旧社会的理解\nreading classical theater scripts → exposure to past social norms and lifestyles → a richer understanding of past society",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 论证：reading classical theater scripts → _____ → a richer understanding of past society（接触过去的社会规范和生活方式）"
+   ]
+  },
+  {
+   "k": "a richer understanding of past society",
+   "word": "a richer understanding of past society",
+   "senses": [
+    "更丰富的旧社会的理解"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：阅读古典剧本 → 接触过去的社会规范和生活方式 → 更丰富的旧社会的理解\nreading classical theater scripts → exposure to past social norms and lifestyles → a richer understanding of past society",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 论证：reading classical theater scripts → exposure to past social norms and lifestyles → _____（更丰富的旧社会的理解）"
+   ]
+  },
+  {
+   "k": "studying the plays of shakespeare",
+   "word": "studying the plays of Shakespeare",
+   "senses": [
+    "学习莎士比亚的戏剧"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 例子：学习莎士比亚的戏剧 → 认识当时的历史背景\nstudying the plays of Shakespeare → greater awareness of historical background"
+  },
+  {
+   "k": "greater awareness of historical background",
+   "word": "greater awareness of historical background",
+   "senses": [
+    "认识当时的历史背景"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 例子：学习莎士比亚的戏剧 → 认识当时的历史背景\nstudying the plays of Shakespeare → greater awareness of historical background",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 例子：studying the plays of Shakespeare → _____（认识当时的历史背景）"
+   ]
+  },
+  {
+   "k": "studying plays and works of theaters written centuries ago can put pressure on students’ time management",
+   "word": "Studying plays and works of theaters written centuries ago can put pressure on students’ time management",
+   "senses": [
+    "时间管理"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论点 2：时间管理"
+  },
+  {
+   "k": "learning classical plays",
+   "word": "learning classical plays",
+   "senses": [
+    "学习古典戏剧"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：学习古典戏剧 → 额外的时间来解读古老的词汇 → 学生需要压缩其他科目的学习时间\nlearning classical plays → extra time to decode the archaic vocabulary → the reduction of time allocated to other subjects"
+  },
+  {
+   "k": "extra time to decode the archaic vocabulary",
+   "word": "extra time to decode the archaic vocabulary",
+   "senses": [
+    "额外的时间来解读古老的词汇"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：学习古典戏剧 → 额外的时间来解读古老的词汇 → 学生需要压缩其他科目的学习时间\nlearning classical plays → extra time to decode the archaic vocabulary → the reduction of time allocated to other subjects",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 论证：learning classical plays → _____ → the reduction of time allocated to other subjects（额外的时间来解读古老的词汇）"
+   ]
+  },
+  {
+   "k": "the reduction of time allocated to other subjects",
+   "word": "the reduction of time allocated to other subjects",
+   "senses": [
+    "学生需要压缩其他科目的学习时间"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 论证：学习古典戏剧 → 额外的时间来解读古老的词汇 → 学生需要压缩其他科目的学习时间\nlearning classical plays → extra time to decode the archaic vocabulary → the reduction of time allocated to other subjects",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 论证：learning classical plays → extra time to decode the archaic vocabulary → _____（学生需要压缩其他科目的学习时间）"
+   ]
+  },
+  {
+   "k": "studying works of theaters written centuries ago",
+   "word": "studying works of theaters written centuries ago",
+   "senses": [
+    "学习古典戏剧作品"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 例子：学习古典戏剧作品 → 不充足的时间学习主课\nstudying works of theaters written centuries ago → insufficient time to study major courses"
+  },
+  {
+   "k": "insufficient time to study major courses",
+   "word": "insufficient time to study major courses",
+   "senses": [
+    "不充足的时间学习主课"
+   ],
+   "topic": "高中学习百年前戏剧的利弊 #101028",
+   "note": "高中学习百年前戏剧的利弊 #101028 · 例子：学习古典戏剧作品 → 不充足的时间学习主课\nstudying works of theaters written centuries ago → insufficient time to study major courses",
+   "cues": [
+    "高中学习百年前戏剧的利弊 #101028 · 例子：studying works of theaters written centuries ago → _____（不充足的时间学习主课）"
+   ]
+  },
+  {
+   "k": "universities should deduct students’ marks if an assignment is given late, and there are other recommendations",
+   "word": "universities should deduct students’ marks if an assignment is given late, and there are other recommendations",
+   "senses": [
+    "同意,但有其他方案"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 观点：同意,但有其他方案"
+  },
+  {
+   "k": "deducting students’ marks can improve their time management skills",
+   "word": "Deducting students’ marks can improve their time management skills",
+   "senses": [
+    "时间管理"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论点 1：时间管理"
+  },
+  {
+   "k": "the policy of mark deduction for late submission",
+   "word": "the policy of mark deduction for late submission",
+   "senses": [
+    "迟交扣分的制度"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：迟交扣分的制度 → 对截止日期的意识增强 → 学生时间规划的提升\nthe policy of mark deduction for late submission → a stronger awareness of deadlines → an improvement in students' time planning"
+  },
+  {
+   "k": "a stronger awareness of deadlines",
+   "word": "a stronger awareness of deadlines",
+   "senses": [
+    "对截止日期的意识增强"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：迟交扣分的制度 → 对截止日期的意识增强 → 学生时间规划的提升\nthe policy of mark deduction for late submission → a stronger awareness of deadlines → an improvement in students' time planning",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 论证：the policy of mark deduction for late submission → _____ → an improvement in students' time planning（对截止日期的意识增强）"
+   ]
+  },
+  {
+   "k": "an improvement in students' time planning",
+   "word": "an improvement in students' time planning",
+   "senses": [
+    "学生时间规划的提升"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：迟交扣分的制度 → 对截止日期的意识增强 → 学生时间规划的提升\nthe policy of mark deduction for late submission → a stronger awareness of deadlines → an improvement in students' time planning",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 论证：the policy of mark deduction for late submission → a stronger awareness of deadlines → _____（学生时间规划的提升）"
+   ]
+  },
+  {
+   "k": "strict enforcement of deadlines",
+   "word": "strict enforcement of deadlines",
+   "senses": [
+    "严格的截止日期执行"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 例子：严格的截止日期执行 → 学生拖延习惯的减少\nstrict enforcement of deadlines → a reduction in students' procrastination"
+  },
+  {
+   "k": "a reduction in students' procrastination",
+   "word": "a reduction in students' procrastination",
+   "senses": [
+    "学生拖延习惯的减少"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 例子：严格的截止日期执行 → 学生拖延习惯的减少\nstrict enforcement of deadlines → a reduction in students' procrastination",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 例子：strict enforcement of deadlines → _____（学生拖延习惯的减少）"
+   ]
+  },
+  {
+   "k": "another recommendation is to send email reminders to students before the due date",
+   "word": "Another recommendation is to send email reminders to students before the due date",
+   "senses": [
+    "发送邮件提醒"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论点 2：发送邮件提醒"
+  },
+  {
+   "k": "automated deadline reminders",
+   "word": "automated deadline reminders",
+   "senses": [
+    "自动截止提醒"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：自动截止提醒 → 更早采取行动 → 更少由于忘记截止日期而迟交\nautomated deadline reminders → earlier student action → fewer late submissions due to forgetting the deadline"
+  },
+  {
+   "k": "earlier student action",
+   "word": "earlier student action",
+   "senses": [
+    "更早采取行动"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：自动截止提醒 → 更早采取行动 → 更少由于忘记截止日期而迟交\nautomated deadline reminders → earlier student action → fewer late submissions due to forgetting the deadline",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 论证：automated deadline reminders → _____ → fewer late submissions due to forgetting the deadline（更早采取行动）"
+   ]
+  },
+  {
+   "k": "fewer late submissions due to forgetting the deadline",
+   "word": "fewer late submissions due to forgetting the deadline",
+   "senses": [
+    "更少由于忘记截止日期而迟交"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 论证：自动截止提醒 → 更早采取行动 → 更少由于忘记截止日期而迟交\nautomated deadline reminders → earlier student action → fewer late submissions due to forgetting the deadline",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 论证：automated deadline reminders → earlier student action → _____（更少由于忘记截止日期而迟交）"
+   ]
+  },
+  {
+   "k": "an email reminder sent one week before the deadline",
+   "word": "an email reminder sent one week before the deadline",
+   "senses": [
+    "截止前一周发送邮件提醒"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 例子：截止前一周发送邮件提醒 → 更多学生按时提交\nan email reminder sent one week before the deadline → more on-time submissions"
+  },
+  {
+   "k": "more on-time submissions",
+   "word": "more on-time submissions",
+   "senses": [
+    "更多学生按时提交"
+   ],
+   "topic": "学校扣迟交作业学生的分数 #101043",
+   "note": "学校扣迟交作业学生的分数 #101043 · 例子：截止前一周发送邮件提醒 → 更多学生按时提交\nan email reminder sent one week before the deadline → more on-time submissions",
+   "cues": [
+    "学校扣迟交作业学生的分数 #101043 · 例子：an email reminder sent one week before the deadline → _____（更多学生按时提交）"
+   ]
+  }
+ ]
+}

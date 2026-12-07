@@ -77,11 +77,9 @@ function grade(card,r){const v=st(),now=NOW(),old=v.c[card.id],P=window.PLAN;
   if(!old)v.day.nw++;v.c[card.id]={lv,fs,at:now};save(v);window.dispatchEvent(new Event('tpl-change'))}
 
 /* ---------- between quiz questions ---------- */
-let since=0;
-// called after each answered quiz question: true when a template break is due (about every 6 questions in 大杂烩, 9 elsewhere)
-function tick(scope){if(!DATA){load();return false}since++;const gap=scope==='ALL'?6:9;if(since<gap)return false;
-  const c=counts();if(!c.due&&!(c.fresh&&c.newLeft))return false;since=0;return true}
-function interstitial(onEnd){const list=nextCards(counts().due>=4?2:1);if(!list.length){onEnd();return}
+
+function tick(){if(!DATA){load();return false}return counts().due>0}
+function interstitial(onEnd){const list=nextCards(1,false);if(!list.length){onEnd();return}
   const m=document.createElement('div');m.className='gm-modal tp-modal';m.innerHTML='<div class="gm-reveal tp-wrap"><div class="tp-ttl">🗣 背模板 · 小憩</div><div class="tp-box"></div></div>';document.body.appendChild(m);
   let k=0;const box=m.querySelector('.tp-box');
   const nxt=r=>{k++;if(r==='skip'||k>=list.length){m.remove();onEnd();return}render(list[k],box,nxt,{skip:true})};
@@ -127,7 +125,7 @@ function page(){if(!DATA){$('tpBody').innerHTML='<p class="note2">模板资料�
   const v=st(),c=counts();
   let h=`<div class="tp-sum"><div><b>${c.due}</b><small>待复习</small></div><div><b>${c.newLeft}</b><small>今天还可新学</small></div><div><b>${c.done}/${c.total}</b><small>背到“开头”级</small></div></div>
    <button class="ib pri tp-go" data-start>${c.due||(c.fresh&&c.newLeft)?'开始背（约 3 分钟）':'今天的都背完了，再来一轮'}</button>
-   <p class="note2">每张卡一句话。先说出来，再点“看答案”，然后选“记住了”或“没记住”。记住了的句子提示会越来越少，间隔越来越长。刷题时也会穿插出现，大杂烩里更频繁。</p>
+   <p class="note2">每张卡一句话。先说出来，再点“看答案”，然后选“记住了”或“没记住”。记住了的句子提示会越来越少，间隔越来越长。通关后可复习一张到期句卡，也可以跳过。</p>
    <div class="sub" style="margin:10px 2px 6px;font:700 14px 'Noto Sans SC',sans-serif">要背的模板 <small style="font-weight:400;color:var(--sub)">每天新学 <select data-per>${[4,6,8,12,16,24].map(n=>`<option${n===v.per?' selected':''}>${n}</option>`).join('')}</select> 句</small></div>`;
   for(const t of DATA.templates){const on=isOn(v,t),lv=[0,0,0,0,0,0];t.s.forEach((_,i)=>{const r=v.c[t.id+':'+i];lv[r?r.lv:5]++});
     const N=t.s.length;h+=`<div class="tp-t"><div class="h"><b>${esc(t.name)}</b><label class="tp-sw"><input type="checkbox" data-on="${t.id}"${on?' checked':''}><span></span></label></div>

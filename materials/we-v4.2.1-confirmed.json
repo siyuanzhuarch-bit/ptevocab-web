@@ -1,0 +1,981 @@
+{
+  "schema": 1,
+  "version": "V4.2.1-order-revision-partial",
+  "status": "confirmed_family_anchors_only",
+  "source": "用户冻结决定；PTE V4.2.1 顺序修订版 · LV1 八大家族.flashcards 的可检索内容",
+  "rules": [
+    "37题范围；排除#101130（用户当前冻结决定，非官方下架确认），保留#101013、#101143。",
+    "除气候外优先记第二段，再记第一段；题目正负方向仍需准确。",
+    "唯一顺序修改是视野家族 P1社会责任/职业前景，P2开阔视野。气候按题目要求。",
+    "151模板已学过，论点、ABC和例子不得擅自改动。",
+    "完整冻结版每题映射、英文ABC及例子未找到；不得把旧38题素材自动标成冻结版。"
+  ],
+  "families": [
+    {
+      "id": "we:family:economy",
+      "zh": "经济",
+      "en": "Economy",
+      "p1": {
+        "zh": "经济负担",
+        "en": "Financial burden"
+      },
+      "p2": {
+        "zh": "就业机会",
+        "en": "Employment opportunities"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:lifestyle",
+      "zh": "生活",
+      "en": "Lifestyle",
+      "p1": {
+        "zh": "外在影响",
+        "en": "External impacts"
+      },
+      "p2": {
+        "zh": "精神压力",
+        "en": "Mental stress"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:horizons",
+      "zh": "视野",
+      "en": "Horizons",
+      "p1": {
+        "zh": "社会责任 / 职业前景",
+        "en": "Social responsibility / Career prospects"
+      },
+      "p2": {
+        "zh": "开阔视野",
+        "en": "Broaden horizons"
+      },
+      "exception": "传媒=社会责任，学习=职业前景；第二段开阔视野"
+    },
+    {
+      "id": "we:family:technology",
+      "zh": "科技",
+      "en": "Technology",
+      "p1": {
+        "zh": "信息 / 灵活时间",
+        "en": "Information / Flexible time"
+      },
+      "p2": {
+        "zh": "效率",
+        "en": "Efficiency"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:business",
+      "zh": "商业",
+      "en": "Business",
+      "p1": {
+        "zh": "满意度",
+        "en": "Satisfaction"
+      },
+      "p2": {
+        "zh": "企业表现",
+        "en": "Business performance"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:law",
+      "zh": "法律",
+      "en": "Law",
+      "p1": {
+        "zh": "安全",
+        "en": "Safety"
+      },
+      "p2": {
+        "zh": "规矩",
+        "en": "Rules"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:education",
+      "zh": "教育",
+      "en": "Education",
+      "p1": {
+        "zh": "动手",
+        "en": "Practical skills"
+      },
+      "p2": {
+        "zh": "动脑",
+        "en": "Knowledge and thinking"
+      },
+      "exception": null
+    },
+    {
+      "id": "we:family:climate",
+      "zh": "气候",
+      "en": "Climate",
+      "p1": {
+        "zh": "环境问题",
+        "en": "Environmental problems"
+      },
+      "p2": {
+        "zh": "生存 / 解决方案",
+        "en": "Survival / Solutions"
+      },
+      "exception": "按题目要求；问题-解决题固定先问题后方案，不强制第二段锚点"
+    }
+  ],
+  "templateReference": {
+    "status": "existing_v8.091_reference_not_verified_against_final_revised_151",
+    "source": "materials/templates.json@b22808fba3a9b02c28acba4eee819cd8a56348ce",
+    "template": {
+      "id": "we151",
+      "task": "WE",
+      "name": "WE 大作文 · 151 套词模板",
+      "note": "观点句写完整句子，其他空填名词性结构",
+      "on": 1,
+      "s": [
+        [
+          "开头",
+          "There is no doubt that the debate over {关键词} has drawn attention from the general public in the modern world."
+        ],
+        [
+          "观点",
+          "Personally speaking, I firmly believe that {观点句}, which will be supported by the following discussion."
+        ],
+        [
+          "主体1 论点",
+          "First and foremost, when it comes to {关键词}, the most important {理由/优点/特点} is that {关键词} can potentially bring about {关键词}."
+        ],
+        [
+          "主体1 展开",
+          "To be more specific, {关键词} will generate {关键词}, which will consequently result in {关键词}."
+        ],
+        [
+          "主体1 例子",
+          "For instance, according to a report from {例子来源1}, at least 80% of {话题相关对象} have experienced {关键词} because of {关键词}."
+        ],
+        [
+          "主体2 论点",
+          "On the other hand, in terms of {关键词}, another/one significant {理由/缺点/解决/特点} is that {关键词} can possibly cause {关键词}."
+        ],
+        [
+          "主体2 展开",
+          "To illustrate, {关键词} can give rise to {关键词}, thereby leading to {关键词}."
+        ],
+        [
+          "主体2 例子",
+          "To take a study from {例子来源2} as an example, more than 60% of {话题相关对象} have faced {关键词} as a result of {关键词}."
+        ],
+        [
+          "结尾 结论",
+          "With all the points above, it can be concluded that {改写观点句}, because {关键词} and {关键词} both play a vital role in this case."
+        ],
+        [
+          "结尾 建议",
+          "Therefore, it is of utmost importance that {话题相关对象} should devote {资源/时间/努力} to this."
+        ]
+      ]
+    }
+  },
+  "legacyTopicIndex": [
+    {
+      "id": "we:101003",
+      "sourceId": "101003",
+      "legacyLabels": [
+        "法律改变人的行为 #101003"
+      ],
+      "legacyKeys": [
+        "human behavior can be changed by laws",
+        "laws can reduce juvenile delinquency",
+        "legislation",
+        "punishments and penalties for wrong behavior",
+        "reduced criminal activities of teenagers",
+        "severe punishment under the law",
+        "fewer violent incidents caused by minors",
+        "laws can build social responsibility among citizens",
+        "legal rules",
+        "clear guidelines of right and wrong behavior",
+        "the establishment of beneficial behavior for society",
+        "the standards set by laws",
+        "observance of public rules and social morality"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101004",
+      "sourceId": "101004",
+      "legacyLabels": [
+        "员工参与决策的利弊 #101004"
+      ],
+      "legacyKeys": [
+        "there are both advantages and disadvantages of such a policy",
+        "involving employees in the decision–making process can increase work motivation",
+        "staff participation",
+        "a stronger sense of recognition and ownership",
+        "employees’ suggestions about business decisions being taken seriously",
+        "higher job loyalty for employees",
+        "involving employees in the decision–making process of products and services can hinder business development",
+        "employee involvement",
+        "lengthy consultation and negotiation",
+        "employee involvement in repeated meetings and prolonged consultation"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101005",
+      "sourceId": "101005",
+      "legacyLabels": [
+        "书面考试是否有效评估学习成果 #101005"
+      ],
+      "legacyKeys": [
+        "the formal written examination is not a valid method to assess students’ learning",
+        "a formal written exam cannot evaluate students’ practical skills",
+        "written tests",
+        "the absence of hands-on tasks",
+        "an incomplete observation of practical competence",
+        "the absence of experiments, presentations and group projects in a written test",
+        "an incomplete evaluation of teamwork and problem- solving ability",
+        "a formal written exam cannot accurately evaluate students’ mastery of knowledge",
+        "heavy reliance on written examinations",
+        "test-oriented memorization for students",
+        "the rapid forgetting of knowledge after exams due to limited understanding",
+        "the reliance on rushed memorization to cram for a written final test",
+        "insufficient knowledge comprehension"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101006",
+      "sourceId": "101006",
+      "legacyLabels": [
+        "旅行对于教育的必要性 #101006"
+      ],
+      "legacyKeys": [
+        "travel/studying overseas is a necessary component of a quality education",
+        "travel can diversify students’ opinions",
+        "learning overseas",
+        "direct exposure to unfamiliar cultures and social practices",
+        "a visit to a school in another country",
+        "a balanced view of cultural and political",
+        "travel will improve competitiveness in job hunting",
+        "overseas study",
+        "strengthened hands-on skills and linguistic proficiency",
+        "the experience of overseas academic exchange"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101007",
+      "sourceId": "101007",
+      "legacyLabels": [
+        "欠发达国家旅游业利弊相当 #101007"
+      ],
+      "legacyKeys": [
+        "the disadvantages of tourism are as great as the advantages",
+        "tourism can improve the employment rate in less developed countries",
+        "the development of the tourism industry",
+        "the increasing demand for catering in the development of tourism",
+        "higher demand for chefs and drivers",
+        "rapid tourism development can damage the local environment",
+        "unregulated tourism development",
+        "greater waste production and resource use",
+        "destruction of ecosystem and natural areas",
+        "the construction of beach resorts for tourism",
+        "the loss of coastal vegetation"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101009",
+      "sourceId": "101009",
+      "legacyLabels": [
+        "大众传媒引发的信息革命带来的利弊 #101009"
+      ],
+      "legacyKeys": [
+        "the information revolution by modern mass communication has both advantages and disadvantages for individuals and for society",
+        "modern mass communication can provide people with updated information",
+        "digital mass media",
+        "distribution of news through the internet rather than printing",
+        "rapid access to the latest social affairs",
+        "social media platform",
+        "political news quickly delivered to all citizens",
+        "constant use of modern media can reduce academic performance",
+        "frequent app notifications",
+        "repeated interruptions to study",
+        "lower learning concentration and productivity",
+        "checking social media during study sessions",
+        "unfinished assignments by the deadline"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101010",
+      "sourceId": "101010",
+      "legacyLabels": [
+        "大众传媒影响社会与个性 #101010"
+      ],
+      "legacyKeys": [
+        "the mass media influence our society and shape our opinions and characters",
+        "the mass media can improve people’s social morality",
+        "educational programs and public-service content",
+        "repeated exposure to positive role models",
+        "greater awareness of social responsibility",
+        "the new media promoting positive values",
+        "the improvement of ethical opinions in communities",
+        "the mass media can diversify people’s opinions",
+        "diverse news reports from mass media",
+        "multi–angle opinions on hot issues",
+        "more critical perspectives on social issues",
+        "watching international news",
+        "a balanced view of cultural and political differences"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101011",
+      "sourceId": "101011",
+      "legacyLabels": [
+        "大众传媒对年轻人的影响 #101011"
+      ],
+      "legacyKeys": [
+        "mass media have a pivotal role in shaping younger people’s opinions",
+        "mass media can improve young people’s morality",
+        "the improvement of ethical opinions among teenagers",
+        "mass media can diversify young people’s opinions",
+        "diverse news reports and documentaries",
+        "exposure to multiple viewpoints",
+        "a balanced view of cultural differences"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101012",
+      "sourceId": "101012",
+      "legacyLabels": [
+        "气候变化谁负责 #101012"
+      ],
+      "legacyKeys": [
+        "governments should take responsibility for climate change",
+        "governments can promote the development of low-carbon technology",
+        "launching clean-energy research projects",
+        "faster innovation in low-carbon technology",
+        "lower reliance on fossil fuels",
+        "governmental campaign for solar energy research",
+        "more households using renewable electricity",
+        "governments can provide financial support to tackle climate change",
+        "public climate funding",
+        "more affordable low-carbon infrastructure",
+        "wider adoption of clean solutions",
+        "governmental funds for building public transport",
+        "more electric buses in cities"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101013",
+      "sourceId": "101013",
+      "legacyLabels": [
+        "电视功能 #101013",
+        "电视功能：学习、放松与陪伴 #101013 / 放松与陪伴 #101130"
+      ],
+      "legacyKeys": [
+        "television can offer relaxation and companionship",
+        "television helps people to relax and can also be seen as a companion for the lonely",
+        "watching television can lead to less mental stress",
+        "tv shows",
+        "a sense of rest and recovery after work",
+        "watching a nature documentary before bedtime",
+        "television can reduce feelings of loneliness",
+        "regular voices and familiar presenters",
+        "a sense of social presence",
+        "reduced feelings of loneliness",
+        "watching a daily talk show",
+        "emotional support from familiar hosts"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101015",
+      "sourceId": "101015",
+      "legacyLabels": [
+        "日用消费品的营销应该重品牌还是重优惠 #101015"
+      ],
+      "legacyKeys": [
+        "marketing in companies producing consumer goods like food and clothing should place emphasis on the reputation of the company",
+        "emphasizing corporate reputation can build consumer loyalty",
+        "accumulating corporate reputation",
+        "the focus on consistent product quality",
+        "higher repeat purchase rates",
+        "the good reputation of well-known brands",
+        "a stable long-term customer base",
+        "a strong reputation can promote business development",
+        "the enhancement of corporate reputation",
+        "greater attraction of establishing quality business collaboration",
+        "more profitable business decisions",
+        "a strong brand",
+        "various collaborative opportunities and income channels"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101016",
+      "sourceId": "101016",
+      "legacyLabels": [
+        "研究气候变化的某方面 #101016"
+      ],
+      "legacyKeys": [
+        "global warming should be a main study area in climate change",
+        "global warming can lead to the reduction of biodiversity",
+        "the acceleration of climate warming",
+        "the disappearance of species habitats",
+        "the loss of ecological balance on earth",
+        "frequent forest fires caused by global warming",
+        "an acceleration of species extinction",
+        "global warming is directly linked to human survival",
+        "the intensification of global warming",
+        "the instability of agricultural output",
+        "a threat to food and human life security",
+        "extreme heat and drought",
+        "a decline in crop yields and an increase in the hungry population"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101028",
+      "sourceId": "101028",
+      "legacyLabels": [
+        "高中学习百年前戏剧的利弊 #101028"
+      ],
+      "legacyKeys": [
+        "there are both benefits and problems for high school students to study plays and works of theaters written centuries ago",
+        "classical theatre can deepen students' understanding of history",
+        "reading classical theater scripts",
+        "exposure to past social norms and lifestyles",
+        "a richer understanding of past society",
+        "studying the plays of shakespeare",
+        "greater awareness of historical background",
+        "studying plays and works of theaters written centuries ago can put pressure on students’ time management",
+        "learning classical plays",
+        "extra time to decode the archaic vocabulary",
+        "the reduction of time allocated to other subjects",
+        "studying works of theaters written centuries ago",
+        "insufficient time to study major courses"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101030",
+      "sourceId": "101030",
+      "legacyLabels": [
+        "大商场代替小商铺 #101030"
+      ],
+      "legacyKeys": [
+        "large shopping malls replacing small local shops is a positive development",
+        "large shopping malls can reduce the cost of living",
+        "the operation of large shopping malls",
+        "the concentration of multiple brands",
+        "more affordable choices for consumers",
+        "holiday discount campaigns in big shopping malls",
+        "lower spending on daily necessities",
+        "large shopping malls can improve the employment rate",
+        "large-scale shopping malls",
+        "increased labor demand such as service and management personnel",
+        "more employment opportunities",
+        "the arrival of large malls",
+        "higher demand for retail sales staff"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101039",
+      "sourceId": "101039",
+      "legacyLabels": [
+        "医学技术延长人们寿命是好是坏 #101039"
+      ],
+      "legacyKeys": [
+        "the increase in life expectancy brought by advanced medical technology is a curse",
+        "longer life expectancy caused by advanced technology may limit the employment rate for young people",
+        "longer careers for elders",
+        "occupation of limited job positions and work resources",
+        "fewer employment opportunities for younger generation",
+        "later retirement of senior managers",
+        "delayed promotion for junior employees",
+        "longer life expectancy caused by advanced technology can damage the environment",
+        "the extension of average life expectancy",
+        "increased population and demand on natural resources",
+        "huge pressure on the environment",
+        "population expansion by longer life span",
+        "the overuse of food, water and energy resources"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101040",
+      "sourceId": "101040",
+      "legacyLabels": [
+        "体验式学习在学校有无好处 #101040"
+      ],
+      "legacyKeys": [
+        "experiential learning is extremely beneficial in high school or college",
+        "experiential learning can develop students’ practical skills",
+        "the process of learning by doing",
+        "the application of theory and resolution of practical challenges",
+        "stronger problem-solving skills",
+        "laboratory training",
+        "enhanced hands-on abilities and critical thinking skills",
+        "learning by doing can deepen students' mastery of knowledge",
+        "active application of knowledge",
+        "the integration of abstract knowledge with concrete experience",
+        "longer knowledge retention",
+        "conducting a school survey",
+        "a better understanding of statistical methods"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101042",
+      "sourceId": "101042",
+      "legacyLabels": [
+        "家长需要为孩子的行为负法律责任吗 #101042"
+      ],
+      "legacyKeys": [
+        "parents should be held legally responsible for the actions of their children",
+        "parents responsible for the actions of their children can reduce juvenile delinquency",
+        "the establishment of parental legal responsibility",
+        "an increase in parental supervision",
+        "the deterrence of civil fines",
+        "parents holding legal responsibility for their children’s actions can build social responsibility among teenagers",
+        "parents' duty of guardianship",
+        "the guidance and restraint of children's behavior",
+        "parents' fulfillment of their supervisory duties"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101043",
+      "sourceId": "101043",
+      "legacyLabels": [
+        "学校扣迟交作业学生的分数 #101043"
+      ],
+      "legacyKeys": [
+        "universities should deduct students’ marks if an assignment is given late, and there are other recommendations",
+        "deducting students’ marks can improve their time management skills",
+        "the policy of mark deduction for late submission",
+        "a stronger awareness of deadlines",
+        "an improvement in students' time planning",
+        "strict enforcement of deadlines",
+        "a reduction in students' procrastination",
+        "another recommendation is to send email reminders to students before the due date",
+        "automated deadline reminders",
+        "earlier student action",
+        "fewer late submissions due to forgetting the deadline",
+        "an email reminder sent one week before the deadline",
+        "more on-time submissions"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101044",
+      "sourceId": "101044",
+      "legacyLabels": [
+        "兼顾工作和学习 #101044"
+      ],
+      "legacyKeys": [
+        "it is realistic to combine learning and employment at the same time in our life today",
+        "the advancement of technology can combine work and study",
+        "the application of online education and work tools",
+        "the improvement of work and study productivity",
+        "the quick completion of work and study tasks at the same time",
+        "flexible working systems can promote the realization of a study–work combination",
+        "an improvement in the feasibility of combining study and work",
+        "the management of study and work tasks at the same time"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101055",
+      "sourceId": "101055",
+      "legacyLabels": [
+        "政府面临的最严重的问题是什么 #101055"
+      ],
+      "legacyKeys": [
+        "global warming is the most pressing issue for the inhabitants on our planet, but there are solutions to it",
+        "people should take public transport to tackle global warming",
+        "taking buses powered by electricity",
+        "less fossil-fuel use",
+        "reduced greenhouse gas emissions",
+        "taking electric buses as a daily commuting mode",
+        "lower urban carbon dioxide emissions and fewer days of extreme high temperature"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101056",
+      "sourceId": "101056",
+      "legacyLabels": [
+        "建筑设计对工作生活的影响 #101056"
+      ],
+      "legacyKeys": [
+        "the design of buildings can affect, either positively or negatively, where people work and live",
+        "good building design can lead to less mental stress",
+        "the optimization of building design",
+        "good ventilation and lighting to ease emotions",
+        "enough fresh air brought by buildings with big windows",
+        "inefficient architectural design can weaken employees’ work motivation",
+        "the development of high-density buildings",
+        "long time spent waiting for lifts",
+        "working in a high-rise office building",
+        "lower job loyalty for employees who seek a high-efficiency working environment"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101062",
+      "sourceId": "101062",
+      "legacyLabels": [
+        "城市生活与乡村生活,你喜欢哪个? #101062"
+      ],
+      "legacyKeys": [
+        "i prefer living in the countryside",
+        "countryside life can provide residents with a healthy living environment",
+        "the natural surroundings of rural areas",
+        "lower levels of pollution and noise",
+        "an improvement in physical well-being",
+        "fresh air and green landscapes in suburbs",
+        "a reduction in respiratory diseases of people",
+        "living in the countryside will lead to less mental stress",
+        "countryside life",
+        "lower levels of competition and work pressure",
+        "a decrease in psychological distress",
+        "low material desire of rural life",
+        "zero mental stress caused by comparison and competition"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101122",
+      "sourceId": "101122",
+      "legacyLabels": [
+        "与书本,正统教育相比,人生经历经验是更好的老师?#101122"
+      ],
+      "legacyKeys": [
+        "life experiences can teach more effectively than books or formal school education",
+        "life experience can develop students’ practical skills",
+        "learning through life experience",
+        "active application of knowledge in life",
+        "better understanding of statistical methods"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101123",
+      "sourceId": "101123",
+      "legacyLabels": [
+        "大学购买数码媒体取代纸质书的利弊 #101123"
+      ],
+      "legacyKeys": [
+        "there are both advantages and disadvantages of universities procuring new digital media rather than constantly updating textbooks",
+        "procuring new digital media can provide students with updated knowledge",
+        "digital books",
+        "content changes through the internet rather than printing",
+        "rapid access to the latest findings and theories",
+        "reading on online platforms",
+        "timely knowledge delivered to all students",
+        "using digital media rather than textbooks can reduce academic performance",
+        "using electronic devices to read",
+        "the lure of short-video and gaming apps"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101124",
+      "sourceId": "101124",
+      "legacyLabels": [
+        "政府应该改善公共交通还是多修路 #101124"
+      ],
+      "legacyKeys": [
+        "governments should create better networks of public transport available for everyone",
+        "creating better networks of public transport will reduce the cost of living",
+        "the affordable fares of public transport",
+        "the substitution for private car expenses",
+        "a lighter travel burden for low-income groups",
+        "the promotion of buses and trains",
+        "lower spending on transportation",
+        "better public transport can improve the employment rate",
+        "the improvement of public transport networks",
+        "increased labor demand such as subway and bus drivers",
+        "rail transit development",
+        "higher demand for subway service staff"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101126",
+      "sourceId": "101126",
+      "legacyLabels": [
+        "兼顾工作和私人生活(普遍性与后果)#101126"
+      ],
+      "legacyKeys": [
+        "the problem is extremely widespread in modern cities and this shortage of time will cause problems",
+        "high living expenses make the imbalance problem widespread in modern cities",
+        "high living costs",
+        "more work shifts to earn money",
+        "less time for personal life",
+        "high home loans in large cities",
+        "uber driving after office hours",
+        "the problem of work–life balance will lead to mental stress",
+        "little time for personal life",
+        "fewer chances to relieve pressure from work",
+        "less leisure time to do exercise or catch up with friends",
+        "serious depression"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101127",
+      "sourceId": "101127",
+      "legacyLabels": [
+        "兼顾工作与私人生活(重要性与成因)#101127"
+      ],
+      "legacyKeys": [
+        "the balance between work and life is very important but people find it hard to achieve",
+        "the work–life balance will lead to less mental stress",
+        "more personal and leisure time",
+        "chances to relax the stress from work",
+        "the balance between work and personal time",
+        "lower risk of serious depression",
+        "high living expenses make it hard for people to achieve a balance between work and life",
+        "high home loans in modern cities"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101128",
+      "sourceId": "101128",
+      "legacyLabels": [
+        "描述一个新发明及其优点或缺点 #101128"
+      ],
+      "legacyKeys": [
+        "the new invention is the electric vehicle, and it will have beneficial impacts on society",
+        "electric vehicles will reduce the cost of living",
+        "the charging cost of electric vehicles",
+        "the substitution for expensive fuel",
+        "a lighter travel burden",
+        "home charging for electric vehicles",
+        "the electric vehicle industry can improve the employment rate",
+        "the development of the electric vehicle industry",
+        "increased labor demand for battery development staff",
+        "more employment opportunities for graduates",
+        "the promotion of plug-in vehicles",
+        "higher demand for electric vehicle designers"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101132",
+      "sourceId": "101132",
+      "legacyLabels": [
+        "减少工时以缓解失业率 #101132"
+      ],
+      "legacyKeys": [
+        "although shortening the working week and putting more people to work has advantages and drawbacks, it can be applied to young people",
+        "shortening the working week and putting more people to work will improve young people’s work motivation",
+        "young workers’ high sensitivity to the balance between work and life",
+        "higher acceptance of fewer working hours",
+        "higher job satisfaction",
+        "less working time",
+        "higher job loyalty for young employees",
+        "the shortage of working time for young people will hinder their career development",
+        "reduced working time",
+        "less work experience accumulated",
+        "the inability to handle higher-level positions",
+        "fewer working days per week",
+        "slower improvement of working abilities"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101134",
+      "sourceId": "101134",
+      "legacyLabels": [
+        "名人是否要放弃隐私 #101134"
+      ],
+      "legacyKeys": [
+        "people who are famous entertainers or sportspeople should not give up the right to privacy",
+        "celebrities who give up their right to privacy can lead to more mental stress",
+        "the exposure of private life to the media",
+        "the state of a tense lifestyle for a long time",
+        "the pursuit of celebrities by paparazzi",
+        "famous individuals giving up the right to privacy can cause safety risks",
+        "exposure of personal privacy",
+        "stalking and harassment",
+        "the threat to personal safety and property security",
+        "giving up personal privacy",
+        "a higher risk of being robbed or kidnapped"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101135",
+      "sourceId": "101135",
+      "legacyLabels": [
+        "未来人们工时会减少 #101135"
+      ],
+      "legacyKeys": [
+        "people will work fewer hours at their jobs",
+        "the advancement of technology can improve working efficiency",
+        "internet and ai development",
+        "the application of office automation tools",
+        "the improvement of work productivity",
+        "automation and artificial intelligence",
+        "the quick completion of repetitive tasks",
+        "flexible working systems can promote fewer working hours",
+        "working from home and taking part-time jobs",
+        "the flexible adjustment of working hours based on self-needs",
+        "the optimization of effective working hours",
+        "the widespread adoption of remote work",
+        "an increase in employees' freely disposable time"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101136",
+      "sourceId": "101136",
+      "legacyLabels": [
+        "年龄限制 #101136"
+      ],
+      "legacyKeys": [
+        "the minimum age for driving is eighteen",
+        "setting a minimum age of eighteen for driving can reduce juvenile delinquency",
+        "the minimum age of eighteen for driving",
+        "ability to handle emergencies and prevent accidents",
+        "reduced criminal activities of teenagers on roads",
+        "fewer traffic accidents caused by minors",
+        "setting a minimum age requirement of eighteen for driving can build social responsibility among young drivers",
+        "a deep understanding of road safety knowledge",
+        "the establishment of safe driving habits for society",
+        "a minimum driving age of eighteen",
+        "observance of traffic rules and civilized driving"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101137",
+      "sourceId": "101137",
+      "legacyLabels": [
+        "外语必修 #101137",
+        "外语必修 #101137 / 人工智能与外语学习 #101143"
+      ],
+      "legacyKeys": [
+        "schools should make learning a foreign language compulsory",
+        "learning a foreign language is necessary",
+        "learning a foreign language can diversify people’s opinions",
+        "reading articles in foreign languages",
+        "learning a foreign language",
+        "learning a foreign language will improve competitiveness in job hunting",
+        "mastering foreign languages",
+        "the satisfaction of multinational companies’ demands on employees’ qualities",
+        "enhanced advantages in the job market",
+        "studying a foreign language",
+        "ability to apply for job positions in foreign enterprises"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101138",
+      "sourceId": "101138",
+      "legacyLabels": [
+        "国家把钱花在建筑修复,而非现代住房 #101138"
+      ],
+      "legacyKeys": [
+        "countries should spend large amounts of money on the restoration of buildings, and there are both advantages and disadvantages",
+        "the restoration of historic buildings can improve the employment rate",
+        "building restoration",
+        "increased labor demand such as construction workers and designers",
+        "the refurbishment of historic buildings",
+        "higher demand for building restoration technicians",
+        "the restoration of aging buildings can damage the local environment",
+        "repairing and maintaining old buildings",
+        "the use of harmful decoration materials",
+        "destruction of urban living environment",
+        "the renovation of old buildings",
+        "noise and air pollution"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101139",
+      "sourceId": "101139",
+      "legacyLabels": [
+        "21 世纪的孩子越来越难 #101139"
+      ],
+      "legacyKeys": [
+        "it is getting harder for children to live and grow in the 21st century than in the past",
+        "21st-century children face an unhealthy living environment",
+        "the industrial development in the 21st century",
+        "massive emissions of vehicle exhaust and harmful gases",
+        "a decrease in physical well- being",
+        "severe air pollution since the 21st century",
+        "an increase in respiratory diseases of children",
+        "life in the 21st century will lead to more mental stress",
+        "the development of the internet in the 21st century",
+        "the prevalence of comparison on social media",
+        "an increase in psychological distress",
+        "the online social life of today’s teenagers",
+        "huge mental stress caused by comparison and competition"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101140",
+      "sourceId": "101140",
+      "legacyLabels": [
+        "要不要限定最高薪资 #101140"
+      ],
+      "legacyKeys": [
+        "there should not be a maximum wage for high–paying people",
+        "a maximum wage would weaken talented individuals’ work motivation",
+        "setting a wage cap",
+        "insufficient rewards for innovation and hard work",
+        "lower job satisfaction",
+        "a salary ceiling",
+        "lower job loyalty for top talents",
+        "a maximum wage can hinder business development",
+        "lower motivation for proactive work among high achievers",
+        "delays in making business decisions",
+        "a maximum wage for top managers",
+        "lower business operation efficiency"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    },
+    {
+      "id": "we:101143",
+      "sourceId": "101143",
+      "legacyLabels": [
+        "外语必修 #101137 / 人工智能与外语学习 #101143"
+      ],
+      "legacyKeys": [
+        "learning a foreign language is necessary",
+        "learning a foreign language can diversify people’s opinions",
+        "reading articles in foreign languages",
+        "learning a foreign language",
+        "learning a foreign language will improve competitiveness in job hunting",
+        "mastering foreign languages",
+        "the satisfaction of multinational companies’ demands on employees’ qualities",
+        "enhanced advantages in the job market",
+        "studying a foreign language",
+        "ability to apply for job positions in foreign enterprises"
+      ],
+      "status": "legacy_reference_unverified_frozen"
+    }
+  ],
+  "legacySource": "android/app/src/main/assets/www/materials/essay.json@b22808fba3a9b02c28acba4eee819cd8a56348ce",
+  "missing": [
+    "V4.2.1 逐题家族、观点方向、段落论点、ABC中英原文、例子及最终151改写的逐字核对"
+  ],
+  "activation": {
+    "familyCards": true,
+    "legacyReferenceOnly": true,
+    "frozenTopicCards": false
+  }
+}

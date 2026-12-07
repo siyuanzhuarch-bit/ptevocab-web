@@ -85,7 +85,7 @@ const cp=o=>JSON.parse(JSON.stringify(o));
 function recordDim(w,dim,ok,src){if(!has(w))return;CilingStore.atomic(()=>{const m=cp(mem(w));const d=(m.d=m.d||{});const v=(d[dim]=d[dim]||[0,0]);v[ok?0:1]++;m.tg=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})})}
 let LAST_SPOT=false,LAST_PRACTICE=false;
 // called inside the quiz settlement transaction
-function answered(w,ok){const m=cp(mem(w));if(ok)m.c++;else m.x++;m.ta=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})}
+function answered(w,ok,dim,independent){const m=cp(mem(w));if(dim){const d=m.d||(m.d={});const count=d[dim]||(d[dim]=[0,0]);count[independent?0:1]++;m.tg=now()}if(ok)m.c++;else m.x++;m.ta=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})}
 const lastP={};
 function present(w,kind){if(!has(w))return;const t=now();if(lastP[w]&&t-lastP[w]<60000)return;lastP[w]=t;const m=mem(w);m.s++;m.ts=t;(m.k=m.k||{})[kind||'ui']=(m.k[kind||'ui']||0)+1;touch(w)}
 function lookup(w,kind){if(!has(w))return;const m=mem(w);m.l++;m.tl=now();touch(w)}
@@ -173,7 +173,7 @@ function setupObserver(){
 /* ---------- word profile (shown in the detail sheet) ---------- */
 function profileHtml(w){
   const m=M[w]||{s:0,l:0,c:0,x:0},r=recs()[w],books=inMods(w).map(modName);
-  const state=r?(r.b>=4?'已掌握':r.x>0&&r.b<3?'薄弱':'复习中'):'新词';
+  const state=r?(r.b>=4?'长期复习中':r.x>0&&r.b<3?'薄弱':'复习中'):'新词';
   return `<div class="sec"><h3>我的记录</h3><span class="n">${state}</span></div><div class="vprof">
     <span>游戏里看到 <b>${m.s}</b> 次</span><span>查词 <b>${m.l}</b> 次</span><span>测验 对 <b>${m.c}</b> / 错 <b>${m.x}</b></span>${r?`<span>复习阶段 <b>${r.b}</b>/5</span>`:''}
     <span>所在模块：${books.map(A.esc).join('、')||'—'}</span></div>`;
@@ -297,7 +297,7 @@ function modName(id){const x=modById(id);return x?x.name:id}
 // 3.1: study material shipped with the app (materials/<name>.json) becomes a module once; a fixed id means two devices
 // make the same module (cloud sync joins it), and a module the user deleted stays deleted. A newer material version
 // adds its new words to the existing module and leaves the user's removals alone.
-const MATERIALS=['we','fibcol'];
+const MATERIALS=['we','fibcol','essay'];
 const GONE_MAT={};
 async function installMaterials(ids,only,force){
   for(const name of only?[only]:MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
@@ -513,7 +513,7 @@ async function init(){
   setTimeout(enrich,4000);
 }
 window.VOCAB={get ready(){return ready},has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
-  books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
+  essayRow:w=>BOOKS['m-essay-38']&&BOOKS['m-essay-38'].rows.find(r=>r.k===w),books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
   allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,fxOf:w=>FX[w]||null,fxKeys:()=>Object.keys(FX),
   rtText,rtHtml,modChips,askText,keyOf,SECS,FOCUS_NAME,setPending:(k,d)=>{pendingData[k]=d},get L0(){return L0}};

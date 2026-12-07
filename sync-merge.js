@@ -14,7 +14,7 @@
 (function(root){
   // kept on each device and never uploaded: a running timer, and the study clock that ticks every few seconds while the
   // app is open (uploading it would make two open devices push and reload each other all the time)
-  const LOCAL_ONLY=['pte-timer','pte-study-auto'];
+  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session'];
   const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
   // key-order independent JSON, so two devices agree on "same content"
   function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
@@ -68,6 +68,21 @@
 
   // base: fingerprints of the copy both sides had at the last sync (null on the first sync). A key changed on one side
   // only is taken from that side as is; a key changed on both sides (or on the first sync) is merged by the rules above.
+  function mergeSpecial(left,right){
+    const winner=(a,b)=>stable(a)>stable(b)?a:b;
+    const out=Object.assign({},clone(winner(left,right)),{cards:{}});
+    for(const k of new Set([...Object.keys(left.cards||{}),...Object.keys(right.cards||{})])){
+      const a=(left.cards||{})[k],b=(right.cards||{})[k];if(!a||!b){out.cards[k]=clone(a||b);continue}
+      const cmp=(a.fs&&a.fs.last||0)-(b.fs&&b.fs.last||0);
+      const last=cmp>0?a:cmp<0?b:(a.formalOp||'')!==(b.formalOp||'')?((a.formalOp||'')>(b.formalOp||'')?a:b):winner(a,b);
+      const c=clone(last);c.events=Object.assign({},a.events);
+      for(const [id,e] of Object.entries(b.events||{}))c.events[id]=c.events[id]?winner(c.events[id],e):e;
+      c.updated=Math.max(a.updated||0,b.updated||0);
+      c.weak=!!(c.formalOp&&c.events[c.formalOp]&&c.events[c.formalOp].grade===1)||Object.values(c.events).some(e=>!e.formal&&e.grade===1&&e.at>=(c.fs&&c.fs.last||0));
+      out.cards[k]=c;
+    }
+    return out;
+  }
   function mergeData(L,R,base){L=L||{};R=R||{};const lm=L['sync-mt']||{},rm=R['sync-mt']||{},out={},mt={};
     const keys=new Set([...Object.keys(L),...Object.keys(R)]);keys.delete('sync-mt');
     // first sync of two devices: settings and plan come from the device with more study and game progress, so a
@@ -79,11 +94,12 @@
       if(!(k in R)){out[k]=clone(L[k]);continue}if(!(k in L)){out[k]=clone(R[k]);continue}
       const lh=hashOf(L[k]),rh=hashOf(R[k]),bh=base&&base[k];
       if(lh===rh){out[k]=clone(L[k]);continue}
+      if(k==='pte-special-memory'){out[k]=mergeSpecial(L[k],R[k]);continue}
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device
       if(bh&&bh===lh){out[k]=clone(R[k]);continue}   // only the other device changed it
       if(bh&&bh===rh){out[k]=clone(L[k]);continue}   // only this device changed it
       const rWins=first?rFirst:rt>lt,lt2=first?(rFirst?0:1):lt,rt2=first?(rFirst?1:0):rt;
-      if(k==='pte-quiz-rec')out[k]=mergeRec(L[k],R[k]);
+      if(k==='pte-quiz-rec'||k==='pte-ability')out[k]=mergeRec(L[k],R[k]);
       else if(k==='pte-game')out[k]=mergeGame(L[k],R[k],lt,rt);
       else if(k==='pte-plan')out[k]=mergePlan(L[k],R[k],lt2,rt2);
       else if(k==='pte-quiz-stage')out[k]=mergeStage(L[k],R[k],lt2,rt2);

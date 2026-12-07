@@ -1,0 +1,9 @@
+#studyHall{position:fixed;inset:0;z-index:10000;background:#fff9f2;color:#302924;overflow:auto;font:18px/1.55 system-ui,sans-serif;overscroll-behavior:contain}
+#studyHall .sh-panel{max-width:740px;margin:auto;padding:12px 18px calc(30px + env(safe-area-inset-bottom))}
+#studyHall header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#fff9f2;z-index:1;height:auto}
+#studyHall h1{font-size:24px}#studyHall h2{font-size:23px;line-height:1.45}#studyHall p{white-space:pre-line}
+#studyHall button,#studyHall select{min-height:46px;padding:9px 15px;border-radius:12px;border:1px solid #d5c8bc;background:white;color:#312923;font:inherit;margin:4px 5px 4px 0}
+#studyHall .sh-primary{background:#204e61;color:white;border-color:#204e61}#studyHall main{display:grid;gap:9px}
+#studyHall label,#studyHall select,#studyHall textarea{display:block;width:100%;box-sizing:border-box}#studyHall textarea{min-height:130px;padding:10px;font:inherit}
+#studyHall small{display:block;font-size:15px;color:#615747}#studyHall .sh-options{display:grid;gap:6px}#studyHall .sh-feedback{padding:12px;background:#edf3ed;border-radius:12px}
+#studyHall .sh-primary[data-action="next"],#studyHall .sh-primary[data-action="flip"]{position:sticky;bottom:8px;box-shadow:0 2px 8px #0002}

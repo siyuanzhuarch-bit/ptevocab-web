@@ -16,7 +16,7 @@
 
   /* ---------- GitHub ---------- */
   async function gh(method,path,body,extra){const c=cfg();
-    let r;try{r=await fetch((c.api||S.api)+path,{method,cache:'no-store',headers:Object.assign({'Authorization':'token '+c.token,'Accept':'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{},extra||{}),body:body?JSON.stringify(body):undefined})}
+    let r;try{r=await fetch(S.api+path,{method,cache:'no-store',headers:Object.assign({'Authorization':'token '+c.token,'Accept':'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{},extra||{}),body:body?JSON.stringify(body):undefined})}
     catch(e){throw Error('连不上 GitHub（没有网络，或网页预览版不允许联网），有网时会自动重试')}
     if(r.status===304)return{status:304};
     if(r.status===401)throw Object.assign(Error('令牌无效或已过期，请重新填写'),{auth:true});
@@ -45,7 +45,7 @@
 
   /* ---------- one sync round ---------- */
   // reloading is safe when no answer is waiting to be settled and no battle, reward card or sheet is on screen
-  const safe=()=>!(window.CilingStore&&CilingStore.pending)&&!document.querySelector('.gm-combat,.gm-modal,.qz-pick,.gm-skpop');
+  const safe=()=>!(window.CilingStore&&CilingStore.pending)&&!document.querySelector('.gm-combat,.gm-modal,.qz-pick,.gm-skpop,#studyHall');
   async function syncNow(why){const c=cfg();if(!c.token||!window.CilingStore||!M())return;
     if(S.busy){S.again=true;return}S.busy=true;
     try{
@@ -94,17 +94,22 @@
   let box=null;
   function open(){if(!document.getElementById('syCss')){const st=document.createElement('style');st.id='syCss';st.textContent=CSS;document.head.appendChild(st)}
     close();box=document.createElement('div');box.className='sy-pick';document.body.appendChild(box);
-    box.addEventListener('click',onClick);render()}
-  function close(){if(box){box.remove();box=null}}
+    box.addEventListener('click',e=>onClick(e).catch(err=>message('操作失败：'+err.message)));
+    box.addEventListener('change',async e=>{if(!e.target.matches('[data-file]'))return;
+      const panel=box,file=e.target.files[0];clearConfirmation();if(!file)return;
+      message('正在读取 '+file.name);
+      try{await inspect(await file.text(),panel)}catch(err){message('读取失败：'+err.message)}finally{e.target.value=''}
+    });render()}
+  function close(){if(box){if(box.downloadURL)URL.revokeObjectURL(box.downloadURL);box.remove();box=null}}
   const when=t=>{if(!t)return '还没有';const s=Math.round((Date.now()-t)/1000);return s<60?'刚刚':s<3600?Math.floor(s/60)+' 分钟前':new Date(t).toLocaleString()};
-  function render(){if(!box)return;const c=cfg();
-    box.innerHTML=`<div class="sy-in"><div class="sy-h">☁️ 云同步<button data-x>✕</button></div>${c.token?`
-      <div class="sy-box">已连接 GitHub${c.login?' 账号 <b>'+esc(c.login)+'</b>':''}。在另一台设备上填同一个令牌，两台就共用一份进度。<br>
+  function render(){if(!box||box.dataset.transfer)return;const c=cfg();
+    box.innerHTML=`<div class="sy-in"><div class="sy-h">存档与同步<button data-x>✕</button></div>${c.token?`
+      <div class="sy-box">${c.err?'GitHub 同步需要处理':c.last?'已连接 GitHub':'GitHub 连接待验证'}${c.login?' 账号 <b>'+esc(c.login)+'</b>':''}。在另一台设备上填同一个令牌，两台就共用一份进度。<br>
         本机名称 <b>${esc(c.device||'')}</b> · 上次同步 <b>${when(c.last)}</b>${c.from?` · 刚从“${esc(c.from)}”同步过来`:''}<br>
         ${S.busy?'<span>同步中…</span>':c.err?`<span class="sy-err">${esc(c.err)}</span>`:'<span class="sy-ok">自动同步已开启：答题后几秒内上传，打开 App 和每 30 秒检查一次。</span>'}</div>
       <div class="sy-row"><button class="pri" data-now>立即同步</button><button data-off>本机断开</button></div>
       <div class="sy-box"><small>合并规则：单词记录按最近一次复习逐词合并；词灵取等级、星级、进化更高的一份；灵石、钥匙等以较新的一台为准。断开只影响本机，云端存档保留。</small></div>`:`
-      <div class="sy-box">用你的 GitHub 账号保存一份云端进度，手机和平板随时同步。只需要做一次：<ol>
+      <div class="sy-box">此网址会自动保存本机进度。需要跨设备时，可用你的 GitHub 账号保存一份云端进度，手机和平板随时同步。只需要做一次：<ol>
         <li>点下面按钮打开 GitHub，确认只勾了 <b>gist</b>，有效期可以选 No expiration，点最下面的 Generate token。</li>
         <li>复制生成的令牌（ghp_ 开头），粘贴到下面，点“连接”。</li>
         <li>在另一台设备上粘贴同一个令牌。</li></ol>
@@ -115,29 +120,58 @@
       ${c.err?`<div class="sy-box sy-err">${esc(c.err)}</div>`:''}
       <div class="sy-row"><button class="pri" data-go>连接</button></div>`}
       <div class="sy-box"><b>手动备份</b><br><small>更新 App 时直接覆盖安装就会保留存档，不要先卸载。想多一份保险，可以把整个存档复制成一段文字，存到备忘录或发给自己；需要时粘贴回来恢复。</small>
-        <div class="sy-row"><button data-bk>复制存档</button><button data-rs>粘贴恢复</button></div>
+        <div class="sy-row"><button data-export>下载完整存档</button><button data-import>从文件恢复</button><button data-bk>复制存档</button><button data-rs>粘贴恢复</button></div>
+        <p data-msg role="status" aria-live="polite"></p><a data-save hidden download>保存 JSON 文件</a>
+        <label hidden data-chooser>选择存档文件<input type="file" data-file accept=".json,.txt,application/json,text/plain"></label>
+        <button data-confirm hidden>确认替换本机进度</button>
         <textarea id="syRs" style="display:none;width:100%;box-sizing:border-box;height:90px;margin-top:8px;border-radius:12px;border:2px solid var(--line,#ecd6c6);padding:8px;font:12px monospace" placeholder="把之前复制的存档文字粘贴到这里，再点一次“粘贴恢复”"></textarea></div></div>`}
+  function message(text){if(box)box.querySelector('[data-msg]').textContent=text}
+  function clearConfirmation(){box.incoming=null;box.querySelector('[data-confirm]').hidden=true}
+  async function inspect(raw,panel){
+    let j;try{j=JSON.parse(raw)}catch(e){throw Error('文件不完整，请重新导出')}
+    if(j && j.body && j.hash && await sha(M().stable(j.body))===j.hash)j={schema:'ciling-backup-1',at:j.at,snap:j.body};
+    const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+    if(!j||j.schema!=='ciling-backup-1'||!obj(j.snap)||!obj(j.snap.data)||!Object.keys(j.snap.data).some(k=>k.startsWith('pte-'))||!obj(j.snap.stores)||!['books','senses','memory','evidence'].every(k=>obj(j.snap.stores[k])))throw Error('缺少完整词灵存档');
+    if(box!==panel)return;
+    box.incoming=j;box.querySelector('[data-confirm]').hidden=false;
+    message('已读取 '+new Date(j.at).toLocaleString()+' 的进度，钥匙 '+((j.snap.data['pte-game']||{}).keys||0)+'。请核对后确认替换。')
+  }
   async function onClick(e){const t=e.target;
     if(t===box||t.closest('[data-x]')){close();return}
     if(t.closest('[data-new]')){const u='https://github.com/settings/tokens/new?scopes=gist&description=PTEVocab%20sync';
       // in the app a normal link opens the phone's browser; on the web page it opens a new tab
       if(window.PTEApp){const a=document.createElement('a');a.href=u;document.body.appendChild(a);a.click();a.remove()}else window.open(u,'_blank');return}
+    if(t.closest('[data-export]')){
+      box.dataset.transfer='1';message('正在生成完整存档…');const panel=box,snap=await CilingStore.syncSnapshot();if(box!==panel)return;
+      const at=Date.now(),blob=new Blob([JSON.stringify({schema:'ciling-backup-1',at,snap})],{type:'application/json'});
+      if(window.PTEApp&&PTEApp.saveBackup){PTEApp.saveBackup(await blob.text());message('请在系统文件窗口选择保存位置。');return}
+      if(box.downloadURL)URL.revokeObjectURL(box.downloadURL);
+      const link=box.querySelector('[data-save]');link.href=box.downloadURL=URL.createObjectURL(blob);link.download='ciling-'+at+'.json';link.hidden=false;
+      message('已准备好 '+Math.ceil(blob.size/1024)+' KB，请点下方“保存 JSON 文件”。');return}
+    if(t.closest('[data-import]')){box.dataset.transfer='1';clearConfirmation();box.querySelector('[data-chooser]').hidden=false;
+      message('请点下方“选择文件”，选好后会显示备份时间。');return}
     if(t.closest('[data-bk]')){const snap=await CilingStore.syncSnapshot();const text=JSON.stringify({schema:'ciling-backup-1',at:Date.now(),snap});
       let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
       toast(ok?`存档已复制（${Math.round(text.length/1024)} KB），粘贴到备忘录保存`:'复制失败，请稍后再试',2600);return}
     if(t.closest('[data-rs]')){const ta=box.querySelector('#syRs');if(ta.style.display==='none'){ta.style.display='block';ta.focus();return}
-      let j;try{j=JSON.parse(ta.value.trim());if(j.schema!=='ciling-backup-1'||!j.snap||!j.snap.data)throw 0}catch(e){toast('这段文字不是词灵存档',2200);return}
-      const ok=window.PTE&&PTE.ask?await PTE.ask(`用 ${new Date(j.at).toLocaleString()} 的存档替换本机进度？`,'替换','取消'):confirm('用备份替换本机进度？');if(!ok)return;
-      const writes=[];for(const st in j.snap.stores||{})for(const k in j.snap.stores[st])writes.push([st,k,j.snap.stores[st][k]]);
-      CilingStore.syncApply(j.snap.data,writes);await CilingStore.whenDurable();setCfg({base:null});toast('已恢复，正在重新载入',1500);setTimeout(()=>location.reload(),800);return}
+      box.dataset.transfer='1';clearConfirmation();await inspect(ta.value.trim(),box);return}
+    if(t.closest('[data-confirm]')){const j=box.incoming;if(!j)return;clearConfirmation();message('正在恢复，请稍候…');
+      const before=await CilingStore.syncSnapshot(),writes=[];
+      for(const st of Object.keys(before.stores)){
+        const incoming=j.snap.stores&&j.snap.stores[st];
+        if(!incoming||typeof incoming!=='object'||Array.isArray(incoming)){toast('备份缺少完整资料，请重新复制');return}
+        for(const k of Object.keys(before.stores[st]))if(!Object.hasOwn(incoming,k))writes.push([st,k,undefined]);
+        for(const k of Object.keys(incoming))writes.push([st,k,incoming[k]]);
+      }
+      CilingStore.syncApply(j.snap.data,writes);await CilingStore.whenDurable();setCfg({base:null});message('已恢复，正在重新载入');setTimeout(()=>location.reload(),800);return}
     if(t.closest('[data-now]')){setCfg({etag:''});syncNow('button');render();return}
     if(t.closest('[data-off]')){localStorage.removeItem(CFG);render();toast('本机已断开云同步');return}
     if(t.closest('[data-go]')){const tok=(box.querySelector('#syTok').value||'').trim(),dev=(box.querySelector('#syDev').value||'').trim()||'设备';
       if(!tok){toast('先粘贴令牌');return}
-      setCfg({token:tok,device:dev,gist:'',etag:'',hash:'',err:'',base:null});t.disabled=true;t.textContent='连接中…';
+      setCfg({token:tok,device:dev,gist:'',etag:'',hash:'',err:'',last:0,login:'',from:'',base:null});t.disabled=true;t.textContent='连接中…';
       try{const u=await gh('GET','/user');setCfg({login:u.json&&u.json.login||''});start();await syncNow('connect');
         if(!cfg().err)toast('☁️ 云同步已连接',2000)}
-      catch(err){setCfg({token:'',err:err.message||String(err)})}
+      catch(err){setCfg({err:err.message||String(err)});if(!err.auth)start()}
       render()}}
 
   window.SYNC={open,syncNow,start,get status(){return S.status},_S:S,_cfg:cfg};

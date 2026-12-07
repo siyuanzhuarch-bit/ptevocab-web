@@ -76,10 +76,10 @@
   "name": "凝露",
   "trigger": "turnStart",
   "effect": {
-   "type": "heal",
-   "pct": 0.045
+   "type": "mendOne",
+   "pct": 0.075
   },
-  "desc": "每轮开始时恢复自身最大生命4.5%。"
+  "desc": "每轮开始治疗生命比例最低的一名存活队友，恢复其最大生命的7.5%。"
  },
  {
   "id": "deep_siphon",
@@ -96,10 +96,10 @@
   "name": "静泊",
   "trigger": "battleStart",
   "effect": {
-   "type": "shield",
+   "type": "guardNext",
    "pct": 0.24
   },
-  "desc": "战斗开始时获得最大生命24%的护盾。"
+  "desc": "开战时保护身后第一名存活队友，给予其最大生命24%的护盾；身后无人时保护自己。"
  },
  {
   "id": "salt_current",

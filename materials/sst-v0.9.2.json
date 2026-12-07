@@ -1,0 +1,1541 @@
+{
+  "schema": 1,
+  "version": "V0.9.2",
+  "status": "trial",
+  "cards": [
+    {
+      "id": "sst:111009",
+      "sourceId": "111009",
+      "titleZh": "生物与DNA",
+      "tier": "extreme",
+      "cue": "DNA and RNA / metabolism",
+      "storyZh": "生物学揭示生物相似→DNA/RNA储存传递遗传信息→细胞是基础，代谢化学相似",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Biology shows that living things are closely related."
+        },
+        {
+          "id": "B",
+          "en": "DNA and RNA store and transmit genetic information."
+        },
+        {
+          "id": "C",
+          "en": "All life is based on cells and shares similar metabolism and chemistry."
+        }
+      ],
+      "answer": "The lecture is about the similarities between living organisms. Biology helps us understand the world because all living things are closely related. They depend on DNA and RNA to store and transmit genetic information. All organisms are based on cells, which are the basic units of life, and they share similar chemistry and processes of metabolism.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第28页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111013",
+      "sourceId": "111013",
+      "titleZh": "维生素D",
+      "tier": "extreme",
+      "cue": "sunshine vitamin / equator",
+      "storyZh": "阳光产生维D（前激素）→热带阳光足、不需饮食维D→离赤道尤其冬天需饮食维D",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Vitamin D is the sunshine vitamin and a prohormone."
+        },
+        {
+          "id": "B",
+          "en": "People in tropical regions had enough sunlight and did not need dietary vitamin D."
+        },
+        {
+          "id": "C",
+          "en": "People moving away from the equator needed dietary vitamin D, especially in winter."
+        }
+      ],
+      "answer": "Vitamin D is known as the sunshine vitamin because the body can produce it with enough sunlight. It is actually a prohormone. In the past, people living in tropical regions did not need vitamin D from their diet because they received enough sunlight. However, people who moved away from the equator needed dietary vitamin D, especially in winter.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第36页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111026",
+      "sourceId": "111026",
+      "titleZh": "爱因斯坦",
+      "tier": "extreme",
+      "cue": "Einstein / Hubble",
+      "storyZh": "过去空间像固定舞台→20世纪爱因斯坦预测空间不断变化→哈勃证实",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Space was thought to be a fixed stage."
+        },
+        {
+          "id": "B",
+          "en": "Einstein predicted that space was constantly changing."
+        },
+        {
+          "id": "C",
+          "en": "Hubble later discovered that the universe really behaved this way."
+        }
+      ],
+      "answer": "The lecture is about changing views of the universe. For thousands of years, people believed that space was like a fixed stage on which stars and planets moved. In the twentieth century, Einstein suggested that the universe was constantly changing. However, his idea was only a prediction, and astronomer Edwin Hubble later made the discovery that the universe really behaved this way.",
+      "wordCount": 62,
+      "source": "关键词合集 PDF 第65页起；参考原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111043",
+      "sourceId": "111043",
+      "titleZh": "风险定义",
+      "tier": "extreme",
+      "cue": "risk analysis / free from harm",
+      "storyZh": "风险有两个定义：损失或伤害可能→危险后果→安全是免受伤害",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Risk can mean the possibility of loss or injury."
+        },
+        {
+          "id": "B",
+          "en": "It can also mean the consequences of danger."
+        },
+        {
+          "id": "C",
+          "en": "Safety means being free from harm."
+        }
+      ],
+      "answer": "The lecture is about the meaning of risk and safety in risk analysis. There are two definitions of risk in dictionaries. The first definition refers to the possibility of loss or injury, while the second refers to the consequences of danger. Safety, on the other hand, means being free from harm, distinguishing between being safe and being unsafe.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第99页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111046",
+      "sourceId": "111046",
+      "titleZh": "野生动物与生计",
+      "tier": "extreme",
+      "cue": "wildlife / animal protein",
+      "storyZh": "东非西非野生动物供食物收入→贫困人群靠鱼蛋白、需管理→非洲南美旅游是重要收入",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Wildlife provides food and income, especially in East and West Africa."
+        },
+        {
+          "id": "B",
+          "en": "Fish is a primary source of animal protein; managing fish resources protects health and livelihoods."
+        },
+        {
+          "id": "C",
+          "en": "Wildlife tourism provides major income in Africa and South America."
+        }
+      ],
+      "answer": "Wildlife plays an important role in human livelihoods, especially in East and West Africa, as a source of food and income. Fish is a primary source of animal protein for over a billion people, most of whom live in poverty, so managing fish resources is important for their health and livelihoods. Wildlife tourism is also a major source of income in Africa and South America.",
+      "wordCount": 65,
+      "source": "关键词合集 PDF 第105页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111047",
+      "sourceId": "111047",
+      "titleZh": "宇宙大爆炸",
+      "tier": "extreme",
+      "cue": "Big Bang / oldest star",
+      "storyZh": "过去估计100–200亿年、现约138亿年前大爆炸→物理解释恒星、宇宙比最老恒星老→未来未知",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Scientists once estimated 10 to 20 billion years; the Big Bang occurred about 13.8 billion years ago."
+        },
+        {
+          "id": "B",
+          "en": "The laws of physics explain stars; the universe is older than the oldest star."
+        },
+        {
+          "id": "C",
+          "en": "Scientists do not know the future of the universe."
+        }
+      ],
+      "answer": "Scientists once estimated the age of the universe at 10 to 20 billion years, but now believe it began in the Big Bang about 13.8 billion years ago. The laws of physics explain how stars work, and the universe is older than the oldest star. Although scientists know how the universe began, they do not know its future.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第107页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111050",
+      "sourceId": "111050",
+      "titleZh": "蜜蜂减少",
+      "tier": "extreme",
+      "cue": "decline of bees / pollinator loss",
+      "storyZh": "证据显示蜜蜂减少→各物种原因不同、传粉者减少目前不算灾难但可能恶化→人们意识并行动",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Scientific evidence shows that bee populations are declining."
+        },
+        {
+          "id": "B",
+          "en": "Causes vary by species; pollinator loss could become serious."
+        },
+        {
+          "id": "C",
+          "en": "People are aware of the problem and are taking action."
+        }
+      ],
+      "answer": "The lecture is about the decline of bees. Strong scientific evidence shows that bee populations are declining, but the causes vary among different species. The effects of losing pollinators are not catastrophic at present, but they could become serious in the future. Fortunately, people are aware of the problem and are taking action to solve it.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第114页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111053",
+      "sourceId": "111053",
+      "titleZh": "品牌消费者",
+      "tier": "extreme",
+      "cue": "Second Moment of Truth / product quality",
+      "storyZh": "聪明消费者愿为好品牌多付钱→购后在家使用要质量→工程矛盾：坚固又柔软/轻便",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Smart consumers pay more for better brands."
+        },
+        {
+          "id": "B",
+          "en": "The Second Moment of Truth concerns product quality when used at home."
+        },
+        {
+          "id": "C",
+          "en": "Consumers want products that are strong and soft, or light and strong."
+        }
+      ],
+      "answer": "Brands play an important role in the decisions of smart consumers, and consumers are willing to pay more for better brands. However, the Second Moment of Truth means that products must be of high quality when consumers use them at home. There are also engineering challenges because consumers want products that are both strong and soft, or both light and strong.",
+      "wordCount": 61,
+      "source": "关键词合集 PDF 第120页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111054",
+      "sourceId": "111054",
+      "titleZh": "用药不当",
+      "tier": "extreme",
+      "cue": "leftover drugs / full course",
+      "storyZh": "家中剩药儿童误服或过期→错误用途、过敏、耐药→医生正确处方剂量时长、患者完成疗程",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Children may take leftover drugs accidentally; patients may use expired drugs."
+        },
+        {
+          "id": "B",
+          "en": "Wrong uses can cause harm; allergies and drug resistance are risks."
+        },
+        {
+          "id": "C",
+          "en": "Doctors prescribe the correct amount and duration; patients complete the full course."
+        }
+      ],
+      "answer": "Keeping leftover drugs at home is dangerous because children may take them accidentally and patients may use expired drugs. Leftover drugs may be used for the wrong purpose or by people with allergies, and inappropriate use promotes drug resistance. Doctors should prescribe drugs in the correct amount and for the correct duration, and patients should complete the full course of treatment.",
+      "wordCount": 61,
+      "source": "关键词合集 PDF 第122页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111072",
+      "sourceId": "111072",
+      "titleZh": "气候预测",
+      "tier": "extreme",
+      "cue": "population bomb / precipitation",
+      "storyZh": "1968人口预测被质疑→不能冒险假定气候科学家错→全球多处降水正改变",
+      "facts": [
+        {
+          "id": "A",
+          "en": "The 1968 population bomb prediction was criticized."
+        },
+        {
+          "id": "B",
+          "en": "We cannot risk assuming climate scientists are wrong."
+        },
+        {
+          "id": "C",
+          "en": "Major changes in precipitation are already taking place."
+        }
+      ],
+      "answer": "The lecture is about predictions of global climate change. The population bomb prediction made in 1968 was criticized because some of its predictions did not come true. However, the world cannot take the risk of assuming that climate scientists are wrong, because major changes in precipitation are already taking place in many parts of the world.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第160页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111093",
+      "sourceId": "111093",
+      "titleZh": "婴儿微笑",
+      "tier": "extreme",
+      "cue": "mothers and babies / smiles",
+      "storyZh": "研究母婴互动→婴儿策略性选择微笑时机→母亲要互动、婴儿要被笑",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Researchers studied interactions between mothers and babies."
+        },
+        {
+          "id": "B",
+          "en": "Babies smile strategically and carefully choose when to smile."
+        },
+        {
+          "id": "C",
+          "en": "Mothers seek interaction, while babies want to be smiled at."
+        }
+      ],
+      "answer": "The lecture describes a study of the interaction between babies and their mothers. Researchers found that babies smile strategically rather than spontaneously, and they carefully choose when to smile in order to receive smiles from others. The study also found that mothers seek interaction with their babies, while babies simply want to be smiled at.",
+      "wordCount": 55,
+      "source": "关键词合集 PDF 第200页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111100",
+      "sourceId": "111100",
+      "titleZh": "黑猩猩权利",
+      "tier": "extreme",
+      "cue": "Nonhuman Rights Project / Tommy",
+      "storyZh": "组织争非人类动物权利→纽约法院求释放笼中Tommy、认知类似人类→法院因非人类拒绝",
+      "facts": [
+        {
+          "id": "A",
+          "en": "The Nonhuman Rights Project fights for legal rights for animals."
+        },
+        {
+          "id": "B",
+          "en": "It asked a New York court to release Tommy; chimpanzees have cognitive abilities similar to humans."
+        },
+        {
+          "id": "C",
+          "en": "The court rejected the appeal because chimpanzees are not human."
+        }
+      ],
+      "answer": "The Nonhuman Rights Project fights for legal rights for nonhuman animals. The organization asked a New York court to release a chimpanzee named Tommy from a cage where he was being held, arguing that chimpanzees have cognitive abilities similar to humans. However, the court rejected the appeal because chimpanzees are not human, despite having these cognitive abilities.",
+      "wordCount": 57,
+      "source": "关键词合集 PDF 第213页起；确认原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111107",
+      "sourceId": "111107",
+      "titleZh": "全球化去传统化",
+      "tier": "extreme",
+      "cue": "global village / Hollywood",
+      "storyZh": "互联网即时交流使世界成地球村→传统文化与生活方式流失→年轻人拒绝本土文化模仿好莱坞",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Instant communication through the Internet creates a global village."
+        },
+        {
+          "id": "B",
+          "en": "Globalization can lead to the loss of traditional culture and ways of life."
+        },
+        {
+          "id": "C",
+          "en": "Young people reject local traditions and imitate Hollywood models."
+        }
+      ],
+      "answer": "The lecture is about globalization and the loss of traditions. The Internet allows instant communication and makes the world feel like a global village by reducing distances and increasing the speed of communication. However, globalization can lead to the loss of traditional cultures and ways of life. Many young people reject their own cultural traditions and choose to imitate Hollywood models instead.",
+      "wordCount": 62,
+      "source": "关键词合集 PDF 第226页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111110",
+      "sourceId": "111110",
+      "titleZh": "网络影响新闻",
+      "tier": "extreme",
+      "cue": "journalism / ordinary video",
+      "storyZh": "网络改变新闻生产消费、人们逐渐认识→传播更快渠道更多→普通视频也成新闻",
+      "facts": [
+        {
+          "id": "A",
+          "en": "The Internet changes how news is produced and consumed."
+        },
+        {
+          "id": "B",
+          "en": "News spreads faster through different channels."
+        },
+        {
+          "id": "C",
+          "en": "Ordinary videos can become a form of journalism."
+        }
+      ],
+      "answer": "The lecture is about the impact of the Internet on journalism. The Internet has changed how news is produced and consumed, although people took time to recognize these changes. It allows news to spread faster and people to receive information in different ways. Today, even an ordinary short video can become a form of journalism.",
+      "wordCount": 55,
+      "source": "关键词合集 PDF 第232页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111111",
+      "sourceId": "111111",
+      "titleZh": "澳洲多元文化",
+      "tier": "extreme",
+      "cue": "cultural diversity / productivity",
+      "storyZh": "澳洲全球移民、古老延续文化→多元促进生产力经济劳动力→近半海外出生或有海外出生父母",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Australia has immigrants from around the world and the oldest continuous cultures."
+        },
+        {
+          "id": "B",
+          "en": "Cultural diversity benefits productivity, the economy and the workforce."
+        },
+        {
+          "id": "C",
+          "en": "Nearly half were born overseas or have an overseas-born parent."
+        }
+      ],
+      "answer": "Australia is a multicultural country with immigrants from around the world, and it is also home to the world’s oldest continuous cultures. Cultural diversity is an important feature of Australian society and benefits productivity, the economy and the workforce. According to the statistics in the lecture, nearly half of Australians were born overseas or have a parent who was born overseas.",
+      "wordCount": 61,
+      "source": "关键词合集 PDF 第233页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111112",
+      "sourceId": "111112",
+      "titleZh": "经理自我提升",
+      "tier": "extreme",
+      "cue": "managers / return to university",
+      "storyZh": "经理虽忙仍应读书返校→优秀经理需广阔视野和管理知识→管理知识比经验重要",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Managers should read books and return to university."
+        },
+        {
+          "id": "B",
+          "en": "Good managers need broad perspectives and knowledge of management."
+        },
+        {
+          "id": "C",
+          "en": "Management knowledge is more important than experience."
+        }
+      ],
+      "answer": "The lecture is about how managers can improve themselves. Although managers are busy, they should read books and return to university to learn more. The best managers need broad perspectives and strong knowledge of management rather than simply knowing their own organizations. Management knowledge is more important than experience, so learning is essential for managers.",
+      "wordCount": 55,
+      "source": "关键词合集 PDF 第235页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111114",
+      "sourceId": "111114",
+      "titleZh": "信用卡实验",
+      "tier": "extreme",
+      "cue": "inactive credit card users / potential loss",
+      "storyZh": "不活跃信用卡用户一组收到用卡有收益信息→另一组收到不用卡有处罚信息→损失比收益更有激励",
+      "facts": [
+        {
+          "id": "A",
+          "en": "One group of inactive card users received messages about benefits of using cards."
+        },
+        {
+          "id": "B",
+          "en": "The other group received messages about penalties for not using cards."
+        },
+        {
+          "id": "C",
+          "en": "Potential loss motivated customers more than potential benefits."
+        }
+      ],
+      "answer": "The lecture describes an experiment with inactive credit card users. One group received a message about the potential benefits of using their credit cards, while another group received a message about a possible penalty for not using them. The study found that potential loss motivated customers more than potential benefits when deciding whether to use their cards.",
+      "wordCount": 57,
+      "source": "关键词合集 PDF 第239页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111116",
+      "sourceId": "111116",
+      "titleZh": "软件发展史",
+      "tier": "extreme",
+      "cue": "Moore's Law / computing costs",
+      "storyZh": "软件IT历史很新→摩尔定律、算力增、计算存储通信成本降、进入生活→开发热潮持续",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Software and IT are relatively new."
+        },
+        {
+          "id": "B",
+          "en": "Under Moore’s Law, computing power rose and computing, storage and communication costs fell, bringing IT into daily life."
+        },
+        {
+          "id": "C",
+          "en": "The rush to exploit opportunities continues to guide development."
+        }
+      ],
+      "answer": "The software and IT industry is relatively new, but it has developed rapidly. Moore's Law, increasing computing power and falling computing, storage and communication costs have allowed information technology to enter many areas of daily life. The rush to take advantage of these opportunities has guided software development over the past decades and continues to do so.",
+      "wordCount": 57,
+      "source": "关键词合集 PDF 第242页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111121",
+      "sourceId": "111121",
+      "titleZh": "大萧条罐头",
+      "tier": "extreme",
+      "cue": "Great Depression / canned food",
+      "storyZh": "大萧条罐头上市、城乡冰箱流行→农村通电可买电器、冷冻食品兴起→现代食品技术与超市",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Canned food entered the market during the Great Depression; refrigerators became popular."
+        },
+        {
+          "id": "B",
+          "en": "Rural electrification allowed farmers to buy appliances, leading to frozen food."
+        },
+        {
+          "id": "C",
+          "en": "This marked the beginning of modern food technology and supermarkets."
+        }
+      ],
+      "answer": "During the Great Depression, canned food entered the market and refrigerators became popular in cities and rural areas. Rural electrification allowed farmers to buy electrical appliances, leading to the growth of frozen food. These changes marked the beginning of modern food technology in America, and helped create the modern supermarket with rows of canned food and freezer cases.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第254页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111123",
+      "sourceId": "111123",
+      "titleZh": "合成生物学",
+      "tier": "extreme",
+      "cue": "cut and paste DNA / cellular factory",
+      "storyZh": "基因工程过去剪贴DNA→如今合成DNA造新生物→细胞工厂产药材、一菌变数十亿",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Scientists could cut and paste DNA between organisms."
+        },
+        {
+          "id": "B",
+          "en": "They can now synthesize DNA to create new organisms."
+        },
+        {
+          "id": "C",
+          "en": "Cells can act as factories; one bacterium can grow into billions."
+        }
+      ],
+      "answer": "Synthetic biology is the next stage of genetic engineering. About forty years ago, scientists could cut and paste DNA from one organism to another. Today, they can synthesize DNA to create new organisms. Cells can also be used as factories to produce useful materials or drugs, and a single bacterium can grow into billions of bacteria.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第258页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111126",
+      "sourceId": "111126",
+      "titleZh": "线上调研",
+      "tier": "extreme",
+      "cue": "online research / body language",
+      "storyZh": "网络迅速发展改变生活→线上调研快便宜、接触难接触人群→无面谈肢体语言、身份未知",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Rapid Internet growth changes our lives."
+        },
+        {
+          "id": "B",
+          "en": "Online research is quick and cheap and helps reach hard-to-reach groups."
+        },
+        {
+          "id": "C",
+          "en": "There is no face-to-face communication or body language, and identities may be unknown."
+        }
+      ],
+      "answer": "The lecture is about online research. The rapid growth of the Internet has changed our lives in terms of quality and quantity. Online research is quick and cheap, and it helps researchers reach groups that are difficult to access. However, it lacks face-to-face communication and body language, and researchers may not know the real identities of the people they communicate with.",
+      "wordCount": 61,
+      "source": "关键词合集 PDF 第265页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111127",
+      "sourceId": "111127",
+      "titleZh": "英语发展史",
+      "tier": "extreme",
+      "cue": "350 languages / Shakespeare",
+      "storyZh": "英语不纯、借词超350种语言→语言史与英国人历史相连→莎士比亚时期排斥外来词",
+      "facts": [
+        {
+          "id": "A",
+          "en": "English has borrowed words from over 350 languages."
+        },
+        {
+          "id": "B",
+          "en": "The history of English is linked to the history of the English people."
+        },
+        {
+          "id": "C",
+          "en": "People disliked borrowed words in Shakespeare’s time."
+        }
+      ],
+      "answer": "The lecture is about the history of English. English has borrowed words from over 350 other languages, so it is not a pure language. Its development is closely related to the history of the English people. Attitudes towards borrowed words have changed over time, and people in Shakespeare's time disliked words that were not originally English.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第266页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111129",
+      "sourceId": "111129",
+      "titleZh": "伟大想法",
+      "tier": "extreme",
+      "cue": "entrepreneur / intellectual property",
+      "storyZh": "企业家需好想法、定义因人而异→独特前人未想过、知识产权可保护→能改变现状",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Successful entrepreneurs need great ideas; the definition depends on whom you ask."
+        },
+        {
+          "id": "B",
+          "en": "Ideas should be unique and protectable through intellectual property rights."
+        },
+        {
+          "id": "C",
+          "en": "They should be transformative: they can change the existing situation."
+        }
+      ],
+      "answer": "The lecture discusses the qualities of great ideas in business. Successful entrepreneurs need great ideas, but their definition depends on whom you ask. A great idea should be unique, meaning nobody has thought of it before, and protectable through intellectual property rights. It should also be transformative, meaning it can change the existing situation.",
+      "wordCount": 54,
+      "source": "关键词合集 PDF 第271页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111134",
+      "sourceId": "111134",
+      "titleZh": "水循环",
+      "tier": "extreme",
+      "cue": "water recycling / industrial use",
+      "storyZh": "新水难产生所以回收现有水→工业多种回收技术→家庭技术少、人们不常考虑",
+      "facts": [
+        {
+          "id": "A",
+          "en": "It is hard to produce new water, so we need to recycle existing water."
+        },
+        {
+          "id": "B",
+          "en": "Industry uses many water recycling technologies."
+        },
+        {
+          "id": "C",
+          "en": "There are few technologies at home, and people rarely think about recycling water."
+        }
+      ],
+      "answer": "The lecture is about water recycling. It is difficult to produce new water, so people need to recycle the water they already have. Many different technologies are used to recycle water for industrial purposes. However, there are few technologies for recycling water at home, and people rarely think about recycling water when they use it.",
+      "wordCount": 55,
+      "source": "关键词合集 PDF 第281页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111136",
+      "sourceId": "111136",
+      "titleZh": "儿童不平等",
+      "tier": "extreme",
+      "cue": "well-educated parents / five years old",
+      "storyZh": "高学历父母从出生提供教育支持→五岁人生机会基本确定→教授忧虑、社会不平等难解决",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Well-educated parents provide educational support from birth."
+        },
+        {
+          "id": "B",
+          "en": "Life chances are largely determined by age five."
+        },
+        {
+          "id": "C",
+          "en": "The professor sees no clear solution to deep-rooted social inequality."
+        }
+      ],
+      "answer": "The lecture is about inequality in children. Children with well-educated parents receive better educational support from birth, which gives them more opportunities in life. Research suggests that a child's life chances are largely determined by the age of five. The professor finds this deeply concerning and sees no clear way to solve this deep-rooted social problem.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第285页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111143",
+      "sourceId": "111143",
+      "titleZh": "两种动机",
+      "tier": "extreme",
+      "cue": "approach motivation / avoidance motivation",
+      "storyZh": "趋近动机追求积极事物（职业或假期）→回避动机远离消极→回避减焦虑且强烈",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Approach motivation means moving towards positive things, such as career plans or holidays."
+        },
+        {
+          "id": "B",
+          "en": "Avoidance motivation means moving away from negative things."
+        },
+        {
+          "id": "C",
+          "en": "Avoidance motivation reduces anxiety and is particularly intense."
+        }
+      ],
+      "answer": "The lecture is about two types of motivation: approach motivation and avoidance motivation. Approach motivation means moving towards positive things, such as career plans or holidays. In contrast, avoidance motivation means moving away from negative things. The purpose of avoidance motivation is to reduce anxiety, and the speaker emphasizes that this type of motivation is particularly intense.",
+      "wordCount": 57,
+      "source": "关键词合集 PDF 第299页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111147",
+      "sourceId": "111147",
+      "titleZh": "组织研究",
+      "tier": "extreme",
+      "cue": "organization studies / disciplines",
+      "storyZh": "组织研究多学科→演讲者喜欢其广度→自由思考打破学科界限",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Organization studies cover social science, psychology, sociology, history and cultural studies."
+        },
+        {
+          "id": "B",
+          "en": "The speaker enjoys this broad range of subjects."
+        },
+        {
+          "id": "C",
+          "en": "Researchers can think freely beyond disciplinary boundaries."
+        }
+      ],
+      "answer": "Organization studies cover a wide range of disciplines, including social science, psychology, sociology, history and cultural studies. The speaker enjoys doing organization studies because of the broad range of subjects covered by this field. Organization studies also encourage researchers to think freely and develop ideas without being limited by the traditional boundaries between different academic disciplines.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第306页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111184",
+      "sourceId": "111184",
+      "titleZh": "奢侈品",
+      "tier": "extreme",
+      "cue": "luxury brand / Starbucks",
+      "storyZh": "奢侈品通常稀缺昂贵→澳洲两台电视、中国星巴克→定义因人而异",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Luxury brands are usually exclusive and expensive."
+        },
+        {
+          "id": "B",
+          "en": "Examples are two televisions in Australia and Starbucks in China."
+        },
+        {
+          "id": "C",
+          "en": "The definition depends on whom you ask."
+        }
+      ],
+      "answer": "The lecture is about the definition of a luxury brand. In business, luxury brands are usually considered exclusive and expensive, but this is not always true in reality. For example, two televisions were once considered a luxury in Australia, while Starbucks is seen as a luxury in China. The definition depends on whom you ask.",
+      "wordCount": 55,
+      "source": "关键词合集 PDF 第378页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111185",
+      "sourceId": "111185",
+      "titleZh": "情绪稳定性",
+      "tier": "extreme",
+      "cue": "roller coaster / mild contentment",
+      "storyZh": "情绪因人而异→有人过山车般起伏有人平静→幸福靠适度满足、强烈与平静情绪平衡",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Mood stability varies among people."
+        },
+        {
+          "id": "B",
+          "en": "Some moods are like a roller coaster, while others remain calm."
+        },
+        {
+          "id": "C",
+          "en": "Mild contentment is the secret of happiness; find a balance between intense and relaxed emotions."
+        }
+      ],
+      "answer": "The lecture is about mood stability, which varies among different people. Some people get upset easily and experience emotional changes like a roller coaster, while others remain calm most of the time. According to the research mentioned in the lecture, mild contentment is the secret of happiness, and people should find a balance between intense and relaxed emotions.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第381页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111186",
+      "sourceId": "111186",
+      "titleZh": "女性领导力",
+      "tier": "extreme",
+      "cue": "leadership / behind the scenes",
+      "storyZh": "领导力从台前到幕后→过去男前女后→现在女性走向台前",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Leadership is a spectrum from out in front to behind the scenes."
+        },
+        {
+          "id": "B",
+          "en": "In the past, men led out in front while women worked behind the scenes."
+        },
+        {
+          "id": "C",
+          "en": "Now more women take visible leadership roles."
+        }
+      ],
+      "answer": "The lecture is about women's leadership. Leadership can be seen as a spectrum, with some leaders taking visible and authoritative roles out in front and others working behind the scenes. In the past, men usually took visible leadership roles while women worked behind the scenes. However, more women are now beginning to take visible leadership roles.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第382页起；近似原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111189",
+      "sourceId": "111189",
+      "titleZh": "儿童社交困难",
+      "tier": "extreme",
+      "cue": "movie directors / self-regulation",
+      "storyZh": "社交困难学生当导演选故事→合作用技能拍电影→干预提升自我调节与批判思维",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Students became movie directors and chose their story structures."
+        },
+        {
+          "id": "B",
+          "en": "They worked together and used different skills to make movies."
+        },
+        {
+          "id": "C",
+          "en": "The intervention improved self-regulation and critical thinking."
+        }
+      ],
+      "answer": "The lecture describes a study of the social difficulties and risks that children face. In an experiment, high school students were asked to become movie directors and choose their own story structures. They worked together, used different skills and produced good movies as part of the project. Researchers found that this intervention could improve the students' self-regulation and critical thinking skills.",
+      "wordCount": 61,
+      "source": "关键词合集 PDF 第389页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111195",
+      "sourceId": "111195",
+      "titleZh": "蜜蜂基因",
+      "tier": "extreme",
+      "cue": "Darwin / queen bees",
+      "storyZh": "工蜂攻击入侵者并死亡→牺牲保护后代→达尔文：提高蜂后繁殖保存基因",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Worker bees attack intruders and die."
+        },
+        {
+          "id": "B",
+          "en": "They sacrifice their lives to protect the next generation."
+        },
+        {
+          "id": "C",
+          "en": "Darwin realized that improving queen bees’ ability to reproduce could preserve genes."
+        }
+      ],
+      "answer": "The lecture is about the genes of bees and their evolution. When intruders enter the hive, worker bees attack them and then die, sacrificing their lives to protect the next generation. Darwin realized that the genes of bees could be preserved for future generations by improving the ability of queen bees to reproduce.",
+      "wordCount": 53,
+      "source": "关键词合集 PDF 第400页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111196",
+      "sourceId": "111196",
+      "titleZh": "机器失业",
+      "tier": "extreme",
+      "cue": "machines / unemployment",
+      "storyZh": "机器进步标志国家发展（人脸语言技术）→依赖获利但失业增→创造岗位",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Advanced machines signal national development; examples are face recognition and language processing."
+        },
+        {
+          "id": "B",
+          "en": "People depend on machines and profit from them, but unemployment may rise."
+        },
+        {
+          "id": "C",
+          "en": "We need to create more jobs."
+        }
+      ],
+      "answer": "The development of machines is a sign of national development. Machines are becoming more advanced with face recognition and language processing. People depend heavily on machines in daily life and make a profit from them, but further improvements can increase unemployment. Therefore, we need to create more jobs to prevent more workers from losing their jobs.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第401页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111199",
+      "sourceId": "111199",
+      "titleZh": "数学对称性",
+      "tier": "extreme",
+      "cue": "Neolithic stones / symmetry",
+      "storyZh": "苏格兰距今5000年古石体现对称→研究自然数学对称、石头用途未知→或为数学乐趣与美",
+      "facts": [
+        {
+          "id": "A",
+          "en": "5,000-year-old stones in Scotland may be early examples of symmetry."
+        },
+        {
+          "id": "B",
+          "en": "The speaker studies symmetry in nature and mathematics; the stones’ purpose is unknown."
+        },
+        {
+          "id": "C",
+          "en": "Early mathematicians may have made them for joy and beauty."
+        }
+      ],
+      "answer": "Historical objects in museums can have mathematical significance. Stones found in Scotland dating back 5,000 years may be early examples of humans exploring symmetry. The speaker studies symmetry in nature and mathematics, but the purpose of the stones is unknown. Their makers may have been early mathematicians creating mathematical objects for the joy and beauty of mathematics.",
+      "wordCount": 57,
+      "source": "关键词合集 PDF 第405页起；原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111206",
+      "sourceId": "111206",
+      "titleZh": "议论文Hook",
+      "tier": "extreme",
+      "cue": "hook / persuasive essay",
+      "storyZh": "Hook吸引争议话题读者→首段四五句、激发情感→数据事实、假设最坏情形、强措辞",
+      "facts": [
+        {
+          "id": "A",
+          "en": "A hook attracts readers to a controversial issue."
+        },
+        {
+          "id": "B",
+          "en": "It is in the first paragraph, contains four or five sentences and creates emotional interest."
+        },
+        {
+          "id": "C",
+          "en": "Writers use statistics and facts, hypothetical scenarios and strong words to show urgency."
+        }
+      ],
+      "answer": "A hook is important in a persuasive essay because it attracts readers to a controversial issue. It appears in the first paragraph and is about four or five sentences long. Writers can create emotional interest by using statistics and facts, presenting hypothetical or worst-case situations, and using strong words to show the urgency of the issue.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第418页起；近似文章。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111260",
+      "sourceId": "111260",
+      "titleZh": "蜜蜂摇摆舞女声",
+      "tier": "extreme",
+      "cue": "waggle dance / food source",
+      "storyZh": "摇摆舞是交流系统→发现好食物告知同伴→研究发现舞蹈声音描述花与环境",
+      "facts": [
+        {
+          "id": "A",
+          "en": "The waggle dance is a communication system."
+        },
+        {
+          "id": "B",
+          "en": "Bees use it to tell other bees about a good food source."
+        },
+        {
+          "id": "C",
+          "en": "A study found that dance and sounds describe flowers and the environment."
+        }
+      ],
+      "answer": "The lecture is about the waggle dance as a communication system for bees. When bees find a good source of food, they perform a waggle dance to tell other bees about it. A study of the dancing behavior of bees shows that they can use their dance and sounds to describe different flowers and the environment around them.",
+      "wordCount": 58,
+      "source": "关键词合集 PDF 第496页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111266",
+      "sourceId": "111266",
+      "titleZh": "现代诗歌",
+      "tier": "extreme",
+      "cue": "modern poetry / modernism",
+      "storyZh": "现代诗歌课程细读几位诗人→理解英语写作中现代主义→欣赏、困惑并学习诗歌",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Students study several poets through close reading."
+        },
+        {
+          "id": "B",
+          "en": "They develop an understanding of modernism in English writing."
+        },
+        {
+          "id": "C",
+          "en": "They enjoy poems, are puzzled by them and learn from them."
+        }
+      ],
+      "answer": "The lecture introduces modern poetry and the literature of a particular period. Students will study several poets through close reading of their work. They will also develop an understanding of modernism, which is one of the richest fields in English writing. Finally, they will read poems, enjoy them, be puzzled by them and learn from them.",
+      "wordCount": 56,
+      "source": "关键词合集 PDF 第504页起；确认原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111021",
+      "sourceId": "111021",
+      "titleZh": "高校竞争",
+      "tier": "weekly_extra",
+      "cue": "academic job market / government funding",
+      "storyZh": "大学争学生和教师→英语成为新拉丁语，英语国家竞争更强→政府资金研究合同捐赠",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Universities compete for students and academic staff."
+        },
+        {
+          "id": "B",
+          "en": "English-speaking universities face intense competition."
+        },
+        {
+          "id": "C",
+          "en": "They compete for government funding, research contracts and donations."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第54页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111024",
+      "sourceId": "111024",
+      "titleZh": "全球化定义",
+      "tier": "weekly_extra",
+      "cue": "international trade / consuming countries",
+      "storyZh": "全球化是跨国贸易交流→消费国与生产国组成经济系统→国家相互依赖",
+      "facts": [
+        {
+          "id": "A",
+          "en": "international trade and communication; multinationals"
+        },
+        {
+          "id": "B",
+          "en": "integrated economy: consuming and producing countries"
+        },
+        {
+          "id": "C",
+          "en": "national economies depend on each other"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第60页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111049",
+      "sourceId": "111049",
+      "titleZh": "女性体脂实验",
+      "tier": "weekly_extra",
+      "cue": "obese women / six months",
+      "storyZh": "加拿大31名肥胖女性按要求饮食运动→半年体重有增有减有不变→可能饮食作弊或运动不足",
+      "facts": [
+        {
+          "id": "A",
+          "en": "31 obese women followed a diet and exercise program."
+        },
+        {
+          "id": "B",
+          "en": "After six months, some lost weight, some stayed the same, and others gained weight."
+        },
+        {
+          "id": "C",
+          "en": "Some may have eaten more or exercised less than instructed."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第112页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111059",
+      "sourceId": "111059",
+      "titleZh": "基因影响行为",
+      "tier": "weekly_extra",
+      "cue": "mapping of genes / psychological behavior",
+      "storyZh": "过去基因只影响身体结构→2001基因图谱研究指身心行为→促进生物心理神经科学",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Genes were once thought to affect only physical structure."
+        },
+        {
+          "id": "B",
+          "en": "Gene mapping in 2001 linked genes to physical and psychological behavior."
+        },
+        {
+          "id": "C",
+          "en": "Gene research benefits biology, psychology and neuroscience."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第134页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111062",
+      "sourceId": "111062",
+      "titleZh": "亚当·斯密",
+      "tier": "weekly_extra",
+      "cue": "Adam Smith / national income",
+      "storyZh": "过去财富等于积累金钱→斯密1776认为农业制造产出→国民收入衡量产出",
+      "facts": [
+        {
+          "id": "A",
+          "en": "wealth once meant accumulated money"
+        },
+        {
+          "id": "B",
+          "en": "Adam Smith in 1776: agriculture, manufacturing and output"
+        },
+        {
+          "id": "C",
+          "en": "national income measures national output"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第140页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111064",
+      "sourceId": "111064",
+      "titleZh": "市场经济",
+      "tier": "weekly_extra",
+      "cue": "market economy / working conditions",
+      "storyZh": "工业革命损害工人生活→务实民主、立法改善工作环境→市场经济利益更广共享",
+      "facts": [
+        {
+          "id": "A",
+          "en": "The Industrial Revolution harmed workers’ living standards."
+        },
+        {
+          "id": "B",
+          "en": "Legislation improved working and environmental conditions."
+        },
+        {
+          "id": "C",
+          "en": "The benefits of the market economy are now more widely shared."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第144页起；确认原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111092",
+      "sourceId": "111092",
+      "titleZh": "治愈性环境",
+      "tier": "weekly_extra",
+      "cue": "therapeutic environment / daylight",
+      "storyZh": "新鲜空气和日光帮助康复→医院庭院改善休息、压力疼痛→90%护士认同设计影响康复",
+      "facts": [
+        {
+          "id": "A",
+          "en": "fresh air and daylight help recovery"
+        },
+        {
+          "id": "B",
+          "en": "hospital yards help rest and reduce stress and pain"
+        },
+        {
+          "id": "C",
+          "en": "90% of nurses link designed environments to recovery"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第199页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111096",
+      "sourceId": "111096",
+      "titleZh": "新闻业下滑",
+      "tier": "weekly_extra",
+      "cue": "newspapers / cash flow",
+      "storyZh": "报纸商业模式衰退→广告读者减少、现金流差→非每日或仅线上、员工减少30–40%",
+      "facts": [
+        {
+          "id": "A",
+          "en": "newspaper business models decline"
+        },
+        {
+          "id": "B",
+          "en": "fewer ads and buyers; poor cash flow"
+        },
+        {
+          "id": "C",
+          "en": "less frequent or online-only; staff down 30–40%"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第206页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111097",
+      "sourceId": "111097",
+      "titleZh": "自动驾驶",
+      "tier": "weekly_extra",
+      "cue": "level four / conditional automation",
+      "storyZh": "自动驾驶安全节油→四级车全控无需人→三级有条件驾驶员介入且更易接受",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Vehicle automation is safer and more fuel-efficient."
+        },
+        {
+          "id": "B",
+          "en": "At level four, the vehicle controls driving."
+        },
+        {
+          "id": "C",
+          "en": "At level three, drivers intervene under certain conditions; this is more acceptable."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第208页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111103",
+      "sourceId": "111103",
+      "titleZh": "战斗或逃跑反应",
+      "tier": "weekly_extra",
+      "cue": "fight-or-flight / primitive brain",
+      "storyZh": "情绪是自保信号→原始大脑控制本能并向身体传信→恐惧时战或逃",
+      "facts": [
+        {
+          "id": "A",
+          "en": "emotions signal self-preservation"
+        },
+        {
+          "id": "B",
+          "en": "primitive brain controls instinctive responses"
+        },
+        {
+          "id": "C",
+          "en": "fight-or-flight is a normal response to fear or anxiety"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第219页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111122",
+      "sourceId": "111122",
+      "titleZh": "罗马城市规划",
+      "tier": "weekly_extra",
+      "cue": "Rome / military camp design",
+      "storyZh": "罗马自身逐渐长成→其他城市按军事策略规划→方形或矩形军营布局",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Rome grew gradually without a single plan"
+        },
+        {
+          "id": "B",
+          "en": "Romans planned cities using military strategy"
+        },
+        {
+          "id": "C",
+          "en": "square or rectangular camps; military camp design"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第256页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111128",
+      "sourceId": "111128",
+      "titleZh": "粮食危机",
+      "tier": "weekly_extra",
+      "cue": "food crisis / double production",
+      "storyZh": "录音预测至2030粮食危机→人口增长需产量翻倍→发展中国家三年增30–50%预测",
+      "facts": [
+        {
+          "id": "A",
+          "en": "lecture predicts a food crisis until 2030"
+        },
+        {
+          "id": "B",
+          "en": "double production to feed growing population"
+        },
+        {
+          "id": "C",
+          "en": "predicted 30–50% increase in developing countries over three years"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第269页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111130",
+      "sourceId": "111130",
+      "titleZh": "拆除建筑",
+      "tier": "weekly_extra",
+      "cue": "architecture / natural selection",
+      "storyZh": "建筑也是文化→20世纪有缺陷建筑拆改（达尔文自然选择）→仍需尊重文化差异",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Architecture is part of culture."
+        },
+        {
+          "id": "B",
+          "en": "Flawed old buildings were demolished or modified to adapt, like natural selection."
+        },
+        {
+          "id": "C",
+          "en": "Critics emphasize respect for cultural differences."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第272页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111131",
+      "sourceId": "111131",
+      "titleZh": "消极偏差",
+      "tier": "weekly_extra",
+      "cue": "negativity bias / negative emotions",
+      "storyZh": "人更关注负面情绪→正面常见但淡、负面少却强→帮助判断环境与生存",
+      "facts": [
+        {
+          "id": "A",
+          "en": "negativity bias: attention to negative emotions"
+        },
+        {
+          "id": "B",
+          "en": "positive emotions frequent but weaker; negative less frequent but intense"
+        },
+        {
+          "id": "C",
+          "en": "helps evaluate threats and survive"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第275页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111135",
+      "sourceId": "111135",
+      "titleZh": "全球化误解",
+      "tier": "weekly_extra",
+      "cue": "globalization / industries and markets",
+      "storyZh": "全球化常被误解→跨境整合的是产业和市场→增强国家市场联系",
+      "facts": [
+        {
+          "id": "A",
+          "en": "globalization is often misunderstood"
+        },
+        {
+          "id": "B",
+          "en": "integration of economic activities across borders; industries and markets"
+        },
+        {
+          "id": "C",
+          "en": "increases interconnectedness of countries and markets"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第283页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111139",
+      "sourceId": "111139",
+      "titleZh": "为什么读理想国",
+      "tier": "weekly_extra",
+      "cue": "Republic / Plato",
+      "storyZh": "柏拉图对话形式易读→重要思想→为何在不公世界仍要行善",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Plato's Republic reads like a living conversation"
+        },
+        {
+          "id": "B",
+          "en": "develops important ideas"
+        },
+        {
+          "id": "C",
+          "en": "why be good in a world of crime and injustice"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第291页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111146",
+      "sourceId": "111146",
+      "titleZh": "工业革命",
+      "tier": "weekly_extra",
+      "cue": "Industrial Revolution / traditional production",
+      "storyZh": "过去研究强调纺织采矿机器与赢家输家→该观点被否定→已有生产方式强化、联系传统生产",
+      "facts": [
+        {
+          "id": "A",
+          "en": "earlier accounts focused on machines and winners and losers"
+        },
+        {
+          "id": "B",
+          "en": "this view was rejected"
+        },
+        {
+          "id": "C",
+          "en": "industrialization intensified existing traditional production"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第304页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111181",
+      "sourceId": "111181",
+      "titleZh": "澳洲移民",
+      "tier": "weekly_extra",
+      "cue": "first inhabitants / refugees",
+      "storyZh": "澳洲原住民祖先最早定居→七八十年代难民与多元政策→2004–05新移民多来自亚洲、赴悉尼",
+      "facts": [
+        {
+          "id": "A",
+          "en": "ancestors of Indigenous Australians were first inhabitants"
+        },
+        {
+          "id": "B",
+          "en": "refugees in the 1970s and 1980s; multiculturalism policy"
+        },
+        {
+          "id": "C",
+          "en": "new settlers in 2004–2005, mainly from Asia; Sydney"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第372页起；准确原文。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111183",
+      "sourceId": "111183",
+      "titleZh": "股票市场",
+      "tier": "weekly_extra",
+      "cue": "stock market / raise money",
+      "storyZh": "18世纪制造企业进股市→传统企业股票筹资进入公司→现代科技公司股票向外输出资金",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Manufacturing companies entered the stock market in the 18th century."
+        },
+        {
+          "id": "B",
+          "en": "Traditional companies used stocks to raise money and bring it into companies."
+        },
+        {
+          "id": "C",
+          "en": "Modern companies such as Apple, Google and Facebook use stocks to move money out."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第377页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111194",
+      "sourceId": "111194",
+      "titleZh": "论文遭拒",
+      "tier": "weekly_extra",
+      "cue": "paper rejection / young scientists",
+      "storyZh": "青年科学家发表机会减少→拒稿可能改善研究和职业→吸引青年研究者参与",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Young scientists face decreasing chances of publication."
+        },
+        {
+          "id": "B",
+          "en": "Rejection can improve research and career prospects."
+        },
+        {
+          "id": "C",
+          "en": "The speaker discusses attracting and engaging young researchers."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第398页起；近似文本。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111202",
+      "sourceId": "111202",
+      "titleZh": "全球营销",
+      "tier": "weekly_extra",
+      "cue": "global marketing / comparative advantages",
+      "storyZh": "全球营销卖产品、找比较优势→公司重视创新研发→个人提高技能满足市场",
+      "facts": [
+        {
+          "id": "A",
+          "en": "Global marketing involves selling products and identifying comparative advantages."
+        },
+        {
+          "id": "B",
+          "en": "Companies focus on innovation and research and development."
+        },
+        {
+          "id": "C",
+          "en": "Individuals improve their skills to meet global market needs."
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第411页起；资料逻辑/参考答案（未见独立原文标记）。",
+      "status": "trial_unverified_audio"
+    },
+    {
+      "id": "sst:111219",
+      "sourceId": "111219",
+      "titleZh": "美国黑人民权运动",
+      "tier": "weekly_extra",
+      "cue": "nonviolent protests / civil rights",
+      "storyZh": "美国非暴力争平等自由→战后思想分裂阻碍民权→亚非白人至上、殖民剥削缺基本权利",
+      "facts": [
+        {
+          "id": "A",
+          "en": "nonviolent protests against discrimination and injustice"
+        },
+        {
+          "id": "B",
+          "en": "ideological splits after World War II hampered civil rights"
+        },
+        {
+          "id": "C",
+          "en": "white supremacy, colonialism and economic exploitation in Africa and Asia"
+        }
+      ],
+      "answer": null,
+      "wordCount": null,
+      "source": "关键词合集 PDF 第440页起；近似原文。",
+      "status": "trial_unverified_audio"
+    }
+  ]
+}

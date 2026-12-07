@@ -58,7 +58,9 @@ function pool(){
   else ws=(A.D.L[sc]||[]).filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w)));
   // 2.7.4: words due for review join every range, so playing any range also clears today's reviews (no separate review trip)
   if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w))))s.add(w)}ws=[...s]}
-  const nk=ws.filter(w=>!A.known[w]);
+  // A self-rated word with a due formal card remains eligible for a sparse check.
+  const now=Date.now(), allowKnown=Math.random()<0.04;
+  const nk=ws.filter(w=>!A.known[w]||(allowKnown&&S.rec[w]&&S.rec[w].due<=now));
   return nk.length?nk:ws;
 }
 
@@ -112,10 +114,21 @@ function distractors(w){
 function newQuestion(){
   const w=pickWord();if(!w)return null;
   retry.forEach(r=>r.left--);
-  const opts=[w,...distractors(w)];
+  const essay=V_()&&VOCAB.essayRow(w);
+  const essayOptions=essay?VOCAB.lemmas('m-essay-38').filter(k=>k!==w&&W(k)&&cnClean(k)!==cnClean(w)&&Math.abs(k.split(' ').length-w.split(' ').length)<=3):[];
+  const alt=[];
+  while(essayOptions.length && alt.length<3){
+    const at=Math.floor(Math.random()*essayOptions.length);
+    alt.push(essayOptions.splice(at,1)[0]);
+  }
+  const opts=[w,...(alt.length===3?alt:distractors(w))];
   for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
   const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),pr=lastPractice,rv=!spot&&!pr&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
   // 多题型: mostly “see the word, pick the meaning”; about 3 in 10 use another format that suits the word's section
+  if(essay){
+    const cues=essay.cues||[],cue=cues.length?cues[Math.floor(Math.random()*cues.length)]:essay.topic+' · '+essay.senses[0];
+    return {id,w,opts,mode:'see',essayCue:cue,spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()};
+  }
   const fc=focusFor(S.cfg.scope,w);
   // a collocation is learnt in its sentence: most of its questions are 搭配填空 whatever the mode
   const share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
@@ -139,20 +152,14 @@ function finish(){
   try{recovered=CilingStore.settle(op=>{
     const q=op.question,i=op.index;
     q.picked=i;const ok=isOk(q,i),dk=i===-1;
-    // 2.7: the FSRS memory model (plan.js) sets the next review. Grade: wrong or 不知道 → 1; right but with a hint or
-    // slow (over 20 s, ignoring long pauses) → 2; right → 3; right within 3 s on a word seen twice before → 4
-    S.rec=A.LS.get('pte-quiz-rec',{}); // expedition answers write the same record
-    // time counts only while the page is visible; without a start time it is treated as an ordinary correct answer.
-    // Easy (4) needs a fast answer on a word in review whose last formal review was on an earlier day (an independent,
-    // cross-day retrieval); Hard (2) is a hint or more than 20 s of visible thinking
-    const prev=S.rec[q.w],fg=q.t0?Math.max(0,op.at-q.t0-(hiddenMs(op.at)-(q.h0||0))):null;
-    const crossDay=prev&&prev.st==='review'&&prev.last&&(op.at-prev.last)>=20*3600e3;
-    const g=!ok?1:q.hinted||(fg!=null&&fg>20000)?2:(fg!=null&&fg<3000&&crossDay)?4:3;
-    if(window.PLAN)PLAN.review(S.rec,q.w,g,op.at);q.grade=g;
+    S.rec=A.LS.get('pte-quiz-rec',{});
+    const g=!ok||q.hinted?1:3;
+    if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at)}
+    q.grade=g;
     const date=new Date(op.at),td=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
     if(S.day.d!==td)S.day={d:td,n:0,c:0};S.day.n++;if(ok)S.day.c++;
     save();
-    if(window.VOCAB&&VOCAB.ready)VOCAB.answered(q.w,ok); // same commit as the reward
+    if(window.VOCAB&&VOCAB.ready)VOCAB.answered(q.w,ok,LEARN.dimension(q.lq?q.lq.type:q.mode==='listen'?'listen':'mean'),ok&&!q.hinted); // same commit as the reward
     const detail={id:q.id,w:q.w,sec:secOf(q.w),correct:ok,dontKnow:dk,reward:null};
     // early practice is outside the formal economy: no gold, XP, capture, keys or stage hits
     if(q.practice){q.reward=null;q.receipt=null;q.stage=null;return q}
@@ -438,7 +445,7 @@ function build(){
   $('qzBody').addEventListener('click',e=>{
     const o=e.target.closest('.qz-opt');if(o){const q=hist[pos];if(q&&q.picked!==null){A.openWordSay(q.opts[+o.dataset.i]);return}answer(+o.dataset.i);return}
     if(e.target.closest('[data-dk]')){answer(-1);return}
-    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&A.D.W[q.w])A.sayOnce('snd',q.w,e.target.closest('[data-say]'));else A.toast('导入的词暂时没有读音',1500);return}
+    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&A.D.W[q.w])A.sayOnce('snd',q.w,e.target.closest('[data-say]'));else if(q&&q.essayCue)A.speak(W(q.w)[0]);else A.toast('导入的词暂时没有读音',1500);return}
     if(e.target.closest('[data-game]')){window.GAME&&GAME.open(e.target.closest('[data-game]').dataset.game);return}
     if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx)A.speak(fx.s);else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
@@ -473,14 +480,14 @@ function restart(){hist=[];pos=-1;retry=[];practice=false;go(1,true)}
 
 function go(d,noAnim,afterTpl){
   // 3.1: now and then a template sentence (背模板) comes between two questions, more often in 大杂烩
-  if(d>0&&!afterTpl&&pos>=hist.length-1&&hist[pos]&&hist[pos].picked!=null&&window.TPL&&TPL.tick(S.cfg.scope)){TPL.interstitial(()=>go(1,noAnim,true));return}
+  if(d>0&&!afterTpl&&pos>=hist.length-1&&hist[pos]&&hist[pos].picked!=null&&window.TPL&&hist[pos].stage&&hist[pos].stage.cleared&&TPL.tick()){TPL.interstitial(()=>go(1,noAnim,true));return}
   if(d>0){
     if(pos<hist.length-1)pos++;
     else{const q=newQuestion();if(!q){pos=hist.length;draw();return}hist.push(q);if(hist.length>300){hist.shift()}pos=hist.length-1}
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
   draw();$('qzScroll').scrollTop=0;
-  const q=hist[pos];if(q&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&A.D.W[q.w])A.sayOnce('snd',q.w);
+  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&A.D.W[q.w])A.sayOnce('snd',q.w);
 }
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}
@@ -514,13 +521,13 @@ function draw(){
   const r=W(q.w),done=q.picked!==null,ok=done&&isOk(q,q.picked),dk=q.picked===-1;
   const hideEn=q.mode==='listen'&&!done;
   let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.spot?'<span class="qz-spot">抽查</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
-    <div class="qz-en fit${hideEn?' hide':''}">${hideEn?'听读音，选意思':A.esc(r[0])}</div>
+    <div class="qz-en fit${hideEn?' hide':''}">${q.essayCue?A.esc(q.essayCue):hideEn?'听读音，选意思':A.esc(r[0])}</div>
     <div class="qz-ipa">${!hideEn&&r[1]&&r[1].trim()?'/'+A.esc(r[1])+'/':''}</div>
-    <button class="qz-say" data-say>▶ 读音</button></div>
+    ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
    <div class="qz-opts${done?' qz-done':''}">`;
   if(q.lq)h=`<div id="qzLq"></div><div>`;
   if(!q.lq)q.opts.forEach((o,i)=>{let c='';if(done){if(o===q.w)c=ok?' qz-ok':' qz-good';else if(i===q.picked)c=' qz-bad'}
-    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(cnClean(o))}</span><span class="ow">${done?A.esc(W(o)[0])+' ›':''}</span></button>`});
+    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(q.essayCue?W(o)[0]:cnClean(o))}</span><span class="ow">${done?A.esc(q.essayCue?cnClean(o):W(o)[0])+' ›':''}</span></button>`});
   h+=`</div>`;
   if(!done)h+=`<button class="qz-dk" data-dk>🤔 不知道，直接看答案</button>`;
   if(done){
