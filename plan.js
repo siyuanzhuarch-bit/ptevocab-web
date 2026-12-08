@@ -74,7 +74,8 @@ const recs=()=>A().LS.get('pte-quiz-rec',{});
 function save(v){A().LS.set('pte-plan',v)}
 // snapshot at the start of the study day (first use that day): words due today and words already seen.
 // It is kept when the goal changes, so the quota does not drift during the day.
-function dueToday(rec){const end=dayEnd();let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end)n++}return n}
+// words of the retired 38-essay book (3.3.1) are not reviewed any more, so they do not take today's review room
+function dueToday(rec){const end=dayEnd(),RT=new Set(A().LS.get('pte-retired',[]));let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end&&!RT.has(w))n++}return n}
 function snap(v){if(v.day.due0==null||v.day.seen0==null){const rec=recs();if(v.day.due0==null)v.day.due0=dueToday(rec);if(v.day.seen0==null)v.day.seen0=Object.keys(rec).filter(w=>rec[w]&&rec[w].st!=='new'&&!v.day.nw[w]).length;save(v)}return v}
 function quota(v){v=snap(v||state());
   const g=v.cfg.goal,hi=Math.round(g*0.4);

@@ -33,7 +33,7 @@ function dashboard(x){
  h+=select('每轮张数','limit',[[6,6],[8,8],[10,10]],o.limit);
  const counts=unit.filter(c=>rows[c.id]&&rows[c.id].fs&&rows[c.id].fs.due<=Date.now()).length;
  h+=line('已识别 '+unit.filter(c=>c.layer===1&&rows[c.id]&&rows[c.id].fs&&rows[c.id].fs.c>0).length+' / '+topics.filter(c=>!o.topic||o.topic===c.topic).length+'　到期 '+counts+'　薄弱 '+unit.filter(c=>rows[c.id]&&rows[c.id].weak).length);
- return h+(x.q?button('继续上次 · '+(x.q.layer===1?'识别练习':x.q.title),'resume',true):'')+button('开始本轮','start',!x.q)+button('只练薄弱点','wrong')+button('提前练习','early')+(we?button('旧版参考 · 38 题原词书','legacy')+button('自由作文 · 200–300 词','essay'):'');
+ return h+(x.q?button('继续上次 · '+(x.q.layer===1?'识别练习':x.q.title),'resume',true):'')+button('开始本轮','start',!x.q)+button('只练薄弱点','wrong')+button('提前练习','early')+(we?button('旧版参考 · 38 题原词书（只查阅，不进复习）','legacy')+button('自由作文 · 200–300 词','essay'):'');
 }
 function cardView(x){
  const q=x.q,done=q.receipt,sst=q.section==='SST';

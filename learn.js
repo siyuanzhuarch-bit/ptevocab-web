@@ -160,7 +160,8 @@ function pickSrc(ctx){
   if(ctx.retry&&ctx.retry.length){const r=ctx.retry.find(x=>x.left<=0);if(r){ctx.retry.splice(ctx.retry.indexOf(r),1);return {w:r.w,preview:!!r.pv}}}
   const rec=A.LS.get('pte-quiz-rec',{}),t0=Date.now(),base=ctx.book?V.lemmas(ctx.book):V.activeLemmas(),inPool=new Set(base);
   // 2.7.4: words due for review from any book join the scene's pool, so expeditions also clear today's reviews
-  for(const w in rec){const r=rec[w];if(r&&r.st!=='new'&&r.due<=t0&&!inPool.has(w)){inPool.add(w);base.push(w)}}
+  const RT=V.retiredWords?V.retiredWords():new Set();
+  for(const w in rec){const r=rec[w];if(r&&r.st!=='new'&&r.due<=t0&&!inPool.has(w)&&!RT.has(w)){inPool.add(w);base.push(w)}}
   const pool=base.filter(w=>W(w)&&!(ctx.exclude||[]).includes(w));
   if(!pool.length)return null;
   // cooldown across scenes: this session's recent words plus the run's own list (saved with the run, survives restarts)

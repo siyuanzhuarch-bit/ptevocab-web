@@ -28,11 +28,21 @@ function entry(w){
 function has(w){return !!entry(w)}
 function bookList(){
   const out=[{id:BUILTIN,name:'PTE 生词本（内置）',source:'builtin',lemmas:Object.keys(A.D.W)}];
-  for(const b of Object.values(BOOKS))out.push({id:b.id,name:b.name,source:'import',createdAt:b.createdAt,lemmas:b.rows.map(r=>r.k)});
+  for(const b of Object.values(BOOKS))if(!RETIRED.has(b.id))out.push({id:b.id,name:b.name,source:'import',createdAt:b.createdAt,lemmas:b.rows.map(r=>r.k)});
   return out;
 }
+/* 3.3.1: the old 38-essay word book is superseded by the 研习阁 WE cards. It stays installed as a reference (研习阁 →
+   旧版参考) with its records kept, but its words leave 大杂烩, the due-review queue, the daily plan and the expeditions.
+   A word that another book or the built-in list also holds is not affected. The list is cached in pte-retired so the
+   daily plan can leave these words out before the books have loaded. */
+const RETIRED=new Set(['m-essay-38']);
+let RET=null,RETV='';
+function retiredWords(){const v=Object.keys(BOOKS).map(id=>id+':'+((BOOKS[id]&&BOOKS[id].rows)||[]).length).join();if(RET&&RETV===v)return RET;
+  const keep=new Set(Object.keys(A.D.W));for(const b of Object.values(BOOKS))if(!RETIRED.has(b.id))for(const r of b.rows)keep.add(r.k);
+  const out=new Set();for(const id of RETIRED){const b=BOOKS[id];if(b)for(const r of b.rows)if(!keep.has(r.k))out.add(r.k)}
+  RET=out;RETV=v;if(ready){const old=A.LS.get('pte-retired',[]);if(old.length!==out.size||old.some(w=>!out.has(w)))A.LS.set('pte-retired',[...out])}return out}
 function lemmas(bookId){if(bookId===BUILTIN)return Object.keys(A.D.W);const b=BOOKS[bookId];return b?b.rows.map(r=>r.k):[]}
-function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)for(const w of lemmas(id))s.add(w);if(!s.size)for(const w of lemmas(BUILTIN))s.add(w);return [...s]}
+function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)if(!RETIRED.has(id))for(const w of lemmas(id))s.add(w);if(!s.size)for(const w of lemmas(BUILTIN))s.add(w);return [...s]}
 // VN: verb ↔ noun partners from study material (reduce → reduction), for the 词形互换 question
 const VN={};
 // FX: source sentences of a collocation (FIB 固定搭配): [{s, zh, h:[[start,end]…] the collocation's words, b:[[start,end,class]…] blankable words}]
@@ -244,7 +254,7 @@ function modules(){
   for(const s of SECS)out.push({id:s,kind:'sec',name:m.name[s]||SEC_DEF[s],def:SEC_DEF[s],hidden:!!m.hidden[s],focus:s,
     edited:!!((m.add[s]||[]).length||(m.del[s]||[]).length||m.name[s]),removed:(m.del[s]||[]).length,words:(A.D.L[s]||[]).slice()});
   const bs=Object.values(BOOKS).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  for(const b of bs)out.push({id:b.id,kind:'book',name:b.name,hidden:!!m.hidden[b.id],focus:m.focus[b.id]||'',src:b.source||'user',words:b.rows.map(r=>r.k)});
+  for(const b of bs)out.push({id:b.id,kind:'book',name:b.name,retired:RETIRED.has(b.id),hidden:!!m.hidden[b.id],focus:m.focus[b.id]||'',src:b.source||'user',words:b.rows.map(r=>r.k)});
   const ord=m.order.filter(id=>out.some(x=>x.id===id));
   const rank=x=>{const i=ord.indexOf(x.id);return i>=0?i:1000+out.indexOf(x)};
   return out.sort((a,b)=>rank(a)-rank(b));
@@ -317,7 +327,7 @@ async function installMaterials(ids,only,force){
 // every word the app studies: the built-in book plus the words of modules that are not hidden (大杂烩)
 // (a hidden built-in section's words stay out unless another visible section or module holds them)
 function allWords(){const m=modsCfg(),s=new Set();for(const sec of SECS)if(!m.hidden[sec])for(const w of A.D.L[sec]||[])s.add(w);
-  for(const b of Object.values(BOOKS))if(!m.hidden[b.id])for(const r of b.rows)s.add(r.k);return [...s]}
+  for(const b of Object.values(BOOKS))if(!m.hidden[b.id]&&!RETIRED.has(b.id))for(const r of b.rows)s.add(r.k);return [...s]}
 // words imported before 3.0 (or typed without IPA) borrow the reading and the word roots from the dictionary, in memory only
 async function enrich(){if(!window.DICT)return;const need=Object.keys(SYN).filter(k=>SYN[k]&&(!SYN[k][4]||!SYN[k][1])&&/^[a-z]/i.test(k));if(!need.length)return;
   for(const c of [...new Set(need.map(k=>k[0].toLowerCase()))]){try{await DICT.load(c)}catch(e){}}
@@ -389,7 +399,7 @@ function askText(title,def,ok){return new Promise(res=>{const m=document.createE
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')done(inp.value.trim()||null)});document.body.appendChild(m);setTimeout(()=>{inp.focus();inp.select()},50)})}
 const KIND={sec:'内置板块',user:'自建',import:'导入',material:'资料'};
 function modCard(x,i,n){const cv=coverage(x.words),p=x.words.length?cv.seen/x.words.length:0;
-  return `<div class="vbk${x.hidden?' vb-hid':''}"><div class="nm"><span class="vb-nm">${A.esc(x.name)}</span><span class="vb-kd">${KIND[x.kind==='sec'?'sec':x.src]||'自建'}${x.kind==='sec'&&x.name!==x.def?' · '+x.def:''}</span>${x.hidden?'<span class="vb-kd" style="background:#eee;color:#888">已隐藏</span>':''}
+  return `<div class="vbk${x.hidden?' vb-hid':''}"><div class="nm"><span class="vb-nm">${A.esc(x.name)}</span><span class="vb-kd">${x.retired?'旧版参考 · 不进复习':KIND[x.kind==='sec'?'sec':x.src]||'自建'}${x.kind==='sec'&&x.name!==x.def?' · '+x.def:''}</span>${x.hidden?'<span class="vb-kd" style="background:#eee;color:#888">已隐藏</span>':''}
      <span class="vb-ord"><button class="ib" data-up="${x.id}"${i===0?' disabled':''} aria-label="上移">↑</button><button class="ib" data-dn="${x.id}"${i===n-1?' disabled':''} aria-label="下移">↓</button></span></div>
     <div class="sub">${x.words.length} 个词 · 见过 ${cv.seen}（${Math.round(p*100)}%）· 测验过 ${cv.ans}${x.kind==='sec'&&x.removed?` · 移除了 ${x.removed} 个`:''}</div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div>
     <div class="sub">题型侧重：${x.kind==='sec'?`<b>${FOCUS_NAME[x.focus]}</b>`:`<select data-focus="${x.id}">${Object.entries(FOCUS_NAME).map(([k,v])=>`<option value="${k}"${x.focus===k?' selected':''}>${v}</option>`).join('')}</select>`}</div>
@@ -504,6 +514,7 @@ async function init(){
   }catch(e){console.log('vocab load failed',e)}
   applyMods();
   ready=true;
+  try{retiredWords()}catch(e){}
   window.addEventListener('ciling-rollback',async()=>{try{M={};for(const m of await CilingStore.readAll('memory'))if(m&&m.w)M[m.w]=m;dirty.clear()}catch(e){}});
   setupObserver();
   setInterval(flush,15000);
@@ -512,7 +523,7 @@ async function init(){
   window.dispatchEvent(new Event('vocab-ready'));
   setTimeout(enrich,4000);
 }
-window.VOCAB={get ready(){return ready},has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
+window.VOCAB={get ready(){return ready},isRetired:w=>retiredWords().has(w),retiredWords,has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
   essayRow:w=>BOOKS['m-essay-38']&&BOOKS['m-essay-38'].rows.find(r=>r.k===w),books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
   allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,fxOf:w=>FX[w]||null,fxKeys:()=>Object.keys(FX),

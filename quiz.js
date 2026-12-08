@@ -48,16 +48,20 @@ const cnKeys=w=>new Set(cnClean(w).split(/[；;，,、\/（）()\s]+/).filter(x=
 let SYN=null;
 function synOf(w){if(!SYN){SYN={};(A.D.S||[]).forEach(g=>g[1].forEach(x=>{(SYN[x]=SYN[x]||new Set());g[1].forEach(y=>SYN[x].add(y))}))}return SYN[w]||new Set()}
 
+// 3.3.1: words of a retired reference book (the old 38 essays) stay out of reviews unless that book is opened on purpose
+const refScope=()=>{const sc=S.cfg.scope||'';return sc.startsWith('book:')&&!!(window.VOCAB&&VOCAB.ready&&VOCAB.modules().some(x=>x.id===sc.slice(5)&&x.retired))};
+const retiredSet=()=>window.VOCAB&&VOCAB.ready&&VOCAB.retiredWords?VOCAB.retiredWords():new Set(A.LS.get('pte-retired',[]));
 function pool(){
-  const sc=S.cfg.scope;let ws;
+  const sc=S.cfg.scope;let ws;const RT=retiredSet(),live=w=>!RT.has(w);
   if(sc==='ALL')ws=window.VOCAB&&VOCAB.ready&&VOCAB.allWords?VOCAB.allWords():Object.keys(A.D.W); // 3.1: 大杂烩 includes the modules
-  else if(sc==='DUE'){const t=Date.now();ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].due<=t)}
-  else if(sc==='WRONG')ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].x>0&&S.rec[w].b<3);
+  else if(sc==='DUE'){const t=Date.now();ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].due<=t&&live(w))}
+  else if(sc==='WRONG')ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].x>0&&S.rec[w].b<3&&live(w));
   else if(sc==='INS')ws=window.GAME&&GAME.inscribed?[...GAME.inscribed()].filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w))):[];
   else if(sc&&sc.startsWith('book:'))ws=window.VOCAB&&VOCAB.ready?VOCAB.lemmas(sc.slice(5)):[];
+  if(refScope())return ws.filter(w=>W(w)); // a reference book is browsed on its own: no reviews join, nothing is recorded
   else ws=(A.D.L[sc]||[]).filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w)));
   // 2.7.4: words due for review join every range, so playing any range also clears today's reviews (no separate review trip)
-  if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w))))s.add(w)}ws=[...s]}
+  if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&live(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w))))s.add(w)}ws=[...s]}
   // A self-rated word with a due formal card remains eligible for a sparse check.
   const now=Date.now(), allowKnown=Math.random()<0.04;
   const nk=ws.filter(w=>!A.known[w]||(allowKnown&&S.rec[w]&&S.rec[w].due<=now));
@@ -74,6 +78,7 @@ function pickWord(){
   // 1) wrong answers come back after 4 other questions
   for(const r of retry){if(r.left<=0&&!recent.includes(r.w)){retry.splice(retry.indexOf(r),1);return r.w}}
   const ws=pool();if(!ws.length)return null;
+  if(refScope()){const seen=hist.slice(-Math.min(12,ws.length-1)).map(q=>q.w),c=ws.filter(w=>!seen.includes(w));return c[Math.floor(Math.random()*c.length)]||ws[0]}
   const now=Date.now();
   // 2) new / weak / old in 3:4:3 (P0-B scheduler; weak includes the creatures' inscribed words)
   if(window.VOCAB&&VOCAB.ready){const w=VOCAB.schedule(ws,recent,S.rec,now,{practice});lastPractice=VOCAB.lastPractice;return w}
@@ -123,7 +128,7 @@ function newQuestion(){
   }
   const opts=[w,...(alt.length===3?alt:distractors(w))];
   for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),pr=lastPractice,rv=!spot&&!pr&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
+  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),pr=lastPractice,rv=!spot&&!pr&&!refScope()&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
   // 多题型: mostly “see the word, pick the meaning”; about 3 in 10 use another format that suits the word's section
   if(essay){
     const cues=essay.cues||[],cue=cues.length?cues[Math.floor(Math.random()*cues.length)]:essay.topic+' · '+essay.senses[0];
@@ -154,6 +159,8 @@ function finish(){
     q.picked=i;const ok=isOk(q,i),dk=i===-1;
     S.rec=A.LS.get('pte-quiz-rec',{});
     const g=!ok||q.hinted?1:3;
+    // 3.3.1: a word of the retired 38-essay book is reference reading only: no memory record, plan count or reward
+    if(retiredSet().has(q.w)){q.ref=1;q.grade=g;q.reward=null;q.receipt=null;q.stage=null;return q}
     if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at)}
     q.grade=g;
     const date=new Date(op.at),td=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
@@ -267,8 +274,8 @@ function scopePicker(){
   const t=Date.now(),cnt=ws=>{let d=0,nw=0;for(const w of ws){const r=S.rec[w];if(!r)nw++;else if(r.due<=t)d++}return{n:ws.length,d,nw}};
   const box=document.createElement('div');box.className='qz-pick';
   const sec=[['RA','朗读 · 听读为主','#e8613c'],['FIB','填空 · 例句搭配为主','#3a8fd8'],['WFD','听写 · 听音拼字为主','#3fb08a'],['SST','概括 · 听力为主','#8a6be0'],['DRAG','拖拽 · 词形为主','#a5753f']];
-  const all=cnt(V_()&&V_().allWords?V_().allWords():Object.keys(A.D.W)),due=cnt(Object.keys(S.rec).filter(w=>S.rec[w].due<=t)),wrong=Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3).length;
-  const ins=window.GAME&&GAME.inscribed?GAME.inscribed().size:0,books=V_()?VOCAB.modules().filter(x=>x.kind==='book'&&!x.hidden).map(x=>({id:x.id,name:x.name,lemmas:x.words,focus:x.focus,src:x.src})):[];
+  const all=cnt(V_()&&V_().allWords?V_().allWords():Object.keys(A.D.W)),RT=retiredSet(),due=cnt(Object.keys(S.rec).filter(w=>S.rec[w].due<=t&&!RT.has(w))),wrong=Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).length;
+  const ins=window.GAME&&GAME.inscribed?GAME.inscribed().size:0,books=V_()?VOCAB.modules().filter(x=>x.kind==='book'&&!x.hidden&&!x.retired).map(x=>({id:x.id,name:x.name,lemmas:x.words,focus:x.focus,src:x.src})):[];
   const card=(k,t1,t2,c,big)=>`<button data-sc="${k}" class="${big?'big':''}${S.cfg.scope===k?' on':''}" style="${c?'background:'+c+';color:#fff;border-color:'+c:''}"><b>${t1}</b><small>${t2}</small></button>`;
   box.innerHTML=`<div class="qz-pk"><div class="qz-pkh">选择闯关范围<button data-x>✕</button></div>
     ${card('ALL','🎲 大杂烩',`全部 ${all.n} 词混在一起 · ${all.d} 个到期 · ${all.nw} 个没见过 · 题型按词所属板块变化`,'linear-gradient(135deg,#6a3fd0,#e8613c)',1)}
@@ -538,7 +545,7 @@ function draw(){
       ${r[4]?`<div class="br">${A.esc(r[4])}</div>`:''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
       ${sen?`<div class="se">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
       <div class="acts">${sen?'<button class="ib" data-sen>▶ 听例句</button>':''}<button class="ib pri" data-detail>查看完整详情 ›</button></div>
-      ${q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
+      ${q.ref?'<div class="qz-rw"><span>旧版参考：只供查阅，不记录、不进复习</span></div>':q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
       <p class="note2" style="text-align:center;margin-top:10px">点任意选项可以看那个词的详情 · 左滑或点“下一题”继续</p>`;
   }else{
     const ro=window.LEARN?LEARN.cfg().readOnPick:true;
@@ -555,5 +562,5 @@ function draw(){
 function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=>{S.rec=A.LS.get('pte-quiz-rec',{})});build();if(CilingStore.last){hist=[CilingStore.last.question];pos=0}window.addEventListener('pte-game-change',()=>{if(CilingStore.pending)queueMicrotask(finish)});$('qzOpen').onclick=open;
   window.addEventListener('ciling-rollback',()=>{load();hist.forEach(x=>{x.saving=false});const L=CilingStore.last;if(L){const i=hist.findIndex(v=>v.id===L.question.id);if(i>=0)hist[i]=L.question}if($('qz').classList.contains('open'))draw()})}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
-window.QUIZ={open,_cur:()=>hist[pos],dueCount(){const t=Date.now();return Object.values(S.rec).filter(r=>r.st!=='new'&&r.due<=t).length},wrongCount(){return Object.values(S.rec).filter(r=>r.x>0&&r.b<3).length},wrongWords(n){return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
+window.QUIZ={open,_cur:()=>hist[pos],dueCount(){const t=Date.now(),RT=retiredSet();return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
 })();
