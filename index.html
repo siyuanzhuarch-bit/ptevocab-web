@@ -399,13 +399,30 @@ function tts(text,t){return new Promise(res=>{
  if(window.PTEApp&&PTEApp.tts){try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
+// a study item (template sentence, SST lecture, WE family): its text in both languages, with its recordings
+function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';
+  m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
+  m.innerHTML=`<div style="background:var(--card,#fff);width:100%;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))">
+   <div style="font:800 17px/1.35 Inter,sans-serif;margin-bottom:8px">${esc(it[0])}</div>
+   <div style="font:500 15.5px/1.6 Inter,sans-serif;white-space:pre-line">${esc(it[2]||it[1])}</div>
+   <div style="font-size:14px;color:var(--sub);white-space:pre-line;margin-top:8px">${esc(it[3]||'')}</div>
+   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button>${String(w).startsWith('1sst-')&&LISTEN.items[w][2].includes('\n\n')?'<button class="ib" data-k="ssnd">▶ 范文</button>':''}<button class="ib" data-x style="margin-left:auto">关闭</button></div></div>`;
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}const b=e.target.closest('[data-k]');if(b)sayOnce(b.dataset.k,w,b)};document.body.appendChild(m)}
+// several recordings one after another (a whole template); falls back to the system voice for any that is missing
+// one recording by key, or the system voice reading the text when there is no recording
+function sayKey(kind,key,text,btn){return sayList(kind,[key],[text],btn)}
+async function sayList(kind,keys,texts,btn){if(P.on)pausePlayer();stopAll();const t=tok;unlock();
+  if(btn){btn.classList.add('playing');btnOn=btn}
+  for(let i=0;i<keys.length&&t===tok;i++){let u=null;try{u=await urlFor(kind,keys[i])}catch(e){}
+    if(u)await playUrl(u,1,t).catch(()=>{});else if(texts&&texts[i])await tts(texts[i],t);if(t===tok&&i<keys.length-1)await gap(350,t).catch(()=>{})}
+  if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}}
 async function sayOnce(kind,w,btn){
  if(P.on)pausePlayer();
  stopAll();const t=tok;unlock();
  if(btn){btn.classList.add('playing');btnOn=btn}
  let ok=false,u=null;
  try{u=await urlFor(kind,w);if(u)ok=await playUrl(u,1,t)}catch(e){}
- if(!u&&kind==='snd'&&t===tok&&!D.W[w])ok=await tts(w,t);
+ if(!u&&kind==='snd'&&t===tok&&!D.W[w]&&!LISTEN.items[w])ok=await tts(w,t);
  if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}
  return ok===true&&t===tok;
 }
@@ -469,7 +486,7 @@ function miniRow(w,self){const r=D.W[w];return `<div class="mini${w===self?' sel
 // the most recently opened sheet always sits on top (quiz opened from the game, detail opened from the quiz, ...)
 let zTop=30;function raise(id){$(id).style.zIndex=String(++zTop)}
 function openWord(w,push){
- if(!D.W[w]){if(window.VOCAB&&VOCAB.has(w))VOCAB.showEntry(w);return}
+ if(!D.W[w]){if(LISTEN.items[w]){showItem(w);return}if(window.VOCAB&&VOCAB.has(w))VOCAB.showEntry(w);return}
  if(!fNav)follow=false;
  const wasOpen=$('ws').classList.contains('open');
  if(push===true){if(stack[stack.length-1]!==w){stack.push(w);try{history.pushState({sh:'ws',w},'')}catch(e){}}}
@@ -586,18 +603,33 @@ hSwipe($('pbar'),{
 /* ---------- player ---------- */
 const PDEF={scope:'RA',order:'list',rep:1,content:'enzh',gap:2,gapIn:0.6,rate:1,sleep:0,vol:100,mix:'mix',skipKnown:false,follow:true,subSize:60,subIpa:true,subBg:'dark',subShape:'strip'};
 const NATIVE=!!window.PTEApp;
+const natInfo=q=>{const o={};for(const w of q)if(!D.W[w]){const [t,c]=infoOf(w);o[w]=[t,'',c]}return o};
 const natSettings=()=>JSON.stringify({content:P.content,order:P.order,rep:P.rep,gap:P.gap,gapIn:P.gapIn,rate:P.rate,sleep:P.sleep,vol:P.vol,mix:P.mix});
 const TABNAME={ra:'RA',fib:'FIB',wfd:'WFD',sst:'SST',drag:'拖拽',roots:'词根',spell:'拼写'};
 const P=Object.assign({},PDEF,LS.get('pte-player',{}),{on:false,idx:LS.get('pte-player-idx',0),queue:[],cur:null,sleepAt:0});
 const saveP=()=>LS.set('pte-player',{scope:P.scope,order:P.order,rep:P.rep,content:P.content,gap:P.gap,gapIn:P.gapIn,rate:P.rate,sleep:P.sleep,skipKnown:P.skipKnown,follow:P.follow,viewName:P.viewName,subSize:P.subSize,subIpa:P.subIpa,subBg:P.subBg,subShape:P.subShape});
-let SCOPES=[];const mkScopes=()=>{SCOPES=[['WFD',TABNAME.wfd,D.L.WFD.length],['SST',TABNAME.sst,D.L.SST.length],['RA',TABNAME.ra,D.L.RA.length],['FIB',TABNAME.fib,D.L.FIB.length],['DRAG',TABNAME.drag,D.L.DRAG.length],['ALL','全部',Object.keys(D.W).length],['VIEW','当前列表','含筛选']]};
+/* 3.4.0: recordings beyond the built-in words. materials/listen.json lists what the player can queue besides them:
+   the material modules' words (WE 词汇, FIB 固定搭配) and the study items (templates, SST lectures, WE families),
+   with the title and subtitle to show while an item plays. Their audio sits in the same snd/zsnd/ssnd packs
+   (study items in packs 1, 2 and 3). */
+let LISTEN={items:{},scopes:[]},LKEYS=new Set();
+fetch('materials/listen.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LISTEN=j;LKEYS=new Set(j.scopes.flatMap(s=>s[2]));mkScopes();if(typeof setBar==='function')setBar()}).catch(()=>{});
+const tplOn=it=>{const v=LS.get('pte-tpl',{})||{},on=v.on||{};return on[it[4]]!=null?!!on[it[4]]:!!it[5]};
+const lscope=id=>{const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
+const hasAudio=w=>!!D.W[w]||LKEYS.has(w);
+// what to show for the item playing: [title, subtitle]
+function infoOf(w){if(D.W[w])return [D.W[w][0],D.W[w][7]];const it=LISTEN.items[w];if(it)return [it[0],it[1]];
+  let e=null;try{e=window.VOCAB&&VOCAB.ready&&VOCAB.entry?VOCAB.entry(w):null}catch(x){}return e?[e[0],String(e[2]||'').split(/[；;\n]/)[0]]:[w,'']}
+let SCOPES=[];const mkScopes=()=>{SCOPES=[['WFD',TABNAME.wfd,D.L.WFD.length],['SST',TABNAME.sst,D.L.SST.length],['RA',TABNAME.ra,D.L.RA.length],['FIB',TABNAME.fib,D.L.FIB.length],['DRAG',TABNAME.drag,D.L.DRAG.length],['ALL','全部',Object.keys(D.W).length]]
+  .concat(LISTEN.scopes.map(s=>[s[0],s[1],(lscope(s[0])||[]).length]).filter(s=>s[2]),[['VIEW','当前列表','含筛选']])};
 const ORDERS=[['list','列表循环'],['one','单词循环'],['shuffle','随机播放']];
 const REPS=[1,2,3,5];
 const CONTENT=[['en','只听英文',''],['enzh','英文 + 中文','最常用'],['enzhen','英 + 中 + 英','加深印象'],['enzhsen','英 + 中 + 例句','联想记忆']];
 function buildQueue(){
- let ws=P.scope==='ALL'?Object.keys(D.W):P.scope==='VIEW'?(P.viewList||viewWords).slice():D.L[P.scope].slice();
- ws=ws.filter(w=>D.W[w]); // the player reads recordings, which only the built-in book has
- if(grouped&&P.scope!=='VIEW')ws=groupWords(ws).flatMap(g=>g[1]);
+ const ls=lscope(P.scope);
+ let ws=P.scope==='ALL'?Object.keys(D.W):P.scope==='VIEW'?(P.viewList||viewWords).slice():ls?ls.slice():(D.L[P.scope]||[]).slice();
+ ws=ws.filter(hasAudio); // the player reads recordings: the built-in words and what listen.json lists
+ if(grouped&&P.scope!=='VIEW'&&!ls)ws=groupWords(ws).flatMap(g=>g[1]);
  if(P.skipKnown)ws=ws.filter(w=>!known[w]);
  if(P.order==='shuffle'){for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}}
  P.queue=ws;if(P.idx>=ws.length)P.idx=0;
@@ -605,7 +637,7 @@ function buildQueue(){
 function setBar(){
  $('pPlay').innerHTML=P.on?ICON.pause:ICON.play;$('pPlay').setAttribute('aria-label',P.on?'暂停':'播放');
  const w=P.cur;
- if(w){$('pW').textContent=D.W[w][0];$('pC').textContent=D.W[w][7]}
+ if(w){const [t,c]=infoOf(w);$('pW').textContent=t;$('pC').textContent=c}
  const sc=P.scope==='VIEW'?`当前列表·${P.viewName||TABNAME[cur]}`:(SCOPES.find(s=>s[0]===P.scope)||['','RA'])[1],od=ORDERS.find(o=>o[0]===P.order)[1];
  let s=`${sc} · ${od} · ×${P.rep}`;if(P.queue.length)s=`${P.idx+1}/${P.queue.length} · `+s;
  if(P.sleepAt){const m=Math.max(0,Math.ceil((P.sleepAt-Date.now())/60000));s+=` · ${m} 分钟后停止`}
@@ -616,7 +648,7 @@ function setBar(){
  if(typeof followTick==='function')followTick();
 }
 function markNow(){document.querySelectorAll('#list .w.now').forEach(c=>c.classList.remove('now'));if(!P.cur)return;const c=document.querySelector(`#list .w[data-w="${CSS.escape(P.cur)}"]`);if(c){c.classList.add('now');if(P.on&&P.follow)c.scrollIntoView({block:'center',behavior:'smooth'})}}
-function media(w){try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:D.W[w][0],artist:D.W[w][7],album:'PTE 生词本'});}}catch(e){}}
+function media(w){try{if('mediaSession' in navigator){const [t,c]=infoOf(w);navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:c,album:'PTE 生词本'});}}catch(e){}}
 async function runLoop(){
  const t=tok;
  while(P.on&&t===tok){
@@ -644,10 +676,10 @@ function playFromView(i){
  const target=viewWords[Math.max(0,i)];P.viewList=viewWords.slice();buildQueue();
  P.idx=Math.max(0,P.queue.indexOf(target));saveP();startPlayer();
 }
-function startPlayerKeep(){const q=P.queue.slice(),i=P.idx;stopAll();unlock();P.queue=q;P.idx=i;if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}P.on=true;setBar();runLoop()}
+function startPlayerKeep(){const q=P.queue.slice(),i=P.idx;stopAll();unlock();P.queue=q;P.idx=i;if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;o.info=natInfo(P.queue);PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}P.on=true;setBar();runLoop()}
 function startPlayer(){
  stopAll();unlock();buildQueue();if(!P.queue.length){$('pW').textContent='这个范围没有可播放的词';return}
- if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}
+ if(NATIVE){const o=JSON.parse(natSettings());o.queue=P.queue;o.idx=P.idx;o.info=natInfo(P.queue);PTEApp.start(JSON.stringify(o));P.on=true;P.nq=true;P.cur=P.queue[P.idx];setBar();markNow();return}
  P.on=true;if(P.sleep&&!P.sleepAt)P.sleepAt=Date.now()+P.sleep*60000;setBar();runLoop();
  const cs=[...new Set(P.queue.map(w=>slugOf(w)[0]))];cs.forEach(c=>{loadChunk('snd',c).catch(()=>{});if(P.content!=='en')loadChunk('zsnd',c).catch(()=>{});if(P.content==='enzhsen')loadChunk('ssnd',c).catch(()=>{})});
  try{navigator.mediaSession.playbackState='playing'}catch(e){}
@@ -671,6 +703,7 @@ setInterval(()=>{if(P.sleepAt)setBar()},30000);
 function segHtml(name,items,val){return `<div class="seg" data-k="${name}">${items.map(([v,l,s])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function openSettings(){
  $('psBody').innerHTML=`<h4>播放范围</h4>${segHtml('scope',SCOPES,P.scope)}
+ ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的作用；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。</p>`:''}
  <h4>循环方式</h4>${segHtml('order',ORDERS,P.order)}
  <h4>播放内容</h4>${segHtml('content',CONTENT,P.content)}
  <h4>每个单词整组播放几遍</h4><p class="hint" style="margin:-4px 2px 8px">按上面选的内容整组重复，例如“英 + 中 + 英”选 ×3，就是英中英连播三轮</p>${segHtml('rep',REPS.map(r=>[r,'×'+r]),P.rep)}
@@ -963,7 +996,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(D.W[w]&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={speak:x=>{stopAll();return tts(x,tok)},get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,hasAudio,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{

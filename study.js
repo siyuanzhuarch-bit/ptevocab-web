@@ -39,7 +39,7 @@ function cardView(x){
  const q=x.q,done=q.receipt,sst=q.section==='SST';
  let h=note(x.n+' / '+x.opts.limit+'　'+(sst?'SST 听力摘要':'WE 大作文')+(x.opts.early?' · 提前练习':''))+'<h2>'+esc(q.prompt)+'</h2>';
  if(q.opts){
-  if(sst&&q.layer===1)h+=button('听识别词 · 合成朗读','listen')+button('显示英文识别词','hint')+(q.textCue||done?line(q.cue,'en'):'');
+  if(sst&&q.layer===1)h+=button('听识别词','listen')+button('显示英文识别词','hint')+(q.textCue||done?line(q.cue,'en'):'');
   if(!done)h+='<div class="sh-options">'+q.opts.map((t,i)=>button(t,'pick'+i)).join('')+'</div>';
  }else{
   if(sst&&q.layer>=3&&q.face===0)h+=note('先口头回忆；按需展开中文，再翻到英文核对。');
@@ -54,7 +54,7 @@ function cardView(x){
   if(reveal&&!done)h+=line(q.answer)+note('按翻面前的回忆自评；同义表达也可以。')+button('✓ 记住了','g3',true)+button('部分记住','g2')+button('× 没记住','g1');
  }
  if(done){h+='<div class="sh-feedback">'+note(done.kind==='choice'?(done.grade===1?'再辨认一次':'选对了'):'已记下自评')+line(q.answer)+(q.detail?line(q.detail):'')+(q.cue&&q.layer===1?line(q.cue+' → '+q.title):'')+note(done.formal?'已安排此知识点的复习':'此次为练习，复习间隔保持原值')+'</div>'+button(x.n>=x.opts.limit?'本轮完成':'下一张','next',true)}
- if((done||q.face>=2)&&sst&&q.layer>=3)h+=button('听英文 · 合成朗读','listen');
+ if((done||q.face>=2)&&sst&&q.layer>=3)h+=button('听英文','listen');
  if((done||q.face>=2)&&q.source)h+=note(q.source+' · 来源描述，未核验录音');
  return h+button('返回研习阁','menu');
 }
@@ -76,7 +76,11 @@ function click(e){
  if(a==='close'){close();return}if(a==='menu'||a==='resume'){menu=a==='menu';render();return}
  if(a==='legacy'){close();QUIZ.open('book:m-essay-38');return}
  if(a==='essay'){screen.querySelector('main').innerHTML='<h2>自由作文</h2>'+note('按自己的题目写作。此处只统计词数，不评分。')+'<textarea data-essay></textarea><small data-count>0 / 200–300 词</small>'+button('返回','menu');const field=screen.querySelector('[data-essay]');field.value=session().essayDraft||'';screen.querySelector('[data-count]').textContent=C.words(field.value)+' / 200–300 词';return}
- if(a==='listen'){const q=session().q;if(q){const t=q.layer===1?q.cue:q.answer;if(PTE.NATIVE||window.speechSynthesis)PTE.speak(t);else report('此设备没有合成语音，可显示英文识别词。')}return}
+ if(a==='listen'){const q=session().q;if(q){const t=q.layer===1?q.cue:q.answer;
+  // 3.4.0: the recorded cue / model answer when there is one, else the system voice
+  const id=String(q.topic||'').split(':')[1]||'',it=PTE.listenItem&&PTE.listenItem('1sst-'+id),
+    key=q.layer===1?['snd','1sstc-'+id]:it&&String(t||'').trim()&&String(it[2]).endsWith(String(t).trim())?['ssnd','1sst-'+id]:null;
+  if(key&&PTE.sayKey)PTE.sayKey(key[0],key[1],t);else if(PTE.NATIVE||window.speechSynthesis)PTE.speak(t);else report('此设备没有合成语音，可显示英文识别词。')}return}
  write(x=>{const q=x.q;
   if(a==='WE'||a==='SST'){if(x.opts.section!==a){x.opts=Object.assign(defaults(),{section:a,tier:a==='WE'?'':'extreme'});x.q=null;x.recent=[]}return}
   if(['start','wrong','early'].includes(a)){x.opts.wrong=a==='wrong';x.opts.early=a==='early';x.n=0;x.recent=[];advance(x);return}

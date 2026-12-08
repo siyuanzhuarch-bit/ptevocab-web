@@ -66,7 +66,7 @@ function render(card,box,done,opt){opt=opt||{};const lv=card.rec?card.rec.lv:0,p
     ${opt.skip?`<div class="tp-skip"><button class="ib" data-skip>跳过，回到刷题</button></div>`:''}</div>`};
   draw();
   box.onclick=e=>{const t=e.target;
-    if(t.closest('[data-say]')){if(A.speak)A.speak(spoken(card.text));return}
+    if(t.closest('[data-say]')){if(A.sayKey)A.sayKey('snd','3tpl-'+card.t.id+'-'+card.i,spoken(card.text),t.closest('[data-say]'));else if(A.speak)A.speak(spoken(card.text));return}
     if(t.closest('[data-show]')){shown=true;draw();return}
     if(t.closest('[data-skip]')){done('skip');return}
     const r=t.closest('[data-read]')?'read':t.closest('[data-yes]')?'up':t.closest('[data-no]')?'down':null;
@@ -155,7 +155,7 @@ function onClick(e){const t=e.target;
   if(t.closest('[data-start]')){runSession();return}
   if(t.closest('[data-home]')){session=null;page();return}
   const v=t.closest('[data-view]');if(v){viewAll(v.dataset.view);return}
-  const sa=t.closest('[data-sayall]');if(sa){const T=DATA.templates.find(x=>x.id===sa.dataset.sayall);if(T&&A.speak)A.speak(spoken(T.s.map(x=>x[1]).join(' ')));return}
+  const sa=t.closest('[data-sayall]');if(sa){const T=DATA.templates.find(x=>x.id===sa.dataset.sayall);if(T&&A.sayList)A.sayList('snd',T.s.map((_,i)=>'3tpl-'+T.id+'-'+i),T.s.map(x=>spoken(x[1])),sa);else if(T&&A.speak)A.speak(spoken(T.s.map(x=>x[1]).join(' ')));return}
   const od=t.closest('[data-order]');if(od){order(od.dataset.order);return}
   const op=t.closest('[data-op]');if(op&&session&&session.order){const O=session.order,i=+op.dataset.op;
     if(i===O.next){O.next++;O.draw()}else{O.miss++;op.classList.add('bad');setTimeout(()=>op.classList.remove('bad'),500)}return}}
