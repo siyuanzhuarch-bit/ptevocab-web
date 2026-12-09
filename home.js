@@ -139,6 +139,7 @@ function render(){
   <button class="hm-plan" data-h="study">研习阁 · WE 论证与 SST 听力摘要<span>›</span></button>
   <button class="hm-plan" data-h="check">能力自测 · 单词听写与新语境填空<span>›</span></button>
   <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
+  ${window.PTEApp&&PTEApp.vpInfo?`<button class="hm-plan" data-h="voice">🔊 离线语音包：${(()=>{try{const i=JSON.parse(PTEApp.vpInfo());return i.installed?'已安装 · 新词书自动配音':'下载后，新词书和词典都能离线朗读'}catch(e){return ''}})()}<span>›</span></button>`:''}
   <div class="hm-h">接下来可以做</div>
   ${step(2,'🗺️','远征',G&&G.exp?`进行中：${A.esc(G.exp.region)} 第 ${G.exp.row}/12 步`:'用钥匙出发，边答题边战斗，打首领',G?`钥匙 ${G.keys} 把${G.exp&&G.exp.pending?' · 有选择等你做':''}`:'','exp',G&&(G.keys>=1||G.exp))}
   ${step(3,'🐾','词灵世界',G?`第 ${G.chapter} 章 ${A.esc(G.region)} · 第 ${G.stage} 关`:'你的词灵、队伍和主线','升级、编队、看图鉴','world',G&&G.attention)}
@@ -157,7 +158,7 @@ function render(){
     <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
     <button class="hm-t" data-h="sync">存档备份与恢复<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
   </div>`:''}
-  <div class="hm-foot">词灵 · PTE 生词本 3.4.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  <div class="hm-foot">词灵 · PTE 生词本 3.5.0 · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
   $('home').innerHTML=h;
 }
 function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}
@@ -181,6 +182,7 @@ function onClick(e){
   else if(k==='ins')QUIZ.open('INS');
   else if(k==='books')window.VOCAB&&VOCAB.openManager();
   else if(k==='dict')window.DICT&&DICT.open('');
+  else if(k==='voice')PTE.openVoice&&PTE.openVoice();
   else if(k==='tpl')window.TPL&&TPL.open();
   else if(k==='timer')A.tOpen();
   else if(k==='settings')A.openSettings();

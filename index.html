@@ -376,7 +376,10 @@ function urlNow(kind,slug){
  if(!j[key]){const bin=atob(j[slug]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);j[key]=URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}))}
  return j[key];
 }
-async function urlFor(kind,w){const s=slugOf(w);let u=urlNow(kind,s);if(u)return u;await loadChunk(kind,s[0]);return urlNow(kind,s)}
+async function urlNowPack(kind,w){const s=slugOf(w);let u=urlNow(kind,s);if(u)return u;await loadChunk(kind,s[0]);return urlNow(kind,s)}
+// 3.5.0: a recording from the packs, else a clip the offline voice pack made (or makes now) from the item's text
+async function urlFor(kind,w){let u=null;try{u=await urlNowPack(kind,w)}catch(e){}if(u||!VP.ok())return u;
+  const text=textFor(kind,w);if(!text)return null;const have=PTEApp.vpHas(kind,w,text);return have||await vpMake(kind,w,text)}
 const SIL={};
 function silenceMs(ms){ms=Math.round(ms/50)*50;if(SIL[ms])return SIL[ms];const sr=8000,n=Math.max(1,Math.round(sr*ms/1000)),b=new ArrayBuffer(44+n*2),v=new DataView(b);const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);return SIL[ms]=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 const gap=(ms,t)=>ms>=50?playUrl(silenceMs(ms),1,t):Promise.resolve();
@@ -399,6 +402,40 @@ function tts(text,t){return new Promise(res=>{
  if(window.PTEApp&&PTEApp.tts){try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
+// 离线语音包: download, choose a voice (with a sample), make the clips for every word book
+const VOICE_ZH='这一点非常重要，我们每天都要认真复习单词。',VOICE_EN='Practice makes perfect, and consistency is the key to success.';
+function openVoice(){let m=document.getElementById('vpSheet');if(m)m.remove();m=document.createElement('div');m.id='vpSheet';
+  m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
+  m.innerHTML='<div id="vpBody" style="background:var(--card,#fff);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))"></div>';
+  m.onclick=voiceClick;document.body.appendChild(m);if(window.PTEApp&&PTEApp.vpInfo)VP.refresh();drawVoice();
+  clearInterval(openVoice.t);openVoice.t=setInterval(()=>{if(!document.getElementById('vpSheet')){clearInterval(openVoice.t);return}if(window.PTEApp&&PTEApp.vpInfo){VP.refresh();drawVoice()}},1500)}
+function drawVoice(){const b=document.getElementById('vpBody');if(!b)return;const i=VP.info||{},app=!!(window.PTEApp&&PTEApp.vpInfo);
+  const vs=(i.voices||[]),zhs=vs.filter(v=>v.lang==='zh'),
+    label=v=>v.lang==='zh'?(v.name==='zf_078'?'中文女声 · 试听时选的 B4':`中文女声 ${zhs.indexOf(v)+1}${v.f0>=280?' · 偏少女':''}`):({af_maple:'英文女声 · 美式 1',af_sol:'英文女声 · 美式 2',bf_vale:'英文女声 · 英式'}[v.name]||'英文 · '+v.name),
+    row=v=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#eee)">
+     <span style="flex:1;font:600 14.5px Inter,sans-serif">${esc(label(v))}${v.sid===(v.lang==='zh'?i.zh:i.en)?' <b style="color:#2f9e47">✓ 使用中</b>':''}</span>
+     <button class="ib" data-vp="try" data-sid="${v.sid}" data-lang="${v.lang}">▶ 试听</button>${v.sid===(v.lang==='zh'?i.zh:i.en)?'':`<button class="ib pri" data-vp="use" data-sid="${v.sid}" data-lang="${v.lang}">选用</button>`}</div>`;
+  b.innerHTML=`<div style="font:800 18px Inter,sans-serif;margin-bottom:6px">🔊 离线语音包</div>
+   <p style="font-size:13.5px;color:var(--sub);line-height:1.55;margin:0 0 10px">没有录音的内容（以后导入的词书、词典里的词、它们的中文和例句）都由语音包朗读，读过的会存成录音，随身听和锁屏播放也能用。中英文自动识别，下载一次后完全离线。</p>
+   ${!app?'<p style="font-weight:700">网页版用不了语音包，请在安卓 App 里使用。</p>':
+   !i.abi?'<p style="font-weight:700">这台设备的处理器不支持语音包。</p>':
+   i.pct>=0?`<div style="font-weight:700;margin:10px 0">${i.pct<92?'下载中':'安装中'} ${i.pct}%</div><div style="height:8px;background:#eee;border-radius:4px"><div style="height:8px;width:${i.pct}%;background:#9a5fd6;border-radius:4px"></div></div>`:
+   !i.installed?`${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">下载语音包（约 103 MB，建议连 Wi-Fi）</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
+   `<div style="font-size:14px;margin-bottom:8px">已安装 · 占用 ${i.mb} MB · 已生成录音 ${i.genMb} MB${i.batchTotal&&i.batchDone<i.batchTotal?` · 正在为词书生成录音 ${i.batchDone}/${i.batchTotal}`:''}</div>
+    ${i.err?`<p style="color:#c0392b;font-size:13px">${esc(i.err)}</p>`:''}
+    <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${vs.filter(v=>v.lang==='en').map(row).join('')}
+    <p style="font-size:12.5px;color:var(--sub);margin:8px 0">换声音后，已经生成的录音会在后台按新声音重做。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ib" data-vp="regen">为所有词书重新生成录音</button><button class="ib" data-vp="rm" style="color:#c0392b">删除语音包</button></div>`}
+   <div style="display:flex;margin-top:14px"><button class="ib" data-vp="x" style="margin-left:auto">关闭</button></div>`}
+async function voiceClick(e){const m=document.getElementById('vpSheet');if(e.target===m){m.remove();return}const b=e.target.closest('[data-vp]');if(!b)return;const a=b.dataset.vp,i=VP.info||{};
+  if(a==='x'){m.remove();return}
+  if(a==='dl')PTEApp.vpDownload();else if(a==='imp')PTEApp.vpImport();
+  else if(a==='rm'){if(confirm('删除语音包和它生成的录音？以后需要时可以重新下载。'))PTEApp.vpRemove()}
+  else if(a==='regen'){PTEApp.vpClear();VP.made=new Set();setTimeout(vpQueueAll,300)}
+  else if(a==='use'){const sid=+b.dataset.sid;PTEApp.vpVoices(b.dataset.lang==='zh'?sid:i.zh,b.dataset.lang==='en'?sid:i.en);setTimeout(vpQueueAll,300)}
+  else if(a==='try'){const sid=+b.dataset.sid,zh=b.dataset.lang==='zh';stopAll();const t=tok;unlock();b.textContent='合成中…';
+    const u=await vpMake('pv','pv-'+sid,zh?VOICE_ZH:VOICE_EN,sid);b.textContent='▶ 试听';if(u&&t===tok)playUrl(u,1,t).catch(()=>{})}
+  VP.refresh();drawVoice()}
 // a study item (template sentence, SST lecture, WE family): its text in both languages, with its recordings
 function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';
   m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
@@ -422,7 +459,7 @@ async function sayOnce(kind,w,btn){
  if(btn){btn.classList.add('playing');btnOn=btn}
  let ok=false,u=null;
  try{u=await urlFor(kind,w);if(u)ok=await playUrl(u,1,t)}catch(e){}
- if(!u&&kind==='snd'&&t===tok&&!D.W[w]&&!LISTEN.items[w])ok=await tts(w,t);
+ if(!u&&kind==='snd'&&t===tok&&!D.W[w]&&!LISTEN.items[w])ok=await tts(textFor('snd',w)||w,t);
  if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}
  return ok===true&&t===tok;
 }
@@ -614,9 +651,34 @@ const saveP=()=>LS.set('pte-player',{scope:P.scope,order:P.order,rep:P.rep,conte
    (study items in packs 1, 2 and 3). */
 let LISTEN={items:{},scopes:[]},LKEYS=new Set();
 fetch('materials/listen.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LISTEN=j;LKEYS=new Set(j.scopes.flatMap(s=>s[2]));mkScopes();if(typeof setBar==='function')setBar()}).catch(()=>{});
+/* ---------- 3.5.0 offline voice pack (Android app only) ----------
+   The pack (Kokoro, sherpa-onnx) lives in the app's files and reads whatever has no recording: words of any word
+   book added later, their Chinese meanings and example sentences. Clips it makes are kept, so the player and the
+   lock-screen playback can use them too. */
+const VP={info:{},ok(){return !!(window.PTEApp&&PTEApp.vpInfo&&this.info.installed)},made:new Set(),
+  refresh(){try{this.info=JSON.parse(PTEApp.vpInfo())}catch(e){this.info={}}if(this.info.installed)try{this.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}}};
+if(window.PTEApp&&PTEApp.vpInfo)VP.refresh();
+let vpSeq=0;const vpWait={};
+window.__vpDone=(id,url)=>{const f=vpWait[id];if(f){delete vpWait[id];f(url||null)}};
+function vpMake(kind,key,text,sid){return new Promise(res=>{const id=++vpSeq;vpWait[id]=u=>{if(u&&kind==='snd')VP.made.add(key);res(u)};
+  setTimeout(()=>{if(vpWait[id]){delete vpWait[id];res(null)}},30000);PTEApp.vpMake(id,kind,key,text,sid==null?-1:sid)})}
+// the text a clip is made from: the word, its first meanings, its example sentence
+function cnShort(t){t=String(t||'').replace(/\[[^\]]*\]|（[^）]*）|\([^)]*\)/g,'').split('\n')[0].replace(/^(?:[a-z]+\.\s*)+/,'').trim();
+  return t.split(/[，,；;]/).map(x=>x.trim()).filter(Boolean).slice(0,2).join('，')}
+function entryOf(w){try{return D.W[w]||(window.VOCAB&&VOCAB.ready&&VOCAB.entry?VOCAB.entry(w):null)}catch(e){return null}}
+function textFor(kind,w){const e=entryOf(w);if(!e)return kind==='snd'&&/^[a-z][a-z' -]*$/i.test(w)?w:'';
+  if(kind==='snd')return String(e[0]||w);
+  if(kind==='zsnd')return cnShort(D.W[w]?e[7]:e[2]);
+  if(kind==='ssnd'){const fx=window.VOCAB&&VOCAB.fxOf&&VOCAB.fxOf(w);return String(e[8]||'').replace(/\*/g,'')||(fx&&fx[0]&&fx[0].s)||String(e[6]||'')}
+  return ''}
+// every word of the modules that has no recording gets its three clips made in the background
+function vpQueueAll(){if(!VP.ok()||!window.VOCAB||!VOCAB.ready)return;const jobs=[];
+  for(const w of VOCAB.allWords()){if(D.W[w]||LKEYS.has(w))continue;for(const k of ['snd','zsnd','ssnd']){const t=textFor(k,w);if(t)jobs.push([k,w,t])}}
+  if(jobs.length)PTEApp.vpBatch(JSON.stringify(jobs))}
+window.__voice=info=>{const was=!!VP.info.installed;VP.info=info||{};if(VP.info.installed&&!was&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
 const tplOn=it=>{const v=LS.get('pte-tpl',{})||{},on=v.on||{};return on[it[4]]!=null?!!on[it[4]]:!!it[5]};
 const lscope=id=>{const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
-const hasAudio=w=>!!D.W[w]||LKEYS.has(w);
+const hasAudio=w=>!!D.W[w]||LKEYS.has(w)||VP.made.has(w);
 // what to show for the item playing: [title, subtitle]
 function infoOf(w){if(D.W[w])return [D.W[w][0],D.W[w][7]];const it=LISTEN.items[w];if(it)return [it[0],it[1]];
   let e=null;try{e=window.VOCAB&&VOCAB.ready&&VOCAB.entry?VOCAB.entry(w):null}catch(x){}return e?[e[0],String(e[2]||'').split(/[；;\n]/)[0]]:[w,'']}
@@ -703,7 +765,7 @@ setInterval(()=>{if(P.sleepAt)setBar()},30000);
 function segHtml(name,items,val){return `<div class="seg" data-k="${name}">${items.map(([v,l,s])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function openSettings(){
  $('psBody').innerHTML=`<h4>播放范围</h4>${segHtml('scope',SCOPES,P.scope)}
- ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的作用；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。</p>`:''}
+ ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的完整译文；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。</p>`:''}
  <h4>循环方式</h4>${segHtml('order',ORDERS,P.order)}
  <h4>播放内容</h4>${segHtml('content',CONTENT,P.content)}
  <h4>每个单词整组播放几遍</h4><p class="hint" style="margin:-4px 2px 8px">按上面选的内容整组重复，例如“英 + 中 + 英”选 ×3，就是英中英连播三轮</p>${segHtml('rep',REPS.map(r=>[r,'×'+r]),P.rep)}
@@ -996,7 +1058,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(D.W[w]&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,hasAudio,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{
@@ -1045,6 +1107,7 @@ function recomputeWhere(){const V=window.VOCAB;if(!V||!V.L0)return;const sets={}
  for(const s of V.SECS)for(const w of D.L[s])if(!D.W[w]){(where[w]=where[w]||[]).includes(s)||where[w].push(s)}}
 function modsChanged(){buildTabs();recomputeWhere();mkScopes();render();stat();if(typeof setBar==='function')setBar()}
 window.addEventListener('vocab-ready',modsChanged);window.addEventListener('vocab-mods',modsChanged);
+window.addEventListener('vocab-ready',()=>setTimeout(vpQueueAll,4000));window.addEventListener('vocab-mods',()=>setTimeout(vpQueueAll,1500));
 window.addEventListener('hashchange',()=>{fromHash();render()});
 function prefetch(){const cs=[...new Set(Object.keys(D.W).map(w=>slugOf(w)[0]))];let i=0;const next=()=>{if(i<cs.length)loadChunk('snd',cs[i++]).catch(()=>{}).then(()=>setTimeout(next,300))};next()}
 setBar();
