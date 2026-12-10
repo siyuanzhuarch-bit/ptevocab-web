@@ -398,7 +398,12 @@ function playUrl(url,rate,t){
 let stops=[],curRej=null;
 function stopAll(){tok++;try{if(window.speechSynthesis)speechSynthesis.cancel();if(window.PTEApp&&PTEApp.ttsStop)PTEApp.ttsStop()}catch(e){}if(curRej){const r=curRej;curRej=null;r('stop')}stops.forEach(f=>{try{f()}catch(e){}});stops=[];try{A.pause()}catch(e){}if(btnOn){btnOn.classList.remove('playing');btnOn=null}}
 // 3.0: a word without a recording (dictionary / imported words) is read by the system voice
-function tts(text,t){return new Promise(res=>{
+// 3.5.3: with the voice pack installed, any text read aloud (essay cue, study hall, a sentence without a recording) is
+// read by the pack and kept, the system voice is only the last resort
+const hashStr=x=>{let h=0;for(const c of String(x))h=(h*31+c.codePointAt(0))|0;return (h>>>0).toString(36)};
+function tts(text,t){if(VP.ok()&&String(text||'').trim())return (async()=>{const u=await vpMake('tts','t'+hashStr(text)+String(text).length,String(text));if(t!==tok)return false;
+  if(u){try{await playUrl(u,1,t);return t===tok}catch(e){}}return ttsSys(text,t)})();return ttsSys(text,t)}
+function ttsSys(text,t){return new Promise(res=>{
  if(window.PTEApp&&PTEApp.tts){try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
@@ -420,16 +425,16 @@ function drawVoice(){const b=document.getElementById('vpBody');if(!b)return;cons
    ${!app?'<p style="font-weight:700">网页版用不了语音包，请在安卓 App 里使用。</p>':
    !i.abi?'<p style="font-weight:700">这台设备的处理器不支持语音包。</p>':
    i.pct>=0?`<div style="font-weight:700;margin:10px 0">${i.pct<92?'下载中':'安装中'} ${i.pct}%</div><div style="height:8px;background:#eee;border-radius:4px"><div style="height:8px;width:${i.pct}%;background:#9a5fd6;border-radius:4px"></div></div>`:
-   !i.installed?`${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">下载语音包（约 103 MB，建议连 Wi-Fi）</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
+   !i.installed?`${i.outdated?'<p style="font-weight:700">已有的语音包和这个版本的 App 不匹配，需要重新下载一次。</p>':''}${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">${i.err&&/保留/.test(i.err)?'继续下载':'下载语音包（约 103 MB，建议连 Wi-Fi）'}</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
    `<div style="font-size:14px;margin-bottom:8px">已安装 · 占用 ${i.mb} MB · 已生成录音 ${i.genMb} MB${i.batchTotal&&i.batchDone<i.batchTotal?` · 正在为词书生成录音 ${i.batchDone}/${i.batchTotal}`:''}</div>
-    ${i.err?`<p style="color:#c0392b;font-size:13px">${esc(i.err)}</p>`:''}
+    ${i.err?`<p style="color:#c0392b;font-size:13px">${esc(i.err)}</p>`:''}${i.broken?'<p><button class="ib pri" data-vp="fix">语音包读不出声音：重新下载修复</button></p>':''}
     <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${vs.filter(v=>v.lang==='en').map(row).join('')}
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0">换声音后，已经生成的录音会在后台按新声音重做。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ib" data-vp="regen">为所有词书重新生成录音</button><button class="ib" data-vp="rm" style="color:#c0392b">删除语音包</button></div>`}
    <div style="display:flex;margin-top:14px"><button class="ib" data-vp="x" style="margin-left:auto">关闭</button></div>`}
 async function voiceClick(e){const m=document.getElementById('vpSheet');if(e.target===m){m.remove();return}const b=e.target.closest('[data-vp]');if(!b)return;const a=b.dataset.vp,i=VP.info||{};
   if(a==='x'){m.remove();return}
-  if(a==='dl')PTEApp.vpDownload();else if(a==='imp')PTEApp.vpImport();
+  if(a==='dl')PTEApp.vpDownload();else if(a==='imp')PTEApp.vpImport();else if(a==='fix'){if(PTEApp.vpRepair)PTEApp.vpRepair()}
   else if(a==='rm'){if(confirm('删除语音包和它生成的录音？以后需要时可以重新下载。'))PTEApp.vpRemove()}
   else if(a==='regen'){PTEApp.vpClear();VP.made=new Set();setTimeout(vpQueueAll,300)}
   else if(a==='use'){const sid=+b.dataset.sid;PTEApp.vpVoices(b.dataset.lang==='zh'?sid:i.zh,b.dataset.lang==='en'?sid:i.en);setTimeout(vpQueueAll,300)}
@@ -450,7 +455,8 @@ function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getEl
 function sayKey(kind,key,text,btn){return sayList(kind,[key],[text],btn)}
 async function sayList(kind,keys,texts,btn){if(P.on)pausePlayer();stopAll();const t=tok;unlock();
   if(btn){btn.classList.add('playing');btnOn=btn}
-  for(let i=0;i<keys.length&&t===tok;i++){let u=null;try{u=await urlFor(kind,keys[i])}catch(e){}
+  for(let i=0;i<keys.length&&t===tok;i++){let u=null;try{u=await urlNowPack(kind,keys[i])}catch(e){}
+    if(!u&&VP.ok()&&texts&&texts[i])u=PTEApp.vpHas(kind,keys[i],texts[i])||await vpMake(kind,keys[i],texts[i]);else if(!u)try{u=await urlFor(kind,keys[i])}catch(e){}
     if(u)await playUrl(u,1,t).catch(()=>{});else if(texts&&texts[i])await tts(texts[i],t);if(t===tok&&i<keys.length-1)await gap(350,t).catch(()=>{})}
   if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}}
 async function sayOnce(kind,w,btn){
@@ -661,7 +667,7 @@ if(window.PTEApp&&PTEApp.vpInfo)VP.refresh();
 let vpSeq=0;const vpWait={};
 window.__vpDone=(id,url)=>{const f=vpWait[id];if(f){delete vpWait[id];f(url||null)}};
 function vpMake(kind,key,text,sid){return new Promise(res=>{const id=++vpSeq;vpWait[id]=u=>{if(u&&kind==='snd')VP.made.add(key);res(u)};
-  setTimeout(()=>{if(vpWait[id]){delete vpWait[id];res(null)}},30000);PTEApp.vpMake(id,kind,key,text,sid==null?-1:sid)})}
+  setTimeout(()=>{if(vpWait[id]){delete vpWait[id];res(null)}},kind==='snd'||kind==='pv'?30000:60000);PTEApp.vpMake(id,kind,key,text,sid==null?-1:sid)})}
 // the text a clip is made from: the word, its first meanings, its example sentence
 function cnShort(t){t=String(t||'').replace(/\[[^\]]*\]|（[^）]*）|\([^)]*\)/g,'').split('\n')[0].replace(/^(?:[a-z]+\.\s*)+/,'').trim();
   return t.split(/[，,；;]/).map(x=>x.trim()).filter(Boolean).slice(0,2).join('，')}

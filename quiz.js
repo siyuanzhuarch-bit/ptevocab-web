@@ -456,7 +456,7 @@ function build(){
     if(e.target.closest('[data-dk]')){answer(-1);return}
     if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&q.essayCue)A.speak(W(q.w)[0]);else if(q)A.sayOnce('snd',q.w,e.target.closest('[data-say]'));return}
     if(e.target.closest('[data-game]')){window.GAME&&GAME.open(e.target.closest('[data-game]').dataset.game);return}
-    if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(!xi&&A.sayKey)A.sayKey('ssnd',q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
+    if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(A.sayKey)A.sayKey('ssnd',xi?q.w+' #'+xi:q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
     if(e.target.closest('[data-autosay]')){S.cfg.autoSay=!S.cfg.autoSay;save();draw();return}
     if(e.target.closest('[data-readpick]')&&window.LEARN){LEARN.setCfg('readOnPick',!LEARN.cfg().readOnPick);draw();return}
