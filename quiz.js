@@ -58,8 +58,10 @@ function pool(){
   else if(sc==='WRONG')ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].x>0&&S.rec[w].b<3&&live(w));
   else if(sc==='INS')ws=window.GAME&&GAME.inscribed?[...GAME.inscribed()].filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w))):[];
   else if(sc&&sc.startsWith('book:'))ws=window.VOCAB&&VOCAB.ready?VOCAB.lemmas(sc.slice(5)):[];
-  if(refScope())return ws.filter(w=>W(w)); // a reference book is browsed on its own: no reviews join, nothing is recorded
   else ws=(A.D.L[sc]||[]).filter(w=>A.D.W[w]||(window.VOCAB&&VOCAB.has(w)));
+  // 3.5.1: this check used to sit inside the chain above, so its else replaced every non-section range (大杂烩, 模块,
+  // 到期, 错词, 铭刻) with an empty list and only due reviews were left: new words stopped and the range ran dry.
+  if(refScope())return ws.filter(w=>W(w)); // a reference book is browsed on its own: no reviews join, nothing is recorded
   // 2.7.4: words due for review join every range, so playing any range also clears today's reviews (no separate review trip)
   if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&live(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w))))s.add(w)}ws=[...s]}
   // A self-rated word with a due formal card remains eligible for a sparse check.
@@ -562,5 +564,5 @@ function draw(){
 function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=>{S.rec=A.LS.get('pte-quiz-rec',{})});build();if(CilingStore.last){hist=[CilingStore.last.question];pos=0}window.addEventListener('pte-game-change',()=>{if(CilingStore.pending)queueMicrotask(finish)});$('qzOpen').onclick=open;
   window.addEventListener('ciling-rollback',()=>{load();hist.forEach(x=>{x.saving=false});const L=CilingStore.last;if(L){const i=hist.findIndex(v=>v.id===L.question.id);if(i>=0)hist[i]=L.question}if($('qz').classList.contains('open'))draw()})}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
-window.QUIZ={open,_cur:()=>hist[pos],dueCount(){const t=Date.now(),RT=retiredSet();return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
+window.QUIZ={open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet();return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
 })();
