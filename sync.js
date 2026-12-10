@@ -6,10 +6,12 @@
    reloads, so every module reads the same data. Token and gist id stay on this device (localStorage, outside the save). */
 (function(){
   const CFG='ciling-sync',FILE='ciling-sync.json',DESC='PTEVocab 词灵 云同步（请勿手动修改）';
-  const S={api:'https://api.github.com',log:[],busy:false,again:false,timer:0,poll:0,status:'',lastErr:''};
+  const S={api:'https://api.github.com',log:[],busy:false,again:false,timer:0,poll:0,status:'',lastErr:'',cloud:null,local:null,owe:0};
+  const GAP=120000,GAP_HIDE=15000; // least time between two uploads: during study / when leaving the app or on 立即同步
   const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){return{}}};
   const setCfg=o=>localStorage.setItem(CFG,JSON.stringify(Object.assign(cfg(),o)));
   const M=()=>window.CilingSyncMerge;
+  S.cloud=cfg().cloud||null; // what the cloud copy held when this device last read or wrote it
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const toast=(m,t)=>{try{window.PTE&&PTE.toast?PTE.toast(m,t||2400):0}catch(e){}};
   async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
@@ -20,34 +22,57 @@
     catch(e){throw Error('连不上 GitHub（没有网络，或网页预览版不允许联网），有网时会自动重试')}
     if(r.status===304)return{status:304};
     if(r.status===401)throw Object.assign(Error('令牌无效或已过期，请重新填写'),{auth:true});
-    if(r.status===403||r.status===429)throw Error('GitHub 暂时拒绝了请求（频率限制），稍后会自动重试');
+    if(r.status===403||r.status===429){let msg='';try{msg=(await r.json()).message||''}catch(e){}
+      const ra=+r.headers.get('Retry-After'),rs=+r.headers.get('X-RateLimit-Reset'),limited=r.status===429||/rate limit|abuse/i.test(msg)||r.headers.get('X-RateLimit-Remaining')==='0'||ra>0;
+      if(!limited)throw Error('GitHub 拒绝了请求'+(msg?'：'+msg:'')+'。请确认令牌勾选了 gist 权限');
+      // wait as long as GitHub says; without a time, 2, 4, 8 … up to 30 minutes
+      const n=(cfg().holdN||0)+1,wait=ra>0?ra*1000:rs>0&&r.headers.get('X-RateLimit-Remaining')==='0'?Math.max(60000,rs*1000-Date.now()):Math.min(1800000,60000*Math.pow(2,n));
+      setCfg({hold:Date.now()+wait,holdN:n});throw Object.assign(Error('GitHub 暂时限制了上传次数，本机 '+Math.ceil(wait/60000)+' 分钟后自动继续，进度先存在本机'),{hold:true})}
     if(!r.ok)throw Error('GitHub 返回 '+r.status);
     return{status:r.status,etag:r.headers.get('ETag'),json:await r.json()}}
   async function findGist(){for(let page=1;page<=5;page++){const r=await gh('GET','/gists?per_page=100&page='+page);const L=r.json||[];
       const g=L.find(x=>x.files&&x.files[FILE]);if(g)return g.id;if(L.length<100)break}return null}
   // the cloud copy: {body, hash, etag} or null when there is none yet; 'same' when it has not changed since the last read
   async function pull(){const c=cfg();if(!c.gist){const id=await findGist();if(!id)return null;setCfg({gist:id})}
-    let r;try{r=await gh('GET','/gists/'+cfg().gist,null,cfg().etag?{'If-None-Match':cfg().etag}:null)}
-    catch(e){if(/返回 404/.test(e.message)){setCfg({gist:'',etag:''});return null}throw e}
-    if(r.status===304)return 'same';
+    // a copy read earlier but not put in place yet (S.held, in memory only) is asked for with its own tag, so waiting
+    // for a sheet to close re-reads only a few bytes; after a reload the tag is gone and the copy is read again
+    const H=S.held,tag=S.cloud?cfg().etag||(H&&H.etag):''; // read in full once when the sheet has nothing to show yet
+    let r;try{r=await gh('GET','/gists/'+cfg().gist,null,tag?{'If-None-Match':tag}:null)}
+    catch(e){if(/返回 404/.test(e.message)){setCfg({gist:'',etag:''});S.held=null;return null}throw e}
+    if(r.status===304)return cfg().etag||!H?'same':H.remote;
+    S.held=null;
     const f=r.json.files&&r.json.files[FILE];if(!f)return null;
     let text=f.content;if(f.truncated&&f.raw_url){const raw=await fetch(f.raw_url,{cache:'no-store'});text=await raw.text()}
-    const env=JSON.parse(text);setCfg({etag:r.etag||''});return{body:env.body,hash:env.hash,device:env.device,at:env.at}}
+    const env=JSON.parse(text);setCfg({etag:r.etag||''});S.cloud=Object.assign(stats(env.body),{device:env.device||'',at:env.at||0,ver:env.ver||''});setCfg({cloud:S.cloud});
+    return{body:env.body,hash:env.hash,device:env.device,at:env.at}}
+  // 接触过 / 熟 over the words this device studies, counted the same way as the home page
+  function stats(body){try{const d=body&&body.data||{},r=d['pte-quiz-rec']||{},kn=d['pte-known']||{},M=body&&body.stores&&body.stores.memory||{};
+      const ws=window.VOCAB&&VOCAB.allWords?VOCAB.allWords():Object.keys(r);let seen=0,ok=0;
+      for(const w of ws){const m=M[w];if(r[w]||(m&&(m.s||m.l))||kn[w])seen++;if(kn[w]||(r[w]&&(r[w].b||0)>=4))ok++}
+      return{seen,ok,rec:Object.keys(r).length}}catch(e){return{seen:0,ok:0,rec:0}}}
   // what changed against the last uploaded copy (kept in memory for the sync sheet / tests)
   function note(why,body){const p=S.lastBody,d=[];if(p){for(const k of new Set([...Object.keys(p.data),...Object.keys(body.data)]))if(k!=='sync-mt'&&!M().same(p.data[k],body.data[k]))d.push(k);
       for(const st in body.stores)for(const k of new Set([...Object.keys(p.stores[st]||{}),...Object.keys(body.stores[st]||{})]))if(!M().same((p.stores[st]||{})[k],(body.stores[st]||{})[k]))d.push(st+'.'+k)}
     S.log.unshift(new Date().toTimeString().slice(0,8)+' '+why+' 上传 '+(p?d.slice(0,6).join(',')||'（仅时间戳）':'全部'));S.log.length=Math.min(S.log.length,20);S.lastBody=body}
-  async function push(body,why){body=M().strip(body);note(why||'',body);const text=M().stable(body),hash=await sha(text),c=cfg();
-    const content=JSON.stringify({schema:'ciling-sync-1',device:c.device||'',at:Date.now(),hash,body});
+  async function push(body,why){body=M().strip(body);const text=M().stable(body),hash=await sha(text),c=cfg();
+    const at=Date.now(),content=JSON.stringify({schema:'ciling-sync-1',device:c.device||'',ver:window.APP_VER||'',at,hash,body});
     if(!c.gist){const r=await gh('POST','/gists',{description:DESC,public:false,files:{[FILE]:{content}}});setCfg({gist:r.json.id,etag:''})}
     else await gh('PATCH','/gists/'+c.gist,{files:{[FILE]:{content}}});
-    setCfg({hash,etag:''});return hash}
+    note(why||'',body);setCfg({hash,etag:'',pushAt:at,hold:0,holdN:0});S.owe=0;S.cloud=Object.assign(stats(body),{device:c.device||'',at,ver:window.APP_VER||''});setCfg({cloud:S.cloud});return hash}
+  // uploads during study are spaced out (GAP); leaving the app, 立即同步 and connecting go out sooner
+  const urgent=why=>/^(button|connect|hide)/.test(why||'');
+  function wait(why){const gap=urgent(why)?(/^hide/.test(why)?GAP_HIDE:0):GAP;return Math.max(0,(cfg().pushAt||0)+gap-Date.now())}
+  // upload now, or remember that this device owes an upload and come back when the gap is over
+  async function upload(body,why){const w=wait(why);if(w>0){S.owe=Date.now()+w;later(w+200);return false}await push(body,why);return true}
 
   /* ---------- one sync round ---------- */
   // reloading is safe when no answer is waiting to be settled and no battle, reward card or sheet is on screen
   const safe=()=>!(window.CilingStore&&CilingStore.pending)&&!document.querySelector('.gm-combat,.gm-modal,.qz-pick,.gm-skpop,#studyHall');
   async function syncNow(why){const c=cfg();if(!c.token||!window.CilingStore||!M())return;
-    if(S.busy){S.again=true;return}S.busy=true;
+    if(S.busy){S.again=true;return}
+    // GitHub asked this device to pause: wait it out (立即同步 tries once anyway)
+    if((c.hold||0)>Date.now()&&why!=='button'){if(!S.timer)later(c.hold-Date.now()+500);return}
+    S.busy=true;
     try{
       // after a local commit: if the uploadable part did not change since the last sync, there is nothing to do
       if(why==='change'&&Date.now()-(S.lastPull||0)<25000){const h=await sha(M().stable(M().strip(await CilingStore.syncSnapshot())));if(h===cfg().hash)return}
@@ -57,20 +82,30 @@
       if(remote&&remote!=='same'){
         const r=M().merge(local,remote.body,cfg().base||null);body=r.snap;
         if(r.dataChanged||r.writes.length){
-          if(!safe()){S.status='另一台设备有新进度，等这一步做完就同步';setCfg({etag:''});later(5000);return}
-          CilingStore.syncApply(r.snap.data,r.writes);await CilingStore.whenDurable();
-          setCfg({last:Date.now(),from:remote.device||'',base:r.base});
-          if(M().stable(M().strip(r.snap))!==M().stable(remote.body))await push(r.snap,why+'/合并');
+          const mine=M().stable(M().strip(r.snap))!==M().stable(remote.body); // the merge holds progress the cloud lacks
+          if(!safe()){
+            // an answer, battle or sheet is open, so the merged copy cannot be put in place yet; this device's progress
+            // still goes up (merged with the cloud's), and the next round applies it here
+            S.status='另一台设备有新进度，等这一步做完就同步';S.held={etag:cfg().etag,remote};setCfg({etag:''});
+            if(mine&&wait(why)===0)await push(r.snap,why+'/合并（本机稍后载入）');later(5000);return}
+          S.held=null;CilingStore.syncApply(r.snap.data,r.writes);await CilingStore.whenDurable();
+          setCfg(Object.assign({last:Date.now(),base:r.base},remote.device&&remote.device!==cfg().device?{from:remote.device}:{}));
+          // after the reload the start-up round uploads it if the gap is not over yet
+          if(mine&&wait(why)===0)await push(r.snap,why+'/合并');
           S.status='已同步';toast('☁️ 已同步另一台设备的进度',2000);setTimeout(()=>location.reload(),700);return}
         // same content, only the change times differ: take the merged times quietly (no reload), or the two devices
         // would keep uploading their own times to each other
         if(!M().same(r.snap.data['sync-mt'],local.data['sync-mt']))CilingStore.ls.set('sync-mt',r.snap.data['sync-mt']);
       }
-      const text=M().stable(M().strip(body)),hash=await sha(text);
-      if(remote==='same'?hash!==cfg().hash:(!remote||hash!==remote.hash))await push(body,why);else setCfg({hash});
+      const text=M().stable(M().strip(body)),hash=await sha(text);S.local=stats(body);
+      let sent=true;
+      if(remote==='same'?hash!==cfg().hash:(!remote||hash!==remote.hash))sent=await upload(body,why);else{setCfg({hash});S.owe=0}
       if(remote&&remote!=='same'&&!S.lastBody)S.lastBody=M().strip(body);
-      setCfg({last:Date.now(),err:'',base:M().baseOf(body.data)});S.status='已同步';S.lastErr='';
-    }catch(e){S.lastErr=e.message||String(e);setCfg({err:S.lastErr});S.status='同步失败';if(e.auth)setCfg({etag:''})}
+      // the base of the next 3-way merge is the copy both sides share: only move it once this device's copy is up
+      setCfg(Object.assign({err:'',hold:0,holdN:0},sent?{last:Date.now(),base:M().baseOf(body.data)}:{}));
+      S.status=sent?'已同步':'本机有新进度，稍后上传';S.lastErr='';
+    }catch(e){S.lastErr=e.message||String(e);setCfg({err:S.lastErr});S.status=e.hold?'暂停上传':'同步失败';if(e.auth)setCfg({etag:''});
+      if(e.hold&&!S.timer)later(Math.max(1000,(cfg().hold||0)-Date.now()+500))}
     finally{S.busy=false;if(S.again){S.again=false;later(1500)}render()}}
   function later(ms){clearTimeout(S.timer);S.timer=setTimeout(()=>{S.timer=0;syncNow('later')},ms)}
 
@@ -106,7 +141,11 @@
     box.innerHTML=`<div class="sy-in"><div class="sy-h">存档与同步<button data-x>✕</button></div>${c.token?`
       <div class="sy-box">${c.err?'GitHub 同步需要处理':c.last?'已连接 GitHub':'GitHub 连接待验证'}${c.login?' 账号 <b>'+esc(c.login)+'</b>':''}。在另一台设备上填同一个令牌，两台就共用一份进度。<br>
         本机名称 <b>${esc(c.device||'')}</b> · 上次同步 <b>${when(c.last)}</b>${c.from?` · 刚从“${esc(c.from)}”同步过来`:''}<br>
-        ${S.busy?'<span>同步中…</span>':c.err?`<span class="sy-err">${esc(c.err)}</span>`:'<span class="sy-ok">自动同步已开启：答题后几秒内上传，打开 App 和每 30 秒检查一次。</span>'}</div>
+        ${S.busy?'<span>同步中…</span>':c.err?`<span class="sy-err">${esc(c.err)}</span>`:S.owe>Date.now()?`<span>本机有新进度，约 ${Math.ceil((S.owe-Date.now())/1000)} 秒后上传（学习时最多两分钟传一次，离开 App 时马上传）</span>`:'<span class="sy-ok">自动同步已开启：学习时每两分钟上传一次，离开 App 时马上上传；打开 App 和每 30 秒检查一次。</span>'}</div>
+      ${S.cloud||S.local?`<div class="sy-box"><b>两边的进度</b><br>
+        ${S.local?`本机：接触过 <b>${S.local.seen}</b> 词 · 熟 <b>${S.local.ok}</b>`:'本机：还没比较'}<br>
+        ${S.cloud?`云端：接触过 <b>${S.cloud.seen}</b> 词 · 熟 <b>${S.cloud.ok}</b> · ${when(S.cloud.at)}由“${esc(S.cloud.device||'?')}”${S.cloud.ver?'（'+esc(S.cloud.ver)+'）':''}上传`:'云端：还没读取'}<br>
+        <small>两台设备都同步过之后，两行的数字应该一样。不一样时点“立即同步”；还不一样，请截图这一页。</small></div>`:''}
       <div class="sy-row"><button class="pri" data-now>立即同步</button><button data-off>本机断开</button></div>
       <div class="sy-box"><small>合并规则：单词记录按最近一次复习逐词合并；词灵取等级、星级、进化更高的一份；灵石、钥匙等以较新的一台为准。断开只影响本机，云端存档保留。</small></div>`:`
       <div class="sy-box">此网址会自动保存本机进度。需要跨设备时，可用你的 GitHub 账号保存一份云端进度，手机和平板随时同步。只需要做一次：<ol>
