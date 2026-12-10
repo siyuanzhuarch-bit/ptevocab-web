@@ -1093,10 +1093,10 @@ function pendHtml(E){
     <div class="why">收获：${[R.soul?`魂晶 +${R.soul}`:'',R.relic?`祝福「${RLID[R.relic].name}」：${RLID[R.relic].desc}`:''].filter(Boolean).join('；')||'—'}</div><button class="ib pri gm-btn" data-pick="ok">收下，继续</button>`}
   else if(P.k==='stele'){const n=P.words.filter(w=>P.prog[w]).length;
     h+=`<div class="ttl">${gi('rune-stone','','color:#6d7a86')} 古语灵碑 · ${n}/3</div><div class="why">碑上刻着三个词（来自你的行囊词书）。每个词：<b>完整听一遍录音</b>，或<b>打开词档读 3 秒</b>。三个都完成后自动领取拓片。</div>`+
-      (P.words.some(w=>!P.prog[w]&&A.D.W[w])?`<button class="ib pri gm-btn" data-stall style="width:100%;margin:6px 0">▶ 依次听完全部</button>`:'')+
-      P.words.map(w=>{const d=P.prog[w];return `<div class="gm-stele${d?' done':''}">${window.VOCAB?VOCAB.chip(w,'stele'):A.esc(w)}<span class="st">${d?(d==='listen'?'✓ 已听完':'✓ 已读完'):'待完成'}</span>${d?'':`${A.D.W[w]?`<button class="ib" data-stl="${A.esc(w)}">▶ 听完整</button>`:''}<button class="ib" data-str="${A.esc(w)}">📖 读词档</button>`}</div>`}).join('')+
+      (P.words.some(w=>!P.prog[w]&&(A.canSay?A.canSay(w):A.D.W[w]))?`<button class="ib pri gm-btn" data-stall style="width:100%;margin:6px 0">▶ 依次听完全部</button>`:'')+
+      P.words.map(w=>{const d=P.prog[w];return `<div class="gm-stele${d?' done':''}">${window.VOCAB?VOCAB.chip(w,'stele'):A.esc(w)}<span class="st">${d?(d==='listen'?'✓ 已听完':'✓ 已读完'):'待完成'}</span>${d?'':`${(A.canSay?A.canSay(w):A.D.W[w])?`<button class="ib" data-stl="${A.esc(w)}">▶ 听完整</button>`:''}<button class="ib" data-str="${A.esc(w)}">📖 读词档</button>`}</div>`}).join('')+
       (P.words.length<3?`<div class="why" style="margin-top:8px;color:#c0563a">你的词书里能刻上碑的词不足三个，这块碑无法领取。可以直接继续走，或回去导入更多词。</div><div class="gm-row"><button class="ib pri gm-btn" data-pick="leave">继续走</button></div>`:
-      `<div class="why" style="margin-top:8px">完成后得到：魂晶 +${(P.reward||{}).soul||0}、祝福「${RLID['x_rubbing'].name}」${P.words.some(w=>!A.D.W[w])?'。导入词没有录音，用“读词档”完成':''}</div><div class="gm-row"><button class="ib gm-btn" data-pick="leave">不读了，继续走</button></div>`)}
+      `<div class="why" style="margin-top:8px">完成后得到：魂晶 +${(P.reward||{}).soul||0}、祝福「${RLID['x_rubbing'].name}」${P.words.some(w=>!(A.canSay?A.canSay(w):A.D.W[w]))?'。导入词没有录音，用“读词档”完成':''}</div><div class="gm-row"><button class="ib gm-btn" data-pick="leave">不读了，继续走</button></div>`)}
   else if(P.k==='event'){const ev=W_().EVENTS.find(x=>x.id===P.ev);h+=`<div class="ttl">${gi(ev.icon,'','color:#3a7fc0')} ${A.esc(ev.name)}</div><div class="why">${A.esc(ev.text)}</div>${P.q?`<div class="why" style="margin-top:6px">${P.qs.done?`<b style="color:${P.qs.ok?'#2f9e47':'var(--sub)'}">${A.esc(P.bonus||'')}</b>`:'先答一题再选择：答对的话，下面每个选项的回复、灵石、魂晶都 ×1.5，祝福多一个可选。'}</div><div id="gmEvQ"></div>`:''}`+
     // the choices appear only after the question is answered; paying options you cannot afford are greyed out; you can always walk away
     (P.q&&!P.qs.done?`<div class="why" style="text-align:center;margin-top:8px;color:var(--sub)">🔒 答完上面的题，选项才会出现</div>`:
@@ -1199,7 +1199,7 @@ function onBodyClick(e){
   if(t.closest('[data-resume]')){openCombat();return}
   const stl=t.closest('[data-stl]');if(stl){const w=stl.dataset.stl;stl.disabled=true;stl.textContent='播放中…';A.sayFull('snd',w).then(ok=>{if(ok&&steleMark(w,'listen')){A.toast('听完了 ✓',1200)}else if(!ok){A.toast('没有完整听完（被打断、没有录音或页面不在前台）。可以再听一次，或用“读词档”',2400);render()}});return}
   const sall=t.closest('[data-stall]');if(sall){sall.disabled=true;sall.textContent='播放中…';(async()=>{const P=G.exp&&G.exp.pending;if(!P||P.k!=='stele')return;
-    for(const w of P.words.slice()){const P2=G.exp&&G.exp.pending;if(!P2||P2.k!=='stele')break;if(P2.prog[w]||!A.D.W[w])continue;const ok=await A.sayFull('snd',w);if(!ok){A.toast('没有完整听完（被打断或页面不在前台），可以再点一次',2400);break}steleMark(w,'listen');await new Promise(r=>setTimeout(r,350))}
+    for(const w of P.words.slice()){const P2=G.exp&&G.exp.pending;if(!P2||P2.k!=='stele')break;if(P2.prog[w]||!(A.canSay?A.canSay(w):A.D.W[w]))continue;const ok=await A.sayFull('snd',w);if(!ok){A.toast('没有完整听完（被打断或页面不在前台），可以再点一次',2400);break}steleMark(w,'listen');await new Promise(r=>setTimeout(r,350))}
     render()})();return}
   const str=t.closest('[data-str]');if(str){const w=str.dataset.str;window.READGATE={w,ms:3000,cb:()=>{if(steleMark(w,'read'))A.toast('读完了 ✓',1200);window.READGATE=null}};A.openWord(w,true);return}
   if(t.closest('[data-start]')){const err=startExp(expSel.el,expSel.depth,expSel.book,expSel.goal);if(err){A.toast(err,2500);return}if(G.lastRun)G.lastRun.seen=1;changed();$('gmScroll').scrollTop=0;return}
@@ -1297,7 +1297,7 @@ function mountDyn(){
 }
 /* ---------- auto pronunciation queue: rewards and stele words are read once, in order; never counts as study ---------- */
 let AQ=[],aqOn=false;
-function queueWords(ws){if(!window.LEARN||!LEARN.cfg().readOnPick)return;for(const w of ws)if(A.D.W[w]&&!AQ.includes(w))AQ.push(w);if(!aqOn)aqNext()}
+function queueWords(ws){if(!window.LEARN||!LEARN.cfg().readOnPick)return;for(const w of ws)if((A.canSay?A.canSay(w):A.D.W[w])&&!AQ.includes(w))AQ.push(w);if(!aqOn)aqNext()}
 function aqNext(){const w=AQ.shift();if(!w||(A.P&&A.P.on)||document.visibilityState!=='visible'){aqOn=false;AQ=[];return}aqOn=true;A.sayOnce('snd',w).then(()=>setTimeout(aqNext,400))}
 
 /* ---------- combat screen: shared field (sprites, hp bars, floating numbers, playback) ---------- */

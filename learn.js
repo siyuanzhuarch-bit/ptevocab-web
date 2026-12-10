@@ -186,7 +186,7 @@ function record(q,ok,src,st){if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.
 const cfg=()=>Object.assign({readOnPick:true},A.LS.get('pte-learn-cfg',{}));
 function setCfg(k,v){const c=cfg();c[k]=v;A.LS.set('pte-learn-cfg',c)}
 const SHOWN=new WeakSet(); // question states already shown once (only the first showing cuts old audio)
-function readWord(w){if(!w||!cfg().readOnPick)return;if(A.P&&A.P.on)return;if(builtIn(w))A.sayOnce('snd',w)}
+function readWord(w){if(!w||!cfg().readOnPick)return;if(A.P&&A.P.on)return;if(A.canSay?A.canSay(w):builtIn(w))A.sayOnce('snd',w)}
 
 /* ---------- render ---------- */
 const CSS=`

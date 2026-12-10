@@ -164,7 +164,7 @@ function onChipClick(e){
   // the rest opens the word page. Decided by where the finger lands, so a slightly-off tap still plays the sound.
   const b=c.querySelector('b'),i=c.querySelector('i'),r=c.getBoundingClientRect(),br=b?b.getBoundingClientRect():r,ir=i?i.getBoundingClientRect():null;
   const cut=Math.max((ir?(br.right+ir.left)/2:br.right+10)-r.left,r.width/3),x=(e.clientX||0)-r.left;
-  if(A.D.W[w]&&(e.target.closest('b')||(x>=0&&x<=cut))){e.preventDefault();A.sayOnce('snd',w);if(m0(w))present(w,'tap');return}
+  if((A.canSay?A.canSay(w):A.D.W[w])&&(e.target.closest('b')||(x>=0&&x<=cut))){e.preventDefault();A.sayOnce('snd',w);if(m0(w))present(w,'tap');return}
   lookup(w,c.dataset.k);
   if(A.D.W[w])A.openWord(w,true);else showEntry(w);
 }

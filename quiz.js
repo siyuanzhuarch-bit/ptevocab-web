@@ -454,7 +454,7 @@ function build(){
   $('qzBody').addEventListener('click',e=>{
     const o=e.target.closest('.qz-opt');if(o){const q=hist[pos];if(q&&q.picked!==null){A.openWordSay(q.opts[+o.dataset.i]);return}answer(+o.dataset.i);return}
     if(e.target.closest('[data-dk]')){answer(-1);return}
-    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&A.D.W[q.w])A.sayOnce('snd',q.w,e.target.closest('[data-say]'));else if(q&&q.essayCue)A.speak(W(q.w)[0]);else A.toast('导入的词暂时没有读音',1500);return}
+    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&q.essayCue)A.speak(W(q.w)[0]);else if(q)A.sayOnce('snd',q.w,e.target.closest('[data-say]'));return}
     if(e.target.closest('[data-game]')){window.GAME&&GAME.open(e.target.closest('[data-game]').dataset.game);return}
     if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(!xi&&A.sayKey)A.sayKey('ssnd',q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
@@ -496,7 +496,7 @@ function go(d,noAnim,afterTpl){
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
   draw();$('qzScroll').scrollTop=0;
-  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&A.D.W[q.w])A.sayOnce('snd',q.w);
+  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w]))A.sayOnce('snd',q.w);
 }
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}
