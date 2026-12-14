@@ -130,7 +130,7 @@ function newQuestion(){
   }
   const opts=[w,...(alt.length===3?alt:distractors(w))];
   for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),pr=lastPractice,rv=!spot&&!pr&&!refScope()&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
+  const id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),spot=!!(window.VOCAB&&VOCAB.lastSpot),fill=!!(window.VOCAB&&VOCAB.lastFill),pr=lastPractice,rv=!spot&&!pr&&!refScope()&&!!S.rec[w]&&S.rec[w].st!=='new'&&S.rec[w].due<=Date.now();
   // 多题型: mostly “see the word, pick the meaning”; about 3 in 10 use another format that suits the word's section
   if(essay){
     const cues=essay.cues||[],cue=cues.length?cues[Math.floor(Math.random()*cues.length)]:essay.topic+' · '+essay.senses[0];
@@ -141,10 +141,10 @@ function newQuestion(){
   const share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
   if(window.LEARN&&Math.random()<share){
     const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:1,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
-    if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
+    if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
   const mode=S.cfg.mode==='listen'&&A.D.W[w]?'listen':'see'; // 听音 needs a recording: module / dictionary words are shown
-  return {id,w,opts,mode,spot,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()};
+  return {id,w,opts,mode,spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()};
 }
 
 /* ---------- answering ---------- */
@@ -478,9 +478,14 @@ function open(scope){
   if(!$('qz').classList.contains('open')){try{history.pushState({sh:'qz'},'')}catch(e){}}
   A.raise('qz');$('qz').classList.add('open');$('qz').setAttribute('aria-hidden','false');
   // coming back to 闯关 after the last question was answered starts a fresh one (an unanswered question stays)
+  // 3.5.5: the “nothing left” screen (pos past the last question) tries again too: learning steps and reviews come
+  // due while the player is away, and the screen used to stay empty until the range was changed
   const cur=hist[pos];
-  if(pos<0||!hist.length||(cur&&cur.picked!==null&&pos===hist.length-1))go(1,true);else{openCurrent();draw()}
+  if(pos<0||!hist.length||pos>=hist.length||(cur&&cur.picked!==null&&pos===hist.length-1))go(1,true);else{openCurrent();draw()}
 }
+// while the empty screen is showing, look again every minute and when the app comes back to the front
+function recheck(){const el=$('qz');if(el&&el.classList.contains('open')&&hist.length&&pos>=hist.length&&!CilingStore.pending)go(1,true)}
+setInterval(recheck,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(recheck,300)});
 function close(){if(history.state&&history.state.sh==='qz'){try{history.back();return}catch(e){}}A.closeSheet('qz')}
 // The question on screen must be the store's one open question before it can be answered (ADR-002).
 function openCurrent(){const q=hist[pos];if(!q||q.picked!==null||CilingStore.pending)return;
@@ -512,7 +517,7 @@ function drawKnown(){const q=hist[pos];const k=q&&A.known[q.w];$('qzKnown').text
 function draw(){
   drawRow();drawKnown();
   const q=hist[pos],b=$('qzBody');
-  $('qzTitle').textContent=q?`闯关 · 第 ${pos+1} 题`:'闯关';drawStage(q);
+  $('qzTitle').textContent=q?`闯关 · 第 ${pos+1} 题${q.fill?' · 补满今日目标':''}`:'闯关';drawStage(q);
   if(!q){const ws=pool();
     // new words are left in this scope but today's new-word quota is used up
     const hasNew=ws.some(w=>!S.rec[w]||S.rec[w].st==='new');
@@ -529,7 +534,7 @@ function draw(){
     b.innerHTML=`<div class="qz-empty">${S.cfg.scope==='INS'?'还没有铭刻词。先去词灵那里领到词灵，它们身上会刻上你还不熟的词。':'这个范围里没有可以出的题了。'}<br>换一个范围试试（点上面的“范围”）。</div>`;return}
   const r=W(q.w),done=q.picked!==null,ok=done&&isOk(q,q.picked),dk=q.picked===-1;
   const hideEn=q.mode==='listen'&&!done;
-  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.spot?'<span class="qz-spot">抽查</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
+  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.spot?'<span class="qz-spot">抽查</span>':q.fill?'<span class="qz-spot">补目标</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
     <div class="qz-en fit${hideEn?' hide':''}">${q.essayCue?A.esc(q.essayCue):hideEn?'听读音，选意思':A.esc(r[0])}</div>
     <div class="qz-ipa">${!hideEn&&r[1]&&r[1].trim()?'/'+A.esc(r[1])+'/':''}</div>
     ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
@@ -557,7 +562,7 @@ function draw(){
   if(q.lq&&window.LEARN){const st=Object.assign(q.lqs||(q.lqs={}),{done,ok,answer:q.lq.opts?q.picked:null,dk}); // q.lqs keeps pairing progress (which pair was missed) across redraws
     LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
-      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
+      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
 }
 

@@ -93,7 +93,7 @@ function record(w,ok){if(!has(w))return;try{CilingStore.atomic(()=>answered(w,ok
 const cp=o=>JSON.parse(JSON.stringify(o));
 // 2.7.3: a failed write is no longer swallowed: it fails the whole answer it belongs to
 function recordDim(w,dim,ok,src){if(!has(w))return;CilingStore.atomic(()=>{const m=cp(mem(w));const d=(m.d=m.d||{});const v=(d[dim]=d[dim]||[0,0]);v[ok?0:1]++;m.tg=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})})}
-let LAST_SPOT=false,LAST_PRACTICE=false;
+let LAST_SPOT=false,LAST_PRACTICE=false,LAST_FILL=false;
 // called inside the quiz settlement transaction
 function answered(w,ok,dim,independent){const m=cp(mem(w));if(dim){const d=m.d||(m.d={});const count=d[dim]||(d[dim]=[0,0]);count[independent?0:1]++;m.tg=now()}if(ok)m.c++;else m.x++;m.ta=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})}
 const lastP={};
@@ -108,16 +108,22 @@ function flush(){if(!dirty.size||!ready)return;const ws=[...dirty];dirty.clear()
       new-word quota lasts); due reviews are ordered by recall probability, the most likely to be forgotten first;
    3) a well-known word that is not due can come up as a spot check (at most 6% of picks, never twice within 15);
    4) nothing eligible → null; opts.practice then gives the not-due word due soonest. */
-let sinceSpot=99;
+let sinceSpot=99,STEPRUN=0; // STEPRUN: learning steps picked in a row
 function schedule(pool,recent,rec,t,opts){
-  opts=opts||{};LAST_SPOT=false;LAST_PRACTICE=false;
+  opts=opts||{};LAST_SPOT=false;LAST_PRACTICE=false;LAST_FILL=false;
   const P=window.PLAN,isNew=w=>{const r=rec[w];return !r||r.st==='new'};
   const eligible=w=>{const r=rec[w];return !r||r.due<=t};
   // a learning step that is due comes first, looked up in the whole pool (the recent-words filter never hides it)
   const isStep=w=>{const r=rec[w];return !!r&&(r.st==='learn'||r.st==='relearn'||(!r.st&&r.b>0&&r.b<3))&&r.due<=t};
   const last=recent[recent.length-1],lastDue=!opts.practice&&last&&pool.includes(last)&&isStep(last)?last:null;
   const stepDue=pool.filter(w=>isStep(w)&&w!==last);
-  if(stepDue.length&&!opts.practice){stepDue.sort((a,b)=>rec[a].due-rec[b].due);sinceSpot++;return stepDue[0]}
+  // 3.5.5: steps and the rest take turns. A step is a word already counted for today, so after a break (a video, 40
+  // minutes) every word learnt earlier was due at once and the next hundred questions were all steps: the day's count
+  // stood still and no new word or review came up. Now at most one step in a row while a review or a new word waits;
+  // a step answered some minutes late is still a short-term step (plan.js grades lateness under a day the same way).
+  const newLeft0=()=>P?P.newLeft():Infinity;
+  const others=()=>pool.some(w=>!recent.includes(w)&&!isStep(w)&&(isNew(w)?newLeft0()>0:(rec[w].due<=t)));
+  if(stepDue.length&&!opts.practice&&!(STEPRUN>=1&&others())){stepDue.sort((a,b)=>rec[a].due-rec[b].due);sinceSpot++;STEPRUN++;return stepDue[0]}
   let cand=pool.filter(w=>!recent.includes(w));
   if(!cand.some(eligible)){const pe=pool.filter(eligible);if(pe.length)cand=pe} // a tiny book: a due word may repeat right away
   const newLeft=P?P.newLeft():Infinity;
@@ -129,20 +135,27 @@ function schedule(pool,recent,rec,t,opts){
   const any=L.length+R.length+N.length;
   // spot checks are spaced by questions actually shown (one count per real pick, not per call)
   if(any&&!opts.practice)sinceSpot++;
-  if(any&&sinceSpot>=15&&Math.random()<0.06){const sc=rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w));if(sc.length){LAST_SPOT=true;sinceSpot=0;return sc[Math.floor(Math.random()*sc.length)]}}
+  if(any&&sinceSpot>=15&&Math.random()<0.06){const sc=rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w));if(sc.length){LAST_SPOT=true;sinceSpot=0;STEPRUN=0;return sc[Math.floor(Math.random()*sc.length)]}}
   // the word just shown already has its step due: a review may go in between, a new word may not
-  if(lastDue&&!L.length&&!R.length){sinceSpot+=any?0:1;return lastDue}
+  if(lastDue&&!L.length&&!R.length){sinceSpot+=any?0:1;STEPRUN++;return lastDue}
   if(!any){
+    // 3.5.5: today's reviews and new words are done but the goal is not reached yet (a goal of 80 with 43 reviews due and
+    // 32 new words used to stop at 75). Keep going with seen words not studied today, due soonest first. They count for
+    // the goal and the rewards like any question; a right answer before the due date leaves the schedule alone (plan.js).
+    if(!opts.practice&&P&&P.fillLeft&&P.fillLeft()>0){
+      const F=pool.filter(w=>!isNew(w)&&!recent.includes(w)&&!P.countedToday(w));
+      if(F.length){F.sort((a,b)=>(rec[a].due||0)-(rec[b].due||0));LAST_FILL=true;sinceSpot++;STEPRUN=0;return F[0]}}
     if(!opts.practice)return null;
     // early practice only ever offers words already seen; new words wait for the quota (or 再学 10 个)
     const Q=rest.filter(w=>!isNew(w));const pick=Q.length?Q:pool.filter(w=>!isNew(w));if(!pick.length)return null;
     const g=w=>rec[w]||{b:0,due:0};pick.sort((a,b)=>g(a).due-g(b).due);LAST_PRACTICE=!!pick[0];return pick[0]||null}
-  if(L.length){L.sort((a,b)=>rec[a].due-rec[b].due);return L[0]}
+  if(L.length&&!(STEPRUN>=1&&(R.length||N.length))){L.sort((a,b)=>rec[a].due-rec[b].due);STEPRUN++;return L[0]}
   // inscribed words (FOCUS) and words with several misses go first among the reviews
   const pr=w=>(FOCUS.has(w)?-1:0)+(P?P.recall(rec[w],t):0)-((rec[w].lapses||0)>=2||isWeakish(w)?0.2:0);
   const takeNew=!lastDue&&N.length&&(!R.length||Math.random()<Math.min(newLeft,N.length)/(Math.min(newLeft,N.length)+R.length));
-  if(takeNew){const f=N.filter(w=>FOCUS.has(w));const src=f.length?f:N;return src[Math.floor(Math.random()*src.length)]}
-  R.sort((a,b)=>pr(a)-pr(b));return R[0];
+  if(takeNew){const f=N.filter(w=>FOCUS.has(w));const src=f.length?f:N;STEPRUN=0;return src[Math.floor(Math.random()*src.length)]}
+  if(!R.length){L.sort((a,b)=>rec[a].due-rec[b].due);STEPRUN++;return L[0]} // only steps were left after all
+  R.sort((a,b)=>pr(a)-pr(b));STEPRUN=0;return R[0];
 }
 // next due time in a word set (for the “nothing due” screen)
 function nextDue(pool,rec){let m=Infinity;for(const w of pool){const r=rec[w];if(!r)return 0;if(r.due<m)m=r.due}return m}
@@ -524,7 +537,7 @@ async function init(){
   setTimeout(enrich,4000);
 }
 window.VOCAB={get ready(){return ready},isRetired:w=>retiredWords().has(w),retiredWords,has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
-  essayRow:w=>BOOKS['m-essay-38']&&BOOKS['m-essay-38'].rows.find(r=>r.k===w),books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
+  essayRow:w=>BOOKS['m-essay-38']&&BOOKS['m-essay-38'].rows.find(r=>r.k===w),books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},get lastFill(){return LAST_FILL},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
   allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,fxOf:w=>FX[w]||null,fxKeys:()=>Object.keys(FX),
   rtText,rtHtml,modChips,askText,keyOf,SECS,FOCUS_NAME,setPending:(k,d)=>{pendingData[k]=d},get L0(){return L0}};

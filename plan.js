@@ -81,6 +81,10 @@ function quota(v){v=snap(v||state());
   const g=v.cfg.goal,hi=Math.round(g*0.4);
   return Math.max(0,Math.min(hi,g-Math.min(g,v.day.due0)))+(v.day.extra||0)}
 function newLeft(){const v=state();return Math.max(0,quota(v)-Object.keys(v.day.nw).length)}
+// 3.5.5: words still missing to reach today's goal once the new-word quota and today's reviews are done, and whether a
+// word already counts for today. The quiz fills that gap with seen words due soonest (see VOCAB.schedule).
+function fillLeft(){const v=state();return Math.max(0,target(v)-Object.keys(v.day.w).length)}
+function countedToday(w){return !!state().day.w[w]}
 // what can actually be done today: every seen word can be practised plus today's new-word quota. A brand-new profile
 // with goal 80 can reach 32 (the quota); the goal for today is the smaller of the two, shown in the plan.
 function target(v){v=snap(v||state());return Math.max(1,Math.min(v.cfg.goal,(v.day.seen0||0)+quota(v)))}
@@ -168,6 +172,6 @@ const css=document.createElement('style');css.textContent=`
 @keyframes plPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}`;
 document.head.appendChild(css);
 
-window.PLAN={grade,review,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
+window.PLAN={grade,review,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
   _fsrs:{W,ret,ivlDays,S0,D0,sRecall,sForget}};
 })();
