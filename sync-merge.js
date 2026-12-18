@@ -49,6 +49,7 @@
   function mergePlan(L,R,lt,rt){if(!L)return clone(R);if(!R)return clone(L);
     const rNew=rt>lt,p=clone(rNew?R:L),o=rNew?L:R;
     if(o.day&&p.day){if(o.day.d===p.day.d){p.day.w=Object.assign({},o.day.w||{},p.day.w||{});p.day.nw=Object.assign({},o.day.nw||{},p.day.nw||{});
+        if(o.day.ok||p.day.ok)p.day.ok=Object.assign({},o.day.ok||{},p.day.ok||{}); // 3.6.0 words completed today
         p.day.reached=(p.day.reached||o.day.reached)?1:0;p.day.extra=Math.max(p.day.extra||0,o.day.extra||0);
         // the start-of-day snapshot (words already seen, words due) comes from the device that had more words then:
         // a device installed today would otherwise make today's reachable goal tiny
@@ -83,6 +84,13 @@
     }
     return out;
   }
+  // 3.6.0 study time: seconds per minute of each study day; a minute counted on two devices counts once (the larger)
+  function mergeTime(L,R){if(!L)return clone(R);if(!R)return clone(L);const out={v:1,days:{},tot:Object.assign({},R.tot||{},L.tot||{})};
+    for(const d in (L.tot||{}))if(R.tot&&R.tot[d]!=null)out.tot[d]=Math.max(L.tot[d],R.tot[d]);
+    const ds=new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]);
+    for(const d of ds){const a=(L.days||{})[d]||{},b=(R.days||{})[d]||{},m=Object.assign({},b.m||{});for(const i in (a.m||{}))m[i]=Math.max(m[i]||0,a.m[i]);
+      out.days[d]={m,base:Math.max(a.base||0,b.base||0)}}
+    return out}
   function mergeData(L,R,base){L=L||{};R=R||{};const lm=L['sync-mt']||{},rm=R['sync-mt']||{},out={},mt={};
     const keys=new Set([...Object.keys(L),...Object.keys(R)]);keys.delete('sync-mt');
     // first sync of two devices: settings and plan come from the device with more study and game progress, so a
@@ -95,6 +103,7 @@
       const lh=hashOf(L[k]),rh=hashOf(R[k]),bh=base&&base[k];
       if(lh===rh){out[k]=clone(L[k]);continue}
       if(k==='pte-special-memory'){out[k]=mergeSpecial(L[k],R[k]);continue}
+      if(k==='pte-study-time'){out[k]=mergeTime(L[k],R[k]);continue} // always merged: each device adds its own minutes
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device
       if(bh&&bh===lh){out[k]=clone(R[k]);continue}   // only the other device changed it
       if(bh&&bh===rh){out[k]=clone(L[k]);continue}   // only this device changed it

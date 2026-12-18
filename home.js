@@ -80,16 +80,38 @@ const CSS=`
 @keyframes hmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 `;
 function greet(){const h=new Date().getHours();return h<5?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好'}
-/* ---------- automatic study timer: counts while the app is on screen and you touched it within the last 2 minutes ---------- */
-const IDLE=120000;let lastAct=Date.now(),tickAt=Date.now();
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function studyGet(){const v=A.LS.get('pte-study-auto',null);return v&&v.d===today()?v:{d:today(),ms:0}}
+/* ---------- automatic study timer (3.6.0) ----------
+   Counts while the app is on screen and one of these holds:
+   - a touch, key, scroll or typed character in the last 2 minutes (5 minutes on a study page: 闯关, 研习阁, 背模板,
+     a word page or another sheet, where reading or thinking without touching is normal);
+   - a word, sentence or the 随身听 is playing (listening counts);
+   - a battle is on screen.
+   Nothing counts while the app is in the background or the screen is off. A study day ends at 4 am, like the goal.
+   Time is kept as seconds per minute of the day (pte-study-time) and saved once a minute; it syncs, and a minute
+   counted on two devices at once counts once, so the total is phone + web without double counting. */
+const IDLE=120000,IDLE_STUDY=300000,HOUR=3600000;let lastAct=Date.now(),tickAt=Date.now(),PEND={},flushAt=Date.now();
+const dayOf=t=>{const d=new Date(t-4*HOUR);return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),start:new Date(d.getFullYear(),d.getMonth(),d.getDate(),4).getTime()}};
+const timeGet=()=>A.LS.get('pte-study-time',null)||{v:1,days:{},tot:{}};
+// today's total: saved minutes (all devices, already merged) + what this device has not saved yet
+function studyMs(){const D=dayOf(Date.now()),v=timeGet(),d=v.days[D.k]||{},m=Object.assign({},d.m||{}),p=PEND[D.k]||{};
+  for(const i in p)m[i]=Math.min(60000,(m[i]||0)+p[i]);let ms=d.base||0;for(const i in m)ms+=m[i];return ms}
+function studyGet(){return{ms:studyMs()}}
+function flushTime(){const ks=Object.keys(PEND);if(!ks.length)return;const P0=PEND;PEND={};flushAt=Date.now();
+  try{CilingStore.atomic(()=>{const v=timeGet();for(const k of ks){const d=v.days[k]||(v.days[k]={m:{},base:0});for(const i in P0[k])d.m[i]=Math.min(60000,(d.m[i]||0)+P0[k][i])}
+    // keep the minutes of the last 3 study days; older days keep only their total
+    const dk=Object.keys(v.days).sort((a,b)=>new Date(a)-new Date(b));while(dk.length>3){const k=dk.shift(),d=v.days[k];let t=d.base||0;for(const i in d.m)t+=d.m[i];v.tot[k]=Math.max(v.tot[k]||0,t);delete v.days[k]}
+    A.LS.set('pte-study-time',v)})}catch(e){for(const k of ks){const p=PEND[k]||(PEND[k]={});for(const i in P0[k])p[i]=(p[i]||0)+P0[k][i]}}}
+function studying(now){if(document.visibilityState!=='visible')return false;
+  if(document.querySelector('.gm-combat,.gm-arena'))return true;
+  if(A.sounding&&A.sounding())return true;
+  const page=document.querySelector('#studyHall,.tp-card,.sheet.open,#qz.open,.qz-pick,.gm-modal,.lq');
+  return now-lastAct<=(page?IDLE_STUDY:IDLE)}
 function studyTick(){const now=Date.now(),dt=now-tickAt;tickAt=now;
-  // 2.9.2: a battle on screen (expedition fights, boss turns, replays) counts as studying even without touches: the
-  // waves come with questions and the player is watching the words fly
-  const watching=!!document.querySelector('.gm-combat,.gm-arena');
-  if(document.visibilityState!=='visible'||(!watching&&now-lastAct>IDLE)||dt>30000||dt<=0)return;
-  const v=studyGet();v.ms+=dt;A.LS.set('pte-study-auto',v);drawClock(v.ms)}
+  if(dt>0&&dt<=30000&&studying(now)){const mid=now-dt/2,D=dayOf(mid),i=Math.floor((mid-D.start)/60000),p=PEND[D.k]||(PEND[D.k]={});p[i]=(p[i]||0)+dt;drawClock(studyMs())}
+  if(now-flushAt>=60000)flushTime()}
+// the timer before 3.6.0 (this device only, calendar day): today's figure is carried over once
+function migrateTime(){const old=A.LS.get('pte-study-auto',null);if(!old||!old.ms)return;const D=dayOf(Date.now()),c=new Date(),cal=c.getFullYear()+'-'+(c.getMonth()+1)+'-'+c.getDate();
+  if(old.d!==cal&&old.d!==D.k)return;CilingStore.atomic(()=>{const v=timeGet(),d=v.days[D.k]||(v.days[D.k]={m:{},base:0});if(!d.base&&!Object.keys(d.m).length)d.base=old.ms;A.LS.set('pte-study-time',v);A.LS.set('pte-study-auto',null)})}
 const fmtMin=ms=>{const m=Math.floor(ms/60000);return m<60?`${m} 分钟`:`${Math.floor(m/60)} 小时 ${m%60} 分`};
 function drawClock(ms){const m=Math.floor(ms/60000),sh=m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分';document.querySelectorAll('[data-studyclock]').forEach(e=>e.textContent=e.dataset.studyclock==='s'?sh:fmtMin(ms))}
 /* ---------- first-run guide ---------- */
@@ -128,7 +150,7 @@ function render(){
   <button class="hm-plan" data-h="sync">本机存档 · ${G?'钥匙 '+G.keys+' · 已有 '+G.owned+' 只词灵':'读取中…'}<span>›</span></button>
   <button class="hm-big" data-h="quiz"><div class="t">${gi('crossed-swords')}${day.n?'继续闯关':'开始闯关'}</div>
     <div class="s">${`第 ${st.n} 关 · 再答对 ${10-st.h} 题打倒词魔`}${chest?` · 🎁×${chest}`:''}${due?` · 会穿插 ${due} 个复习词`:''}</div><span class="go">GO ›</span>
-    ${T?`<div class="hm-bars"><div>🎯 今日目标 ${T.n}/${T.target}${T.reached?' ✓':''}<div class="hm-bar"><i style="width:${Math.min(100,T.n/T.target*100)}%"></i></div></div><div>本关 ${st.h}/10<div class="hm-bar"><i style="width:${st.h*10}%"></i></div></div></div>`:''}
+    ${T?`<div class="hm-bars"><div>🎯 今日完成 ${T.n}/${T.target}${T.reached?' ✓':''}${T.going?`<small style="opacity:.8;font-weight:600"> · ${T.going} 进行中</small>`:''}<div class="hm-bar"><i style="width:${Math.min(100,T.n/T.target*100)}%"></i></div></div><div>本关 ${st.h}/10<div class="hm-bar"><i style="width:${st.h*10}%"></i></div></div></div>`:''}
   </button>
   ${(()=>{const P=window.VOCAB&&VOCAB.ready&&VOCAB.progress?VOCAB.progress():null;if(!P||!P.n)return '';const ps=Math.round(P.seen/P.n*1000)/10,pk=Math.round(P.ok/P.n*1000)/10;
     return `<button class="hm-prog" data-h="books"><div class="hd">📈 词库进度<small>全部 ${P.n} 词 · 点开看每个模块</small></div>
@@ -158,7 +180,7 @@ function render(){
     <button class="hm-t" data-h="settings">${gi('cog-lock','color:#888')}设置<small>播放</small></button>
     <button class="hm-t" data-h="sync">存档备份与恢复<small>${(()=>{try{return JSON.parse(localStorage.getItem('ciling-sync')||'{}').token?'已开启':'手机平板同步'}catch(e){return ''}})()}</small></button>
   </div>`:''}
-  <div class="hm-foot">词灵 · PTE 生词本 ${window.APP_VER||''} · 学习时长只在你使用 App 时自动计算（两分钟没操作就暂停）</div></div>`;
+  <div class="hm-foot">词灵 · PTE 生词本 ${window.APP_VER||''} · 学习时长：App 在前台、最近有操作或正在播放读音时自动计算，手机和网页合计</div></div>`;
   $('home').innerHTML=h;
 }
 function show(){const el=$('home');el.hidden=false;render();el.scrollTop=0}
@@ -204,10 +226,12 @@ function init(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
   // start on the home page unless the app was opened on a specific list (#tab)
   if(history.state&&history.state.sh==='list'){d.hidden=true}else show();
-  for(const ev of ['pointerdown','keydown','scroll','touchstart'])document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
-  setInterval(studyTick,5000);document.addEventListener('visibilitychange',()=>{tickAt=Date.now()});
+  for(const ev of ['pointerdown','keydown','scroll','touchstart','input','wheel'])document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
+  try{migrateTime()}catch(e){}
+  setInterval(studyTick,5000);document.addEventListener('visibilitychange',()=>{studyTick();if(document.visibilityState!=='visible')flushTime();tickAt=Date.now()});
+  window.addEventListener('pagehide',()=>{studyTick();flushTime()});
   if(!A.LS.get('pte-home-guide',0))setTimeout(()=>guide(0),600);
 }
-window.HOME={show,render,studyMs:()=>studyGet().ms,guide};
+window.HOME={show,render,studyMs,guide};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

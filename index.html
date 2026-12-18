@@ -243,7 +243,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.5.5';</script>
+<script>window.APP_VER='3.6.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -454,13 +454,16 @@ function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getEl
 // several recordings one after another (a whole template); falls back to the system voice for any that is missing
 // one recording by key, or the system voice reading the text when there is no recording
 function sayKey(kind,key,text,btn){return sayList(kind,[key],[text],btn)}
-async function sayList(kind,keys,texts,btn){if(P.on)pausePlayer();stopAll();const t=tok;unlock();
+async function sayList(kind,keys,texts,btn){SAYING++;try{return await sayList0(kind,keys,texts,btn)}finally{SAYING--}}
+async function sayList0(kind,keys,texts,btn){if(P.on)pausePlayer();stopAll();const t=tok;unlock();
   if(btn){btn.classList.add('playing');btnOn=btn}
   for(let i=0;i<keys.length&&t===tok;i++){let u=null;try{u=await urlNowPack(kind,keys[i])}catch(e){}
     if(!u&&VP.ok()&&texts&&texts[i])u=PTEApp.vpHas(kind,keys[i],texts[i])||await vpMake(kind,keys[i],texts[i]);else if(!u)try{u=await urlFor(kind,keys[i])}catch(e){}
     if(u)await playUrl(u,1,t).catch(()=>{});else if(texts&&texts[i])await tts(texts[i],t);if(t===tok&&i<keys.length-1)await gap(350,t).catch(()=>{})}
   if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}}
-async function sayOnce(kind,w,btn){
+let SAYING=0; // 3.6.0: words being read out right now (the study timer counts listening as studying)
+async function sayOnce(kind,w,btn){SAYING++;try{return await sayOnce0(kind,w,btn)}finally{SAYING--}}
+async function sayOnce0(kind,w,btn){
  if(P.on)pausePlayer();
  stopAll();const t=tok;unlock();
  if(btn){btn.classList.add('playing');btnOn=btn}
@@ -1067,7 +1070,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(canSay(w)&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{
@@ -1136,6 +1139,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="dict.js"></script>
 <script src="tpl.js"></script>
 <script src="plan.js"></script>
+<script src="colzh.js"></script>
 <script src="learn.js"></script>
 <script src="quiz.js"></script>
 <script src="game.js"></script>

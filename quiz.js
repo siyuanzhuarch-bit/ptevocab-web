@@ -140,7 +140,7 @@ function newQuestion(){
   // a collocation is learnt in its sentence: most of its questions are 搭配填空 whatever the mode
   const share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
   if(window.LEARN&&Math.random()<share){
-    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:1,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
+    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:8,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
     if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
   const mode=S.cfg.mode==='listen'&&A.D.W[w]?'listen':'see'; // 听音 needs a recording: module / dictionary words are shown
@@ -153,6 +153,10 @@ function answer(i){
   const q=hist[pos];if(!q||q.picked!==null||q.saving)return; // one result per question
   try{CilingStore.enqueue(q,i);q.saving=true;if(!window.GAME?.ready){A.toast('答案已保存，正在等待词灵载入');return}finish()}catch(e){A.toast('未结算：'+e.message)}
 }
+// 3.6.0: types whose answer is the word itself (中译英, 例句填空, 搭配填空) become a giveaway once the word has been read
+// out before answering; a right answer then counts as 勉强记得 (PLAN.review with easy), a wrong one as wrong
+const CUED=new Set(['rev','fib','cz']);
+function cue(q){if(q&&q.picked===null&&!q.saving&&q.lq&&CUED.has(q.lq.type))q.cued=1}
 function finish(){
   if(!CilingStore.pending||!window.GAME?.ready)return;
   let recovered;
@@ -160,15 +164,15 @@ function finish(){
     const q=op.question,i=op.index;
     q.picked=i;const ok=isOk(q,i),dk=i===-1;
     S.rec=A.LS.get('pte-quiz-rec',{});
-    const g=!ok||q.hinted?1:3;
+    const g=!ok||q.hinted?1:3,easy=g===3&&!!(q.cued||q.easy);
     // 3.3.1: a word of the retired 38-essay book is reference reading only: no memory record, plan count or reward
     if(retiredSet().has(q.w)){q.ref=1;q.grade=g;q.reward=null;q.receipt=null;q.stage=null;return q}
-    if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at)}
-    q.grade=g;
+    if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at,{easy})}
+    q.grade=easy?2:g;
     const date=new Date(op.at),td=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
     if(S.day.d!==td)S.day={d:td,n:0,c:0};S.day.n++;if(ok)S.day.c++;
     save();
-    if(window.VOCAB&&VOCAB.ready)VOCAB.answered(q.w,ok,LEARN.dimension(q.lq?q.lq.type:q.mode==='listen'?'listen':'mean'),ok&&!q.hinted); // same commit as the reward
+    if(window.VOCAB&&VOCAB.ready)VOCAB.answered(q.w,ok,LEARN.dimension(q.lq?q.lq.type:q.mode==='listen'?'listen':'mean'),ok&&!q.hinted&&!easy); // same commit as the reward
     const detail={id:q.id,w:q.w,sec:secOf(q.w),correct:ok,dontKnow:dk,reward:null};
     // early practice is outside the formal economy: no gold, XP, capture, keys or stage hits
     if(q.practice){q.reward=null;q.receipt=null;q.stage=null;return q}
@@ -454,7 +458,7 @@ function build(){
   $('qzBody').addEventListener('click',e=>{
     const o=e.target.closest('.qz-opt');if(o){const q=hist[pos];if(q&&q.picked!==null){A.openWordSay(q.opts[+o.dataset.i]);return}answer(+o.dataset.i);return}
     if(e.target.closest('[data-dk]')){answer(-1);return}
-    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&q.essayCue)A.speak(W(q.w)[0]);else if(q)A.sayOnce('snd',q.w,e.target.closest('[data-say]'));return}
+    if(e.target.closest('[data-say]')){const q=hist[pos];if(q&&q.essayCue)A.speak(W(q.w)[0]);else if(q){A.sayOnce('snd',q.w,e.target.closest('[data-say]'));cue(q)}return}
     if(e.target.closest('[data-game]')){window.GAME&&GAME.open(e.target.closest('[data-game]').dataset.game);return}
     if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(A.sayKey)A.sayKey('ssnd',xi?q.w+' #'+xi:q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
@@ -501,7 +505,7 @@ function go(d,noAnim,afterTpl){
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
   draw();$('qzScroll').scrollTop=0;
-  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w]))A.sayOnce('snd',q.w);
+  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w])){A.sayOnce('snd',q.w);cue(q)}
 }
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}
@@ -522,7 +526,7 @@ function draw(){
     // new words are left in this scope but today's new-word quota is used up
     const hasNew=ws.some(w=>!S.rec[w]||S.rec[w].st==='new');
     if(ws.length&&!practice&&hasNew&&window.PLAN&&PLAN.newLeft()<=0){const T=PLAN.todayInfo();
-      b.innerHTML=`<div class="qz-empty"><div style="font-size:40px">✅</div><b>今天的新词配额（${T.quota} 个）学完了，到期复习也做完了</b><br>今天已学 ${T.n} 个词${T.reached?'，目标已达成':`，目标 ${T.goal}`}。新词放到明天，记得更牢，也不会让以后的复习堆起来。<br><br>
+      b.innerHTML=`<div class="qz-empty"><div style="font-size:40px">✅</div><b>今天的新词配额（${T.quota} 个）学完了，到期复习也做完了</b><br>今天完成 ${T.n} 个词${T.reached?'，目标已达成':`，今天的目标 ${T.target}`}${T.going?`；还有 ${T.going} 个词在巩固中，到时间会自动出现，做完也算进目标`:''}。新词放到明天，记得更牢，也不会让以后的复习堆起来。<br><br>
         <button class="ib pri" data-extra>再学 10 个新词</button> <button class="ib" data-practice>提前复习</button> <button class="ib" data-scope2>换个范围</button></div>`;
       b.querySelector('[data-extra]').onclick=()=>{PLAN.addExtra(10);drawRes();go(1)};b.querySelector('[data-practice]').onclick=()=>{practice=true;go(1)};b.querySelector('[data-scope2]').onclick=()=>scopePicker();return}
     if(ws.length&&!practice){const nd=window.VOCAB&&VOCAB.nextDue?VOCAB.nextDue(ws,S.rec):0,mins=Math.max(1,Math.round((nd-Date.now())/60000));
@@ -562,7 +566,7 @@ function draw(){
   if(q.lq&&window.LEARN){const st=Object.assign(q.lqs||(q.lqs={}),{done,ok,answer:q.lq.opts?q.picked:null,dk}); // q.lqs keeps pairing progress (which pair was missed) across redraws
     LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
-      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
+      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
 }
 

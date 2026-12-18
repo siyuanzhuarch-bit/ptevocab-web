@@ -140,6 +140,9 @@ if(typeof Element!=='undefined'&&!Element.prototype.replaceChildren)Element.prot
       const open=I.open;
       if(!open||open.iseq!==question.iseq||open.question.id!==question.id)throw Error('这道题未签发或已关闭');
       const q=clone(open.question);
+      // flags set while the question was on screen can only lower the grade (a hint was used, the answer was read out,
+      // a 连线 needed retries), so they are taken from the answered copy; before 3.6.0 they were lost here
+      for(const k of ['hinted','cued','easy'])if(question[k])q[k]=question[k];
       if(!Number.isInteger(index)||index<-1||index>=(q.opts||[]).length)throw Error('选项无效');
       I.open=null;
       draft.pending={seq:draft.serial+1,iseq:q.iseq,question:q,index,seed:crypto.getRandomValues(new Uint32Array(1))[0],at:Date.now()};

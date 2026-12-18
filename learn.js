@@ -65,10 +65,37 @@ const FUNC=new Set('to of in on for with about against from at by into as the a 
 const meaningful=tail=>String(tail).toLowerCase().split(/\s+/).some(x=>x&&!FUNC.has(x));
 // a collocation entry pairs its first word with the rest (grand ↔ plans, construct ↔ an argument); the third item is the entry to open
 const HEAD_SKIP=new Set('be is are a an the in on at by of to for with as from'.split(' '));
-function phraseCol(w){if(!isPhrase(w))return null;const t=String(W(w)[0]).split(/\s+/);if(t.length<2||t.length>3||t.includes('…')||HEAD_SKIP.has(t[0].toLowerCase()))return null;
-  const tail=t.slice(1).join(' ');return meaningful(tail)?[t[0],tail,w]:null}
-function colOf(w){const pc=phraseCol(w);if(pc)return pc;const e=W(w);if(!e||!e[6])return null;for(const c of String(e[6]).split(/[；;]/)){const t=c.trim(),i=t.toLowerCase().indexOf(w.toLowerCase());if(i===0&&t.length>w.length+1){const tail=t.slice(w.length).trim();if(meaningful(tail))return[w,tail]}}return null}
-let COLW=null;function colWords(){if(!COLW)COLW=Object.keys(A.D.W).filter(w=>colOf(w));return COLW.concat(phrases().filter(phraseCol))}
+// 3.6.0 连线: only fixed collocations, split where the collocation itself splits. Two sources:
+//   the collocation library (FIB 搭配) — only verb/adjective/noun/adverb + preposition and verb + object entries; entries
+//   that were just two neighbouring words of a sentence (color preferences, under snow, without | prior training) are out;
+//   the dictionary's collocation field — the collocation that starts with the word (vital | to, ample | evidence).
+// A bare preposition as the other half is now allowed: picking the right one is what FIB tests. make() keeps such a
+// question answerable one way only (see colClash). [head, tail, entry to open, full text]
+const COL_TYPES=new Set(['v+p','adj+p','n+p','adv+p','v+n','v+n+p']);
+const COL_SKIP=new Set(['other than','such as','thanks to','rather than','instead of','due to','a range of','thousands of','a part of','especially for',
+  'further along','need to do sth','decide to','are required to','be able to','helps them concentrate','intrigue sb','let alone sth','chiefly because',
+  'seemingly simple','in conflict with','have access to','a cluster of stars','in close proximity to the coast','live in accommodation']);
+const AUX=/^(?:to be|had been|has been|have been|be|is|are|was|were|am)\s+/i;
+const colSplit=t=>{const m=String(t).replace(AUX,'').trim().match(/^(\S+)\s+(.+)$/);return m&&!HEAD_SKIP.has(m[1].toLowerCase())&&!/^(sb|sth)$/i.test(m[2])?[m[1],m[2]]:null};
+function phraseCol(w){if(!isPhrase(w)||COL_SKIP.has(String(w).toLowerCase()))return null;const f=(fxOf(w)||[])[0];
+  if(!f||!COL_TYPES.has((f.b||[]).map(b=>b[2]).join('+'))||String(W(w)[0]).includes('…'))return null;
+  const sp=colSplit(W(w)[0]);return sp?[sp[0],sp[1],w,sp[0]+' '+sp[1]]:null}
+function colOf(w){const pc=phraseCol(w);if(pc)return pc;if(!builtIn(w))return null;const e=W(w);if(!e||!e[6])return null;
+  for(const c of String(e[6]).split(/[；;]/)){const t=c.trim().replace(AUX,'');if(!t.toLowerCase().startsWith(w.toLowerCase()+' ')||COL_SKIP.has(t.toLowerCase()))continue;
+    const tail=t.slice(w.length).trim();if(tail&&!/^(sb|sth)$/i.test(tail))return[w,tail,null,t]}return null}
+let COLW=null;function colWords(){if(!COLW)COLW=Object.keys(A.D.W).filter(w=>colOf(w)).concat(phrases().filter(phraseCol));return COLW}
+// every tail a head is known to take (dictionary collocations of that word and library entries with the same head)
+let HEADT=null;function headTails(h){if(!HEADT){HEADT={};const add=(x,t)=>{x=x.toLowerCase();(HEADT[x]=HEADT[x]||new Set()).add(t.toLowerCase())};
+    for(const w of colWords()){const p=colOf(w);add(p[0],p[1])}
+    for(const w in A.D.W){const e=A.D.W[w];if(e&&e[6])for(const c of String(e[6]).split(/[；;]/)){const t=c.trim().replace(AUX,'');if(t.toLowerCase().startsWith(w.toLowerCase()+' '))add(w,t.slice(w.length).trim())}}}
+  return HEADT[String(h).toLowerCase()]||new Set()}
+const first=t=>String(t).toLowerCase().split(/\s+/)[0];
+// two pairs clash when one head could also take the other tail: same or near preposition (to / for, in / into),
+// or the other tail is a known collocation of that head
+function colClash(p,q){const a=first(p[1]),b=first(q[1]);if(a===b||(PREPS.includes(a)&&PREPS.includes(b)&&near(a,b)))return true;
+  const ta=headTails(p[0]),tb=headTails(q[0]);return ta.has(q[1].toLowerCase())||tb.has(p[1].toLowerCase())||[...ta].some(t=>first(t)===b&&PREPS.includes(b))||[...tb].some(t=>first(t)===a&&PREPS.includes(a))}
+const isPrep=p=>PREPS.includes(first(p[1]))||/^(that|sth|sb)\b/i.test(p[1]);
+const colZh=p=>(window.COLZH&&(COLZH[p[3]]||COLZH[(p[2]||'').toLowerCase()]||COLZH[p[2]]))||(p[2]?short(p[2]):'');
 // a built-in word opens its full page; a module or dictionary word opens its card
 const openAny=w=>{if(A.D.W[w])(A.openWordSay||A.openWord)(w,true);else if(window.VOCAB&&VOCAB.showEntry)VOCAB.showEntry(w)};
 const vnOf=w=>window.VOCAB&&VOCAB.vnOf?VOCAB.vnOf(w):null;
@@ -110,14 +137,15 @@ function make(type,w){
     let t=shuffle(cand.map(i=>({c:L[i],id:i})));let g=0;while(t.length>1&&t.map(x=>x.c).join('')===cand.map(i=>L[i]).join('')&&g++<10)t=shuffle(t);
     q.tiles=t;q.blank=cand;q.cn=full(w);q.hint=(e[5]||'').replace(/^.*?(拼：|读：)/,'$1')}
   else if(type==='col'){
-    // the three pairs must match one way only: every tail differs, and no left word also takes another pair's tail
-    // (vital to / essential to would share "to")
-    if(!colOf(w))return null;
-    const pick=[w];for(const x of shuffle(colWords())){if(pick.length>=3)break;if(pick.includes(x))continue;
-      const grp=pick.concat(x),tails=grp.map(y=>colOf(y)[1].toLowerCase()),heads=grp.map(y=>colOf(y)[0].toLowerCase());if(new Set(tails).size<grp.length||new Set(heads).size<grp.length)continue;
-      if(grp.some((y,i)=>tails.some((t,j)=>j!==i&&colsOf(y).includes(t))))continue;pick.push(x)}
-    if(pick.length<3)return null;
-    const pairs=pick.map(colOf);q.left=pairs.map(p=>p[0]);q.right=shuffle(pairs.map(p=>p[1]));q.pairs=pairs}
+    // three pairs, answerable one way only (colClash); the order is shuffled and q.ti marks the word being studied
+    const own=colOf(w);if(!own)return null;
+    const pairs=[own];for(const x of shuffle(colWords())){if(pairs.length>=3)break;const p=colOf(x);if(!p||x===w)continue;
+      // at most one pair whose other half is a preposition: many verbs take several (transmitted by / to), and a second
+      // one would leave two right answers; a content word (ethnic ↔ minorities) only fits its own head
+      if(isPrep(p)&&pairs.some(isPrep))continue;
+      if(pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;pairs.push(p)}
+    if(pairs.length<3)return null;
+    const ord=shuffle([0,1,2]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);q.right=shuffle(q.pairs.map(p=>p[1]))}
   else if(type==='fib'){const s=e[8];q.sentence=s.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';const o=shuffle([w].concat(fibOthers(w)));if(o.length<3)return null;q.opts=o.map(x=>W(x)[0]);q.ai=o.indexOf(w);q.words=o}
   else if(type==='cz'){const f=fxOf(w);if(!f)return null;const xi=rnd(f.length),x=f[xi];if(!x.b||!x.b.length)return null;
     // particles are the classic FIB trap, so they are blanked a little more often than the content words
@@ -141,7 +169,9 @@ const SHARE={RA:0.3,FIB:0.35,WFD:0.4,SST:0.35,DRAG:0.35,WE:0.45};const mixShare=
 function makeFor(w,ctx){
   ctx=ctx||{};const sup=supports(w),tilt=TILT[ctx.region]||{};
   // a collocation entry is practised mostly in its own sentence; meaning both ways and the pairing game now and then
-  const base=isPhrase(w)?{cz:6,mean:1.5,rev:2,col:1}:Object.assign({},ctx.base||{mean:5,rev:2,listen:2,tiles:3,col:1,fib:2,form:2},{vn:2,cz:3});
+  // 3.6.0: 连线 weighs more than 点字母拼词 for a word that has a fixed collocation (285 words do), so over all questions it
+  // comes up about a third as often as 点字母拼词 instead of almost never
+  const base=isPhrase(w)?{cz:6,mean:1.5,rev:2,col:4}:Object.assign({},ctx.base||{mean:5,rev:2,listen:2,tiles:3,col:8,fib:2,form:2},{vn:2,cz:3});
   if(ctx.avoid&&ctx.avoid.length)for(const t of ctx.avoid)if(base[t])base[t]=Math.max(0.2,base[t]*0.3);
   const ts=Object.keys(base).filter(t=>sup[t]&&(!ctx.only||ctx.only.includes(t)));if(!ts.length)return make('mean',w);
   let tot=0;const wt=ts.map(t=>{const v=base[t]*(tilt[t]==null?1:tilt[t]);tot+=v;return v});let x=Math.random()*tot;
@@ -180,7 +210,7 @@ function tickRetry(list){for(const r of (list||[]))r.left--}
 // every question in the game also feeds the memory model and today's plan (2.7)
 function record(q,ok,src,st){if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.w,DIM[q.type]||'mean',ok&&!(st&&st.hints),src||'game');
   if(ok&&st&&st.hints&&q.type==='tiles'&&A.LS.get('pte-quiz-rec',{})[q.w]){PLAN.study(q.w,false);return}
-  if(window.PLAN)PLAN.reviewWord(q.w,!ok||(st&&st.hints)?1:3)}
+  if(window.PLAN)PLAN.reviewWord(q.w,!ok||(st&&st.hints)?1:3,{easy:!!(st&&st.hard)})}
 
 /* ---------- auto read ---------- */
 const cfg=()=>Object.assign({readOnPick:true},A.LS.get('pte-learn-cfg',{}));
@@ -220,6 +250,7 @@ const CSS=`
 .lq-row button{height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Noto Sans SC",sans-serif}
 .lq-row button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .lq-row button:disabled{opacity:.4}
+.lq-tr{display:block;font:500 12px/1.3 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px;opacity:.9}
 .lq-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .lq-col button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:4px 8px}
 .lq-col button.lq-sel{border-color:var(--blue);background:#e5eeff}.lq-col button.lq-done{border-color:#2f9e47;background:#e3f6e6;color:#1d5e33}.lq-col button.lq-bad{border-color:#e0574a;background:#fde2e0}.lq-col button.lq-hint{border-color:#e0a02a;background:#fff3d6;box-shadow:0 0 0 3px rgba(224,160,42,.35)}.lq-cols{display:grid;gap:6px;margin-top:8px}.lq-cw{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 10px;color:var(--ink);font-size:14px}
@@ -263,15 +294,17 @@ function render(box,q,st,opts){
     try{opts.onFirst&&opts.onFirst(ok,ans)}catch(err){console.log(err);const b=JSON.parse(before);for(const k of Object.keys(st))delete st[k];Object.assign(st,b);
       if(A&&A.toast)A.toast('这一题没能保存，请再答一次',2600);render(box,q,st,opts);return}if(!opts.noRead)readWord(q.w);if(!opts.noAfter)showAfter()};
   // every pair of a matching question: tap to open the word; an example only when the word's own sentence uses the pair
+  // every pair after a matching question: the collocation, its Chinese and an example that uses it; tap to open the entry
   function colAfter(q){const re=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    return `<div class="lq-cols">${q.pairs.map(([w,t,k])=>{const fx=k&&fxOf(k),s=fx?fx[0].s:String((W(w)||[])[8]||'').replace(/\*/g,''),has=!!fx||!!s&&new RegExp('\\b'+re(w)+'\\w*\\s+'+re(t.split(/\s+/)[0]),'i').test(s);
-    return `<button class="lq-cw" data-cw="${esc(k||w)}"><b>${esc(w)} ${esc(t)}</b> <span>${esc(short(k||w))}</span>${has?`<small>${esc(s)}</small>`:''}</button>`}).join('')}</div>`}
+    return `<div class="lq-cols">${q.pairs.map(p=>{const [w,t,k]=p,fx=k&&fxOf(k),e2=W(w)||[],own=String(e2[8]||'').replace(/\*/g,''),
+      ok2=!fx&&own&&new RegExp('\\b'+re(w)+'\\w*\\s+(\\w+\\s+){0,2}'+re(first(t)),'i').test(own),s2=fx?fx[0].s:ok2?own:'',z=fx?fx[0].zh:ok2?e2[9]||'':'';
+      return `<button class="lq-cw" data-cw="${esc(k||w)}"><b>${esc(w)} ${esc(t)}</b> <span>${esc(colZh(p))}</span>${s2?`<small>${esc(s2)}${z?'<br>'+esc(z):''}</small>`:''}</button>`}).join('')}</div>`}
   function czAfter(q){const x=(fxOf(q.w)||[])[q.xi];if(!x)return'';const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=esc(s.slice(at,a))+'<b>'+esc(s.slice(a,b))+'</b>';at=b}
     return `<div style="margin-top:6px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink)" class="lq-cz">${out+esc(s.slice(at))}</div><div style="color:var(--sub);font-size:13px">${esc(x.zh||'')}</div>`}
   function showAfter(){
     const ok=st.ok;
     const col=(e[6]||'').split(/[；;]/)[0];
-    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?'✓ 首答正确':st.dk?'💡 答案':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${q.type==='col'?colAfter(q):''}${q.type==='cz'?czAfter(q):''}</div>
+    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?(st.hard?'✓ 连对（其他组连错过，按勉强记得记）':'✓ 首答正确'):st.dk?'💡 答案':q.type==='col'?'✗ 这个词的搭配连错过':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${q.type==='col'?colAfter(q):''}${q.type==='cz'?czAfter(q):''}</div>
       ${opts.onDone?`<div class="lq-row"><button class="pri" data-next>${esc(opts.continueText||'继续')}</button></div>`:''}`;
     const w=after.querySelector('[data-w]');if(w)w.onclick=()=>openAny(q.w);
     after.querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>openAny(b.dataset.cw));
@@ -281,7 +314,12 @@ function render(box,q,st,opts){
   if(q.opts&&q.type!=='col'){
     body.innerHTML=`<div class="lq-o${q.type==='form'||q.type==='fib'||q.type==='rev'||q.type==='vn'||q.type==='cz'?' two':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
     const bs=[...body.querySelectorAll('[data-i]')];
-    const paint=()=>{bs.forEach((b,i)=>{b.classList.toggle('lq-ok',i===q.ai);b.classList.toggle('lq-bad',i===st.answer&&i!==q.ai)})};
+    // 3.6.0: once answered, every option also shows its other half (Chinese options their English, English options
+    // their Chinese), the wrong ones too, so the distractors teach something as well
+    const tr=i=>{const o=String(q.opts[i]),zh=/[\u4e00-\u9fff]/.test(o),ws=q.type!=='cz'&&q.words&&q.words[i];
+      if(ws&&W(ws))return zh?W(ws)[0]:short(ws);if(zh)return '';const x=W(o)?o:W(o.toLowerCase())?o.toLowerCase():null;return x?short(x):''};
+    const paint=()=>{bs.forEach((b,i)=>{b.classList.toggle('lq-ok',i===q.ai);b.classList.toggle('lq-bad',i===st.answer&&i!==q.ai);
+      if(st.done&&!b.querySelector('.lq-tr')){const t=tr(i);if(t)b.insertAdjacentHTML('beforeend',`<small class="lq-tr">${esc(t)}</small>`)}})};
     if(done)paint();
     body.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
       if(st.done){const ws=q.words&&q.words[i];if(ws&&W(ws))openAny(ws);return}
@@ -336,26 +374,26 @@ function render(box,q,st,opts){
     draw();
   }
   if(q.type==='col'){
-    // 2.9.3: a wrong pick shows the right partner at once (amber) and links that pair, so the answer is never hidden;
-    // when it is over, pairs matched first time are green, pairs that needed the answer are amber, and the full list is spelled out
-    let sel=null;const matched=st.matched||[],missed=st.missed||[],userM=matched; // matched: pairs linked by the player (a missed pair is linked for them)
+    // 3.6.0: a wrong link turns red and the word stays selected, so the player picks again for the same word until the
+    // pair is right; pairs already linked stay linked. The question settles when all three are linked:
+    // a miss on the pair of the word being studied (q.ti) = wrong; misses only on the other pairs = 勉强记得 (st.hard).
+    const ti=q.ti==null?0:q.ti,matched=st.matched||[],missed=st.missed||[];let sel=null,bad=-1;
     const rl=()=>st.done?q.pairs.map(p=>p[1]):q.right; // once settled, each tail sits next to its own word
-    const cls=i=>missed.includes(i)&&(st.done||matched.includes(i))?'lq-miss':matched.includes(i)?'lq-done':st.done?'lq-ans':''; // lq-ans: not reached before the question settled
-    const draw=()=>{body.innerHTML=`<div class="lq-col"><div style="display:grid;gap:8px">${q.left.map((l,i)=>`<button data-l="${i}" class="${cls(i)||(sel===i?'lq-sel':'')}">${esc(l)}</button>`).join('')}</div><div style="display:grid;gap:8px">${rl().map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${cls(m)}">${st.done?'↔ ':''}${esc(r)}</button>`}).join('')}</div></div>`+
-      (st.done?`<div class="lq-z" style="margin-top:8px;text-align:left">正确搭配：${q.pairs.map((p,i)=>`<b style="color:${cc(cls(i))}">${esc(p[0])} ${esc(p[1])}</b>`).join('　')}<br><span style="font-size:12px">${[userM.some(i=>!missed.includes(i))?'<span style="color:#2f9e47">绿＝连对</span>':'',missed.length?'<span style="color:#c07a10">黄＝连错过</span>':'',q.pairs.some((_,i)=>cls(i)==='lq-ans')?'<span style="color:#3a6fc4">蓝＝还没连到</span>':''].filter(Boolean).join(' · ')}</span></div>`:'')};
-    const cc=c=>c==='lq-miss'?'#c07a10':c==='lq-ans'?'#3a6fc4':'#2f9e47';
+    const cls=i=>missed.includes(i)&&(st.done||matched.includes(i))?'lq-miss':matched.includes(i)?'lq-done':st.done?'lq-ans':'';
+    let draw=()=>{body.innerHTML=`<div class="lq-col"><div style="display:grid;gap:8px">${q.left.map((l,i)=>`<button data-l="${i}" class="${cls(i)||(sel===i?'lq-sel':'')}">${esc(l)}</button>`).join('')}</div><div style="display:grid;gap:8px">${rl().map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${st.done?cls(m):matched.includes(m)?cls(m):i===bad?'lq-bad':''}">${esc(r)}</button>`}).join('')}</div></div>`+
+      (st.done?`<div class="lq-z" style="margin-top:8px;text-align:left"><span style="font-size:12px">绿＝一次连对　橙＝连错过　点任意一格看这组搭配</span></div>`:bad>=0?`<div class="lq-z" style="margin-top:8px;color:#c0392b">连错了，${esc(q.left[sel])} 不和 ${esc(q.right[bad])} 搭配，再选一个</div>`:'')};
+    const draw0=draw;draw=()=>{draw0();const z=box.querySelector('.lq-z');if(z&&st.done)z.textContent='答案：每一行就是一组搭配'};
     draw();
-    let busy=false;
     body.onclick=ev=>{const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
-      if(st.done){if(l){const p=q.pairs[+l.dataset.l];openAny(p[2]||p[0])}else if(r){const p=q.pairs.find(p=>p[1]===rl()[+r.dataset.r]);if(p)openAny(p[2]||p[0])}return}
-      if(busy)return;
-      if(l){const i=+l.dataset.l;if(matched.includes(i))return;sel=i;draw();return}
-      if(r&&sel!==null){const right=q.right[+r.dataset.r];
-        if(q.pairs[sel][1]===right){matched.push(sel);st.matched=matched;sel=null;draw();if(matched.length<q.pairs.length)stChanged();if(matched.length===q.pairs.length){finish(!st.firstWrong,'pairs');settled()}}
-        else{st.firstWrong=true;const k=sel;if(!missed.includes(k))missed.push(k);st.missed=missed;r.classList.add('lq-bad');
-          const ri=q.right.indexOf(q.pairs[k][1]),good=body.querySelector(`[data-r="${ri}"]`);if(good)good.classList.add('lq-hint');stChanged();busy=true;
-          setTimeout(()=>{busy=false;if(st.done)return;matched.push(k);st.matched=matched;sel=null;draw();if(matched.length<q.pairs.length)stChanged();else{finish(false,'pairs');settled()}},900)}}};
-    function settled(){if(!st.done||!body.isConnected)return;const z=box.querySelector('.lq-z');if(z)z.textContent='答案：每一行就是一组搭配';draw()}
+      if(st.done){const p=l?q.pairs[+l.dataset.l]:r?q.pairs.find(p=>p[1]===rl()[+r.dataset.r]):null;if(p)openAny(p[2]||p[0]);return}
+      if(l){const i=+l.dataset.l;if(matched.includes(i))return;sel=i;bad=-1;draw();return}
+      if(!r)return;if(sel===null){A.toast&&A.toast('先点左边的词',1200);return}
+      const ri=+r.dataset.r,right=q.right[ri],owner=q.pairs.findIndex(p=>p[1]===right);if(matched.includes(owner))return;
+      if(owner===sel){matched.push(sel);st.matched=matched;sel=null;bad=-1;
+        if(matched.length<q.pairs.length){draw();stChanged();return}
+        const missT=missed.includes(ti);st.hard=!missT&&missed.length>0;stChanged();finish(!missT,'pairs');draw();return}
+      // a wrong link counts against both pairs it touched
+      for(const k of [sel,owner])if(!missed.includes(k))missed.push(k);st.missed=missed;bad=ri;draw();stChanged()};
   }
   if(done&&!opts.noAfter)showAfter();
 }
