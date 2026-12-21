@@ -1,0 +1,10 @@
+{
+ "v": 1,
+ "size": 92962728,
+ "sha256": "662fd375c352791c5d1d1131124dd602aa60de45b35cc2cef3fdd38453a38975",
+ "parts": [
+  "voicepack-en-1.part1",
+  "voicepack-en-1.part2",
+  "voicepack-en-1.part3"
+ ]
+}
