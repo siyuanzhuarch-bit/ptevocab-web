@@ -243,7 +243,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.6.0';</script>
+<script>window.APP_VER='3.7.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -429,7 +429,8 @@ function drawVoice(){const b=document.getElementById('vpBody');if(!b)return;cons
    !i.installed?`${i.outdated?'<p style="font-weight:700">已有的语音包和这个版本的 App 不匹配，需要重新下载一次。</p>':''}${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">${i.err&&/保留/.test(i.err)?'继续下载':'下载语音包（约 103 MB，建议连 Wi-Fi）'}</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
    `<div style="font-size:14px;margin-bottom:8px">已安装 · 占用 ${i.mb} MB · 已生成录音 ${i.genMb} MB${i.batchTotal&&i.batchDone<i.batchTotal?` · 正在为词书生成录音 ${i.batchDone}/${i.batchTotal}`:''}</div>
     ${i.err?`<p style="color:#c0392b;font-size:13px">${esc(i.err)}</p>`:''}${i.broken?'<p><button class="ib pri" data-vp="fix">语音包读不出声音：重新下载修复</button></p>':''}
-    <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${vs.filter(v=>v.lang==='en').map(row).join('')}
+    ${i.enInstalled===false?`<div style="border:1.5px solid #9a5fd6;border-radius:12px;padding:10px 12px;margin:10px 0"><b>英文高清（推荐）</b><div style="font-size:13px;color:var(--sub);margin:4px 0 8px;line-height:1.5">现在的英文是中文模型附带的声音，读得不如内置录音。英文高清用的是和内置录音同一个声音（Emma），再下载约 88 MB，下载后英文录音会在后台重做。</div><button class="ib pri" data-vp="dl">下载英文高清</button></div>`:''}
+    <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${i.enInstalled?`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#eee)"><span style="flex:1;font:600 14.5px Inter,sans-serif">英文 · Emma（和内置录音同一个声音） <b style="color:#2f9e47">✓ 使用中</b></span><button class="ib" data-vp="try" data-sid="100021" data-lang="en">▶ 试听</button></div>`:vs.filter(v=>v.lang==='en').map(row).join('')}
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0">换声音后，已经生成的录音会在后台按新声音重做。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ib" data-vp="regen">为所有词书重新生成录音</button><button class="ib" data-vp="rm" style="color:#c0392b">删除语音包</button></div>`}
    <div style="display:flex;margin-top:14px"><button class="ib" data-vp="x" style="margin-left:auto">关闭</button></div>`}
@@ -685,7 +686,7 @@ function textFor(kind,w){const e=entryOf(w);if(!e)return kind==='snd'&&/^[a-z][a
 function vpQueueAll(){if(!VP.ok()||!window.VOCAB||!VOCAB.ready)return;const jobs=[];
   for(const w of VOCAB.allWords()){if(D.W[w]||LKEYS.has(w))continue;for(const k of ['snd','zsnd','ssnd']){const t=textFor(k,w);if(t)jobs.push([k,w,t])}}
   if(jobs.length)PTEApp.vpBatch(JSON.stringify(jobs))}
-window.__voice=info=>{const was=!!VP.info.installed;VP.info=info||{};if(VP.info.installed&&!was&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
+window.__voice=info=>{const was=!!VP.info.installed,wasEn=!!VP.info.enInstalled;VP.info=info||{};if(VP.info.installed&&(!was||(VP.info.enInstalled&&!wasEn))&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
 const tplOn=it=>{const v=LS.get('pte-tpl',{})||{},on=v.on||{};return on[it[4]]!=null?!!on[it[4]]:!!it[5]};
 const lscope=id=>{const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
 const hasAudio=w=>!!D.W[w]||LKEYS.has(w)||VP.made.has(w);

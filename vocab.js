@@ -42,7 +42,9 @@ function retiredWords(){const v=Object.keys(BOOKS).map(id=>id+':'+((BOOKS[id]&&B
   const out=new Set();for(const id of RETIRED){const b=BOOKS[id];if(b)for(const r of b.rows)if(!keep.has(r.k))out.add(r.k)}
   RET=out;RETV=v;if(ready){const old=A.LS.get('pte-retired',[]);if(old.length!==out.size||old.some(w=>!out.has(w)))A.LS.set('pte-retired',[...out])}return out}
 function lemmas(bookId){if(bookId===BUILTIN)return Object.keys(A.D.W);const b=BOOKS[bookId];return b?b.rows.map(r=>r.k):[]}
-function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)if(!RETIRED.has(id))for(const w of lemmas(id))s.add(w);if(!s.size)for(const w of lemmas(BUILTIN))s.add(w);return [...s]}
+// 3.7.0: only studied words (the built-in book used to bring the whole dictionary, deleted and hidden words included)
+function activeLemmas(){const c=cfg(),s=new Set();for(const id of c.active)if(!RETIRED.has(id))for(const w of lemmas(id))if(inStudy(w))s.add(w);if(!s.size)for(const w of studySet())s.add(w);return [...s]}
+function studyLemmas(bookId){return bookId?lemmas(bookId).filter(inStudy):activeLemmas()}
 // VN: verb ↔ noun partners from study material (reduce → reduction), for the 词形互换 question
 const VN={};
 // FX: source sentences of a collocation (FIB 固定搭配): [{s, zh, h:[[start,end]…] the collocation's words, b:[[start,end,class]…] blankable words}]
@@ -79,23 +81,23 @@ function pickWeak(n,exclude,bookId,allowLearned){
   while(out.length<n&&top.length){out.push(top.splice(Math.floor(Math.random()*Math.min(top.length,12)),1)[0])}
   return out;
 }
-function bookCov(bookId){const ls=lemmas(bookId),r=recs();let seen=0,lr=0;for(const w of ls){const m=M[w];if(r[w]||(m&&(m.s||m.l)))seen++;if(r[w]&&r[w].b>=4)lr++}return{n:ls.length,seen:ls.length?seen/ls.length:0,learned:ls.length?lr/ls.length:0}}
+function bookCov(bookId){const ls=lemmas(bookId),r=recs(),kn=A.known||{};let seen=0,lr=0;for(const w of ls){const m=M[w];if(r[w]||(m&&(m.s||m.l)))seen++;if(mastered(w,r[w],kn))lr++}return{n:ls.length,seen:ls.length?seen/ls.length:0,learned:ls.length?lr/ls.length:0}}
 function meaning(w){return shortCn(w)}
 // 3.1 home progress: over every word the app studies (built-in book + visible modules): 接触过 = answered, seen in the game
 // or looked up; 熟 = marked 熟 or held for a day or more in the review schedule
-function progress(){const ws=allWords(),r=recs(),kn=A.known||{};let seen=0,ok=0;
-  for(const w of ws){const m=M[w];if(r[w]||(m&&(m.s||m.l))||kn[w])seen++;if(kn[w]||(r[w]&&(r[w].b||0)>=4))ok++}
-  return{n:ws.length,seen,ok}}
+function progress(){const ws=allWords(),r=recs(),kn=A.known||{};let seen=0,ok=0;const by={3:{n:0,ok:0},2:{n:0,ok:0},1:{n:0,ok:0}};
+  for(const w of ws){const m=M[w],l=levelOf(w),k=mastered(w,r[w],kn);by[l].n++;if(r[w]||(m&&(m.s||m.l))||kn[w])seen++;if(k){ok++;by[l].ok++}}
+  return{n:ws.length,seen,ok,by}}
 // a recognition answer outside the quiz (battle spell): memory only, its own commit
 function record(w,ok){if(!has(w))return;try{CilingStore.atomic(()=>answered(w,ok))}catch(e){}}
 // evidence per dimension (mean / listen / ortho / col / ctx / form), from game questions; formal quiz boxes stay separate
 // memory changes inside a transaction work on a copy and replace M[w] only when the transaction commits
 const cp=o=>JSON.parse(JSON.stringify(o));
 // 2.7.3: a failed write is no longer swallowed: it fails the whole answer it belongs to
-function recordDim(w,dim,ok,src){if(!has(w))return;CilingStore.atomic(()=>{const m=cp(mem(w));const d=(m.d=m.d||{});const v=(d[dim]=d[dim]||[0,0]);v[ok?0:1]++;m.tg=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})})}
+function recordDim(w,dim,ok,src){if(!has(w))return;CilingStore.atomic(()=>{const m=cp(mem(w));const d=(m.d=m.d||{});const v=(d[dim]=d[dim]||[0,0]);v[ok?0:1]++;m.tg=now();if(ok)(m.dl=m.dl||{})[dim]=now();else (m.dx=m.dx||{})[dim]=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})})}
 let LAST_SPOT=false,LAST_PRACTICE=false,LAST_FILL=false;
 // called inside the quiz settlement transaction
-function answered(w,ok,dim,independent){const m=cp(mem(w));if(dim){const d=m.d||(m.d={});const count=d[dim]||(d[dim]=[0,0]);count[independent?0:1]++;m.tg=now()}if(ok)m.c++;else m.x++;m.ta=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})}
+function answered(w,ok,dim,independent){const m=cp(mem(w));if(dim){const d=m.d||(m.d={});const count=d[dim]||(d[dim]=[0,0]);count[independent?0:1]++;m.tg=now();if(independent)(m.dl=m.dl||{})[dim]=now();if(!ok)(m.dx=m.dx||{})[dim]=now()}if(ok)m.c++;else m.x++;m.ta=now();CilingStore.stage('memory',w,m);CilingStore.onCommit(()=>{M[w]=m})}
 const lastP={};
 function present(w,kind){if(!has(w))return;const t=now();if(lastP[w]&&t-lastP[w]<60000)return;lastP[w]=t;const m=mem(w);m.s++;m.ts=t;(m.k=m.k||{})[kind||'ui']=(m.k[kind||'ui']||0)+1;touch(w)}
 function lookup(w,kind){if(!has(w))return;const m=mem(w);m.l++;m.tl=now();touch(w)}
@@ -135,7 +137,10 @@ function schedule(pool,recent,rec,t,opts){
   const any=L.length+R.length+N.length;
   // spot checks are spaced by questions actually shown (one count per real pick, not per call)
   if(any&&!opts.practice)sinceSpot++;
-  if(any&&sinceSpot>=15&&Math.random()<0.06){const sc=rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w));if(sc.length){LAST_SPOT=true;sinceSpot=0;STEPRUN=0;return sc[Math.floor(Math.random()*sc.length)]}}
+  // 3.7.0: a 拼写 word that is well known but not yet spelt is checked first (and twice as often), so it gets its
+  // spelling question instead of waiting weeks for its next review
+  const unspelt=rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w)&&levelOf(w)===3&&!spellOK(w));
+  if(any&&sinceSpot>=(unspelt.length?8:15)&&Math.random()<(unspelt.length?0.12:0.06)){const sc=unspelt.length?unspelt:rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w));if(sc.length){LAST_SPOT=true;sinceSpot=0;STEPRUN=0;return sc[Math.floor(Math.random()*sc.length)]}}
   // the word just shown already has its step due: a review may go in between, a new word may not
   if(lastDue&&!L.length&&!R.length){sinceSpot+=any?0:1;STEPRUN++;return lastDue}
   if(!any){
@@ -151,9 +156,14 @@ function schedule(pool,recent,rec,t,opts){
     const g=w=>rec[w]||{b:0,due:0};pick.sort((a,b)=>g(a).due-g(b).due);LAST_PRACTICE=!!pick[0];return pick[0]||null}
   if(L.length&&!(STEPRUN>=1&&(R.length||N.length))){L.sort((a,b)=>rec[a].due-rec[b].due);STEPRUN++;return L[0]}
   // inscribed words (FOCUS) and words with several misses go first among the reviews
-  const pr=w=>(FOCUS.has(w)?-1:0)+(P?P.recall(rec[w],t):0)-((rec[w].lapses||0)>=2||isWeakish(w)?0.2:0);
+  // 3.7.0: 拼写 words first, then 听读, then 看懂 (by requirement level), most likely forgotten first within a level
+  const pr=w=>(FOCUS.has(w)?-1:0)+(P?P.recall(rec[w],t):0)-((rec[w].lapses||0)>=2||isWeakish(w)?0.2:0)-levelOf(w);
   const takeNew=!lastDue&&N.length&&(!R.length||Math.random()<Math.min(newLeft,N.length)/(Math.min(newLeft,N.length)+R.length));
-  if(takeNew){const f=N.filter(w=>FOCUS.has(w));const src=f.length?f:N;STEPRUN=0;return src[Math.floor(Math.random()*src.length)]}
+  // new words: a requirement level is drawn 6 : 3 : 1 (拼写 : 听读 : 看懂) among the levels that still have new words
+  if(takeNew){const f=N.filter(w=>FOCUS.has(w));let src=f.length?f:N;
+    if(!f.length){const G={3:[],2:[],1:[]};for(const w of N)G[levelOf(w)].push(w);const lv=[3,2,1].filter(l=>G[l].length),wt={3:6,2:3,1:1};
+      let x=Math.random()*lv.reduce((a,l)=>a+wt[l],0);for(const l of lv){x-=wt[l];if(x<0){src=G[l];break}}}
+    STEPRUN=0;return src[Math.floor(Math.random()*src.length)]}
   if(!R.length){L.sort((a,b)=>rec[a].due-rec[b].due);STEPRUN++;return L[0]} // only steps were left after all
   R.sort((a,b)=>pr(a)-pr(b));STEPRUN=0;return R[0];
 }
@@ -249,17 +259,17 @@ const SECS=['RA','FIB','WFD','SST','DRAG'],SEC_DEF={RA:'RA',FIB:'FIB',WFD:'WFD',
 const FOCUS_NAME={'':'均衡',RA:'听读为主',FIB:'搭配语境为主',WFD:'拼写听写为主',SST:'听力拼写为主',DRAG:'词形语境为主',WE:'写作拼写为主'};
 function rtText(rt){if(!rt)return '';if(typeof rt==='string')return rt;
   const parts=rt.filter(x=>x[2]!=='n').map(x=>x[1]?`${x[0]}(${x[1]})`:x[0]),note=rt.find(x=>x[2]==='n');return parts.join('+')+(note?' → '+note[1]:'')}
-const modsCfg=()=>{const m=A.LS.get('pte-mods',{})||{};for(const k of ['name','hidden','focus','add','del','xw'])m[k]=m[k]||{};m.order=m.order||[];return m};
+const modsCfg=()=>{const m=A.LS.get('pte-mods',{})||{};for(const k of ['name','hidden','focus','add','del','xw','req'])m[k]=m[k]||{};m.order=m.order||[];return m};
 let L0=null;
 const xwRow=(k,x)=>[x.word||k,x.ipa||'',x.cn||'','',rtText(x.rt),'','','','','',[],[],{xw:1,rt:x.rt||null}];
-function applyMods(){
+function applyMods(){STUDY=null;
   const D=A.D;if(!D||!D.L)return;if(!L0)L0=JSON.parse(JSON.stringify(D.L));const m=modsCfg();
   for(const k in SYN)if(SYN[k][12]&&SYN[k][12].xw&&!m.xw[k])delete SYN[k];
   for(const k in m.xw)if(!D.W[k]&&!(SYN[k]&&SYN[k][12]&&SYN[k][12].book))SYN[k]=xwRow(k,m.xw[k]);
   for(const s of SECS){const del=new Set(m.del[s]||[]),out=(L0[s]||[]).filter(w=>!del.has(w));
     for(const w of m.add[s]||[])if(!out.includes(w)&&(D.W[w]||SYN[w]))out.push(w);D.L[s]=out}
 }
-let fireT=0;function fire(){clearTimeout(fireT);fireT=setTimeout(()=>window.dispatchEvent(new Event('vocab-mods')),0)}
+let fireT=0;function fire(){STUDY=null;clearTimeout(fireT);fireT=setTimeout(()=>window.dispatchEvent(new Event('vocab-mods')),0)}
 function saveMods(m){A.LS.set('pte-mods',m);applyMods();fire()}
 const keyOf=w=>builtinKey(w)||lower(w);
 function modules(){
@@ -325,7 +335,7 @@ const GONE_MAT={};
 async function installMaterials(ids,only,force){
   for(const name of only?[only]:MATERIALS){let m;try{const r=await fetch('materials/'+name+'.json');if(!r.ok)continue;m=await r.json()}catch(e){continue}
     const old=BOOKS[m.id];
-    if(!old&&ids.has(m.id)&&!force){GONE_MAT[m.id]={name:m.name,file:name};continue} // deleted by the user (a dated marker is kept)
+    if(!old&&ids.has(m.id)&&!force){if(!RETIRED.has(m.id))GONE_MAT[m.id]={name:m.name,file:name};continue} // deleted by the user (a dated marker is kept); the retired book is not offered back (3.7.0)
     delete GONE_MAT[m.id];
     if(old&&(old.matVer||0)>=m.ver)continue;
     if(force)CilingStore.atomic(()=>{const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)});
@@ -339,6 +349,26 @@ async function installMaterials(ids,only,force){
 }
 // every word the app studies: the built-in book plus the words of modules that are not hidden (大杂烩)
 // (a hidden built-in section's words stay out unless another visible section or module holds them)
+// 3.7.0: the words being studied = allWords() (visible sections and modules, retired book left out). A word removed from
+// every module, or only in hidden ones, keeps its record but is no longer asked, reviewed or counted until it is back.
+let STUDY=null,LEVEL=null;
+function studySet(){if(!STUDY){STUDY=new Set(allWords());LEVEL=null}return STUDY}
+/* 3.7.0 要求 (what a module asks of its words): 3 拼写 (spell it), 2 听读 (hear and say it), 1 看懂 (recognise it).
+   Each module has one, by default from its task (WFD / SST / WE → 拼写, RA → 听读, FIB / 拖拽 / FIB 固定搭配 → 看懂) and
+   changeable in 单词表 › 模块. A word takes the highest of its visible modules. It sets how often the word is reviewed
+   (plan.js: retention 95 / 90 / 85 %), how early it is scheduled, which question types it gets and what counts as 熟. */
+const REQ_NAME={3:'拼写',2:'听读',1:'看懂'},REQ_OF_FOCUS={WFD:3,SST:3,WE:3,RA:2,FIB:1,DRAG:1};
+function reqOf(id){const m=modsCfg();if(m.req&&m.req[id])return +m.req[id];return REQ_OF_FOCUS[focusOf(id)]||1}
+function setReq(id,v){const m=modsCfg();m.req=m.req||{};if(v)m.req[id]=+v;else delete m.req[id];saveMods(m)}
+function levelOf(w){studySet();if(!LEVEL){LEVEL={};const m=modsCfg(),up=(x,l)=>{if((LEVEL[x]||0)<l)LEVEL[x]=l};
+    for(const sec of SECS)if(!m.hidden[sec]){const l=reqOf(sec);for(const x of A.D.L[sec]||[])up(x,l)}
+    for(const b of Object.values(BOOKS))if(!m.hidden[b.id]&&!RETIRED.has(b.id)){const l=reqOf(b.id);for(const r of b.rows)up(r.k,l)}}
+  return LEVEL[w]||1}
+// spelling counts as mastered after two clean spellings with none missed since the last of them
+function spellOK(w){const m=M[w];if(!m||!m.d||!m.d.ortho)return false;const c=m.d.ortho[0]||0,ok=(m.dl||{}).ortho||0,bad=(m.dx||{}).ortho||0;return c>=2&&ok>=bad}
+// 熟: marked 熟 by hand, or the card is in long-term review (box 4+) — and a 拼写 word must also be spelt (spellOK)
+function mastered(w,r,kn){return !!(kn&&kn[w])||(!!r&&(r.b||0)>=4&&(levelOf(w)<3||spellOK(w)))}
+function inStudy(w){return !ready||studySet().has(w)}
 function allWords(){const m=modsCfg(),s=new Set();for(const sec of SECS)if(!m.hidden[sec])for(const w of A.D.L[sec]||[])s.add(w);
   for(const b of Object.values(BOOKS))if(!m.hidden[b.id]&&!RETIRED.has(b.id))for(const r of b.rows)s.add(r.k);return [...s]}
 // words imported before 3.0 (or typed without IPA) borrow the reading and the word roots from the dictionary, in memory only
@@ -355,6 +385,7 @@ const CSS=`
 .vbk .nm{font:700 16px "Noto Sans SC",sans-serif;display:flex;align-items:center;gap:8px}
 .vbk .sub{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
 .vbk .bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.vbk .bar i{display:block;height:100%;background:var(--green,#2f9e47)}
+.vb-parts{display:grid;gap:6px;margin:4px 0 8px}.vb-part{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;color:var(--ink);font:500 14px/1.4 "Noto Sans SC",sans-serif}.vb-part b{font-family:Inter,sans-serif}.vb-part small{color:var(--sub)}.vb-part i{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}
 .vbk .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.vbk .row .ib{height:38px}
 .vb-ta{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box}
 .vb-in{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:15px;box-sizing:border-box;margin-bottom:8px}
@@ -416,6 +447,7 @@ function modCard(x,i,n){const cv=coverage(x.words),p=x.words.length?cv.seen/x.wo
      <span class="vb-ord"><button class="ib" data-up="${x.id}"${i===0?' disabled':''} aria-label="上移">↑</button><button class="ib" data-dn="${x.id}"${i===n-1?' disabled':''} aria-label="下移">↓</button></span></div>
     <div class="sub">${x.words.length} 个词 · 见过 ${cv.seen}（${Math.round(p*100)}%）· 测验过 ${cv.ans}${x.kind==='sec'&&x.removed?` · 移除了 ${x.removed} 个`:''}</div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div>
     <div class="sub">题型侧重：${x.kind==='sec'?`<b>${FOCUS_NAME[x.focus]}</b>`:`<select data-focus="${x.id}">${Object.entries(FOCUS_NAME).map(([k,v])=>`<option value="${k}"${x.focus===k?' selected':''}>${v}</option>`).join('')}</select>`}</div>
+    ${x.retired?'':`<div class="sub">要求：<select data-req="${x.id}">${[3,2,1].map(l=>`<option value="${l}"${reqOf(x.id)===l?' selected':''}>${REQ_NAME[l]}${l===3?'（复习最勤，要拼对才算熟）':l===1?'（认得就算熟，复习间隔长）':''}</option>`).join('')}</select></div>`}
     <div class="row"><button class="ib pri" data-edit="${x.id}">编辑词表</button><button class="ib" data-ren="${x.id}">改名</button><button class="ib" data-hide="${x.id}">${x.hidden?'显示':'隐藏'}</button>
      ${x.kind==='book'?`<button class="ib" data-quiz="${x.id}">测验</button><button class="ib" data-del="${x.id}">删除</button>`:x.edited?`<button class="ib" data-reset="${x.id}">恢复默认</button>`:''}</div></div>`}
 function render(){
@@ -478,6 +510,7 @@ function onClick(e){const t=e.target;
 }
 function onChange(e){const t=e.target;
   if(t.dataset.act){const c=cfg(),id=t.dataset.act;c.active=t.checked?[...new Set([...c.active,id])]:c.active.filter(x=>x!==id);if(!c.active.length)c.active=[BUILTIN];setCfg(c);render();return}
+  if(t.dataset.req){setReq(t.dataset.req,t.value);A.toast('要求：'+REQ_NAME[t.value],1400);return}
   if(t.dataset.focus!==undefined&&t.dataset.focus){setFocus(t.dataset.focus,t.value);A.toast('题型侧重：'+FOCUS_NAME[t.value],1400);return}
   if(t.dataset.mv&&t.value&&editing){const w=t.dataset.mv,to=t.value;if(moveWord(editing,to,w)){A.toast(`${w} → ${modName(to)}`,1600)}render()}
 }
@@ -490,7 +523,8 @@ function rtHtml(rt,ref){if(!rt)return '';if(typeof rt==='string')return `<div cl
   return `<div class="rt-line">${ps.map(([p,g,t])=>`<span class="rtk rt-${t}"${t==='r'||t==='p'?` data-root="${A.esc(p.toLowerCase()+(t==='p'?'-':''))}"`:''}><b>${A.esc(t==='p'?p+'-':t==='s'?'-'+p:p)}</b>${g?`<i>${A.esc(g)}</i>`:''}</span>`).join('<em>+</em>')}${note?`<em>→</em><span class="rt-note">${A.esc(note[1])}</span>`:''}${ref?'<small class="rt-ref">参考拆解</small>':''}</div>`}
 // which modules hold a word, as toggles (tap to add / remove); + 新模块 creates one and adds the word
 function modChips(w,data){const k=keyOf(w),ms=modules(),has=new Set(inMods(k));
-  return `<div class="vb-mods" data-mw="${A.esc(k)}">${ms.map(x=>`<button class="vb-mc${has.has(x.id)?' on':''}${x.hidden?' hid':''}" data-mtog="${x.id}">${has.has(x.id)?'✓ ':'＋ '}${A.esc(x.name)}</button>`).join('')}<button class="vb-mc new" data-mnew>＋ 新模块</button></div>`}
+  // the retired 38-essay book is not offered any more (3.7.0)
+  return `<div class="vb-mods" data-mw="${A.esc(k)}">${ms.filter(x=>!x.retired).map(x=>`<button class="vb-mc${has.has(x.id)?' on':''}${x.hidden?' hid':''}" data-mtog="${x.id}">${has.has(x.id)?'✓ ':'＋ '}${A.esc(x.name)}</button>`).join('')}<button class="vb-mc new" data-mnew>＋ 新模块</button></div>`}
 const pendingData={};
 function onModChip(e){const b=e.target.closest('[data-mtog],[data-mnew]');if(!b)return;const box=b.closest('.vb-mods');if(!box)return;e.stopPropagation();
   const k=box.dataset.mw,data=pendingData[k]||(window.DICT&&DICT.dataOf(k))||null;
@@ -504,14 +538,37 @@ function onModChip(e){const b=e.target.closest('[data-mtog],[data-mnew]');if(!b)
 function fxMark(x){const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=A.esc(s.slice(at,a))+'<b style="color:var(--blue)">'+A.esc(s.slice(a,b))+'</b>';at=b}return out+A.esc(s.slice(at))}
 function fxHtml(w){const f=FX[w];if(!f||!f.length)return'';
   return `<div class="sec"><h3>原文例句</h3></div>${f.map(x=>`<div style="font:500 14.5px/1.55 Inter,sans-serif;margin:4px 0">${fxMark(x)}</div><div style="font-size:13px;color:var(--sub);margin-bottom:8px">${A.esc(x.zh||'')}</div>`).join('')}`}
+// 3.7.0: the dictionary word for a form found in a phrase or a collocation (transforms → transform, drawn → draw):
+// the word itself, its other forms listed in the dictionary, then common endings
+let FORMS=null;
+function headWord(x){x=String(x||'').trim();const D=A.D.W;if(!x||!D)return null;if(D[x])return x;const l=x.toLowerCase();if(D[l])return l;
+  if(!FORMS){FORMS={};for(const w in D)for(const v of D[w][10]||[]){const f=String((v&&v[0])||'').toLowerCase();if(f&&!FORMS[f])FORMS[f]=w}}
+  if(FORMS[l])return FORMS[l];
+  for(const [re,rep] of [[/ies$/,'y'],[/es$/,''],[/s$/,''],[/ied$/,'y'],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e'],[/ly$/,'']]){const c=l.replace(re,rep);if(c!==l&&c.length>2&&D[c])return c}
+  return null}
+const PART_SKIP=new Set('a an the of to in on for with by at from into onto upon as than that this these those be is are was were been being am it its their our his her them sb sth one oneself ourselves themselves'.split(' '));
+const rtText2=rt=>Array.isArray(rt)?rt.map(x=>x[0]+'（'+x[1]+'）').join(' + '):String(rt||'');
+// the content words of a phrase entry with their meaning and memory help (roots, the built-in note), each opening its
+// word page (built-in words) or its dictionary page; filled in once the dictionary letters have loaded
+async function fillParts(box,w){const e=entry(w);if(!box||!e||!/\s/.test(e[0]))return;const seen=new Set(),rows=[];
+  for(const x of String(e[0]).split(/\s+/)){const t=x.replace(/[^A-Za-z'-]/g,'');if(!t||PART_SKIP.has(t.toLowerCase()))continue;
+    const hw=headWord(t);
+    if(hw){if(seen.has(hw))continue;seen.add(hw);const d=A.D.W[hw],memo=[d[4],d[5]].filter(Boolean).join('　');
+      rows.push(`<button class="vb-part" data-open="${A.esc(hw)}"><b>${A.esc(hw)}</b>${t.toLowerCase()!==hw.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(String(d[2]||'').split(/[；;]/)[0])}</span>${memo?`<i>${A.esc(memo)}</i>`:''}</button>`);continue}
+    const b=window.DICT&&DICT.brief?await DICT.brief(t).catch(()=>null):null;if(!b||seen.has(b.w))continue;seen.add(b.w);
+    rows.push(`<button class="vb-part" data-dict="${A.esc(b.w)}"><b>${A.esc(b.w)}</b>${t.toLowerCase()!==b.w.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(b.cn)}</span>${b.rt?`<i>词根：${A.esc(rtText2(b.rt))}</i>`:''}</button>`)}
+  if(rows.length&&box.isConnected)box.innerHTML=`<div class="sec"><h3>组成词</h3><span class="m">点开看完整词条、词根和记法</span></div><div class="vb-parts">${rows.join('')}</div>`}
 function showEntry(w){const e=entry(w);if(!e)return;lookup(w,'detail');
   const RG=window.READGATE,gate=RG&&RG.w===w,rt=e[12]&&e[12].rt||e[4];
   const m=document.createElement('div');m.className='gm-modal';m.innerHTML=`<div class="gm-reveal" style="text-align:left">${gate?'<div class="rgate" style="text-align:center;margin-bottom:8px"><button class="ib pri" data-rg disabled>请先读一读（3 秒）</button></div>':''}
     <div class="nm" style="text-align:center">${A.esc(e[0])} <button class="ib" data-tts aria-label="朗读" style="height:34px;vertical-align:middle">▶</button></div>${e[1]?`<div style="text-align:center;color:var(--sub);font-family:Inter,sans-serif">/${A.esc(e[1])}/</div>`:''}
-    <div class="ds" style="font-size:16px;color:var(--ink);white-space:pre-line">${A.esc(e[2])}</div>${fxHtml(w)}${rt?`<div class="sec"><h3>词根</h3></div>${rtHtml(rt,true)}`:''}
+    <div class="ds" style="font-size:16px;color:var(--ink);white-space:pre-line">${A.esc(e[2])}</div>${fxHtml(w)}<div data-parts></div>${rt?`<div class="sec"><h3>词根</h3></div>${rtHtml(rt,true)}`:''}
     <div class="sec"><h3>所在模块</h3><span class="m">点一下加入或移出</span></div>${modChips(w)}${profileHtml(w)}
     <div style="text-align:center;display:flex;gap:8px;justify-content:center"><button class="ib" data-dictw>在词典里看</button><button class="ib" data-x>关闭</button></div></div>`;
-  m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))m.remove();else if(ev.target.closest('[data-tts]'))A.sayOnce('snd',w,ev.target.closest('[data-tts]'));else if(ev.target.closest('[data-dictw]')&&window.DICT){m.remove();DICT.open(w,'',true)}});document.body.appendChild(m);
+  fillParts(m.querySelector('[data-parts]'),w);
+  m.addEventListener('click',ev=>{const po=ev.target.closest('[data-open]');if(po){m.remove();(A.openWordSay||A.openWord)(po.dataset.open,true);return}
+    const pd=ev.target.closest('[data-dict]');if(pd&&window.DICT){m.remove();DICT.open(pd.dataset.dict,'',true);return}
+    if(ev.target===m||ev.target.closest('[data-x]'))m.remove();else if(ev.target.closest('[data-tts]'))A.sayOnce('snd',w,ev.target.closest('[data-tts]'));else if(ev.target.closest('[data-dictw]')&&window.DICT){m.remove();DICT.open(w,'',true)}});document.body.appendChild(m);
   if(gate){const rb=m.querySelector('[data-rg]');let left=Math.ceil(RG.ms/1000);
     const tick=()=>{if(!m.isConnected)return;if(document.visibilityState==='visible')left--;
       if(left<=0){rb.disabled=false;rb.textContent='✓ 完成阅读';rb.onclick=()=>{const g=window.READGATE;if(g&&g.w===w)g.cb();rb.disabled=true;rb.textContent='已完成';setTimeout(()=>m.remove(),500)};return}
@@ -536,7 +593,7 @@ async function init(){
   window.dispatchEvent(new Event('vocab-ready'));
   setTimeout(enrich,4000);
 }
-window.VOCAB={get ready(){return ready},isRetired:w=>retiredWords().has(w),retiredWords,has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
+window.VOCAB={get ready(){return ready},headWord,inStudy,studySet,studyLemmas,levelOf,spellOK,mastered,reqOf,setReq,REQ_NAME,isRetired:w=>retiredWords().has(w),retiredWords,has,entry,learned,pickWeak,chip,answered,present,lookup,flush,profileHtml,showEntry,
   essayRow:w=>BOOKS['m-essay-38']&&BOOKS['m-essay-38'].rows.find(r=>r.k===w),books:bookList,lemmas,activeLemmas,schedule,nextDue,get lastSpot(){return LAST_SPOT},get lastPractice(){return LAST_PRACTICE},get lastFill(){return LAST_FILL},recordDim,coverage:bookCov,meaning,record,setFocus:s=>{FOCUS=new Set(s)},focus:()=>FOCUS,isWeakish,parse,importBook,removeBook,openManager:open,mem:w=>M[w]?{...M[w]}:null,cfg,
   modules,modById,modName,inMods,addWord,removeWord,moveWord,createModule,renameModule,setHidden,setModFocus:setFocus,focusOf,moveModule,resetSec,applyMods,
   allWords,progress,focusOfWord,vnOf:w=>VN[w]||null,fxOf:w=>FX[w]||null,fxKeys:()=>Object.keys(FX),

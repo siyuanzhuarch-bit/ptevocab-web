@@ -13,6 +13,7 @@ const CSS=`
 .hm-prog{display:block;width:100%;text-align:left;border:none;border-radius:16px;margin-top:10px;padding:12px 14px 14px;background:linear-gradient(135deg,#1f5fd1,#5a3fc4);color:#fff;font-family:"Noto Sans SC",sans-serif}
 .hm-prog .hd{font:700 14px "Noto Sans SC",sans-serif}.hm-prog .hd small{margin-left:8px;font-weight:400;opacity:.8;font-size:12px}
 .hm-prog .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.hm-prog b{display:block;font:800 40px/1.05 Inter,sans-serif;color:#fff}.hm-prog b i{font-style:normal;font-size:20px;margin-left:2px}.hm-prog b.g{color:#9ff0b8}
+.hm-prog .lv3{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font:600 12px/1.4 "Noto Sans SC",sans-serif;opacity:.95}.hm-prog .lv3 span{background:rgba(255,255,255,.14);border-radius:8px;padding:3px 8px}.hm-prog .lv3 b{display:inline;font:800 12px "Noto Sans SC",sans-serif;margin:0 2px 0 0}
 .hm-prog span{font:700 14px "Noto Sans SC",sans-serif}.hm-prog small{margin-left:6px;font-size:12px;opacity:.85}
 .hm-prog .pb{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}.hm-prog .pb i{display:block;height:100%;background:#fff}.hm-prog .pb.g i{background:#7de0a0}
 .hm-plan{display:flex;align-items:center;width:100%;border:0;border-radius:14px;background:var(--card);padding:10px 12px;margin-top:10px;text-align:left;font:700 13px 'Noto Sans SC',sans-serif;color:var(--ink)}.hm-plan span{margin-left:auto;color:var(--sub);font-size:18px}
@@ -155,7 +156,8 @@ function render(){
   ${(()=>{const P=window.VOCAB&&VOCAB.ready&&VOCAB.progress?VOCAB.progress():null;if(!P||!P.n)return '';const ps=Math.round(P.seen/P.n*1000)/10,pk=Math.round(P.ok/P.n*1000)/10;
     return `<button class="hm-prog" data-h="books"><div class="hd">📈 词库进度<small>全部 ${P.n} 词 · 点开看每个模块</small></div>
       <div class="two"><div><b>${ps}<i>%</i></b><span>已接触</span><small>${P.seen} 词</small><div class="pb"><i style="width:${ps}%"></i></div></div>
-      <div><b class="g">${pk}<i>%</i></b><span>自标熟词或进入长期复习</span><small>${P.ok} 词</small><div class="pb g"><i style="width:${pk}%"></i></div></div></div></button>`})()}
+      <div><b class="g">${pk}<i>%</i></b><span>熟（拼写词要拼对过）</span><small>${P.ok} 词</small><div class="pb g"><i style="width:${pk}%"></i></div></div></div>
+      ${P.by?`<div class="lv3">${[[3,'拼写'],[2,'听读'],[1,'看懂']].filter(([l])=>P.by[l].n).map(([l,nm])=>`<span><b>${nm}</b> 熟 ${P.by[l].ok}/${P.by[l].n} · ${Math.round(P.by[l].ok/P.by[l].n*100)}%</span>`).join('')}</div>`:''}</button>`})()}
   ${window.TPL&&TPL.ready?(()=>{const c=TPL.counts();return `<button class="hm-plan" data-h="tpl">🗣 背模板：${c.due?`待复习 ${c.due} 句 · `:''}今天还可新学 ${c.newLeft} 句 · 已背到 ${c.done}/${c.total}<span>›</span></button>`})():''}
   ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
   <button class="hm-plan" data-h="study">研习阁 · WE 论证与 SST 听力摘要<span>›</span></button>

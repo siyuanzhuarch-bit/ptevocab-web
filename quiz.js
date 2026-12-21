@@ -52,7 +52,7 @@ function synOf(w){if(!SYN){SYN={};(A.D.S||[]).forEach(g=>g[1].forEach(x=>{(SYN[x
 const refScope=()=>{const sc=S.cfg.scope||'';return sc.startsWith('book:')&&!!(window.VOCAB&&VOCAB.ready&&VOCAB.modules().some(x=>x.id===sc.slice(5)&&x.retired))};
 const retiredSet=()=>window.VOCAB&&VOCAB.ready&&VOCAB.retiredWords?VOCAB.retiredWords():new Set(A.LS.get('pte-retired',[]));
 function pool(){
-  const sc=S.cfg.scope;let ws;const RT=retiredSet(),live=w=>!RT.has(w);
+  const sc=S.cfg.scope;let ws;const RT=retiredSet(),live=w=>!RT.has(w)&&studied(w);
   if(sc==='ALL')ws=window.VOCAB&&VOCAB.ready&&VOCAB.allWords?VOCAB.allWords():Object.keys(A.D.W); // 3.1: 大杂烩 includes the modules
   else if(sc==='DUE'){const t=Date.now();ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].due<=t&&live(w))}
   else if(sc==='WRONG')ws=Object.keys(S.rec).filter(w=>(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&S.rec[w].x>0&&S.rec[w].b<3&&live(w));
@@ -63,7 +63,7 @@ function pool(){
   // 到期, 错词, 铭刻) with an empty list and only due reviews were left: new words stopped and the range ran dry.
   if(refScope())return ws.filter(w=>W(w)); // a reference book is browsed on its own: no reviews join, nothing is recorded
   // 2.7.4: words due for review join every range, so playing any range also clears today's reviews (no separate review trip)
-  if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&live(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w))))s.add(w)}ws=[...s]}
+  if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&live(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&studied(w))s.add(w)}ws=[...s]}
   // A self-rated word with a due formal card remains eligible for a sparse check.
   const now=Date.now(), allowKnown=Math.random()<0.04;
   const nk=ws.filter(w=>!A.known[w]||(allowKnown&&S.rec[w]&&S.rec[w].due<=now));
@@ -138,9 +138,13 @@ function newQuestion(){
   }
   const fc=focusFor(S.cfg.scope,w);
   // a collocation is learnt in its sentence: most of its questions are 搭配填空 whatever the mode
-  const share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
+  let share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
+  // 3.7.0: a 拼写 word gets more practice formats (spelling above all); a well-known 拼写 word that has not been spelt
+  // cleanly yet is asked to spell it
+  const V=window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB:null,LV=V?V.levelOf(w):2,needSpell=!!(V&&LV===3&&S.rec[w]&&(S.rec[w].b||0)>=4&&!V.spellOK(w)&&window.LEARN&&LEARN.supports(w).tiles);
+  if(S.cfg.mode==='mix'&&!isColl(w)){if(LV===3)share=Math.max(share,0.55);if(needSpell)share=0.85}
   if(window.LEARN&&Math.random()<share){
-    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:8,fib:3,form:3},avoid:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
+    const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:8,fib:3,form:3},only:needSpell?['tiles']:undefined,avoid:needSpell?[]:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
     if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
   const mode=S.cfg.mode==='listen'&&A.D.W[w]?'listen':'see'; // 听音 needs a recording: module / dictionary words are shown
@@ -573,5 +577,7 @@ function draw(){
 function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=>{S.rec=A.LS.get('pte-quiz-rec',{})});build();if(CilingStore.last){hist=[CilingStore.last.question];pos=0}window.addEventListener('pte-game-change',()=>{if(CilingStore.pending)queueMicrotask(finish)});$('qzOpen').onclick=open;
   window.addEventListener('ciling-rollback',()=>{load();hist.forEach(x=>{x.saving=false});const L=CilingStore.last;if(L){const i=hist.findIndex(v=>v.id===L.question.id);if(i>=0)hist[i]=L.question}if($('qz').classList.contains('open'))draw()})}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
-window.QUIZ={open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet();return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
+// 3.7.0: a word removed from every module (or only in hidden ones) is not reviewed or counted
+function studied(w){return !(window.VOCAB&&VOCAB.ready&&VOCAB.inStudy)||VOCAB.inStudy(w)}
+window.QUIZ={open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet();return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)&&studied(w)}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
 })();

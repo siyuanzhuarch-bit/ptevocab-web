@@ -45,7 +45,7 @@ function migrate(r){if(!r||r.s)return r;const b=r.b||0,c=r.c||0,x=r.x||0,n=c+x;
 // misses on the other pairs) counts as 吃力 (g 2) for stability and difficulty, but still moves through the steps.
 function grade(r,g,now,opts){const easy=!!(opts&&opts.easy)&&g>=3,gs=easy?2:g; // gs: the grade the formulas use
   const c=r?migrate(Object.assign({},r)):{st:'new',c:0,x:0,t:0,due:0,b:0,reps:0,lapses:0};const isNew=c.st==='new'||!c.reps;
-  const tgt=cfg().ret,due=c.due||0;
+  const tgt=(opts&&opts.ret)||cfg().ret,due=c.due||0;
   const formal=c.st==='new'||((c.st==='learn'||c.st==='relearn')?due<=now:due<dayEnd(now));
   if(g>1)c.c=(c.c||0)+1;else c.x=(c.x||0)+1;
   if(!formal&&g>1){c.pr=(c.pr||0)+1;c.prLast=now;c.t=now;return {card:c,isNew:false,formal:false}}
@@ -82,7 +82,8 @@ function save(v){A().LS.set('pte-plan',v)}
 // snapshot at the start of the study day (first use that day): words due today and words already seen.
 // It is kept when the goal changes, so the quota does not drift during the day.
 // words of the retired 38-essay book (3.3.1) are not reviewed any more, so they do not take today's review room
-function dueToday(rec){const end=dayEnd(),RT=new Set(A().LS.get('pte-retired',[]));let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end&&!RT.has(w))n++}return n}
+// 3.7.0: nor words removed from every module (VOCAB.inStudy)
+function dueToday(rec){const end=dayEnd(),RT=new Set(A().LS.get('pte-retired',[])),V=window.VOCAB&&VOCAB.ready&&VOCAB.inStudy?VOCAB:null;let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end&&!RT.has(w)&&(!V||V.inStudy(w)))n++}return n}
 function snap(v){if(v.day.due0==null||v.day.seen0==null){const rec=recs();if(v.day.due0==null)v.day.due0=dueToday(rec);if(v.day.seen0==null)v.day.seen0=Object.keys(rec).filter(w=>rec[w]&&rec[w].st!=='new'&&!v.day.nw[w]).length;save(v)}return v}
 function quota(v){v=snap(v||state());
   const g=v.cfg.goal,hi=Math.round(g*0.4);
@@ -132,7 +133,10 @@ function study(w,isNew,complete){const v=state();let dirty=false;
   settle(v,dirty)}
 function tick(){try{CilingStore.atomic(()=>settle(state()))}catch(e){}}
 // one review from anywhere: updates the card in the shared record and counts the word for today
-function review(rec,w,g,now,opts){const res=grade(rec[w],g,now||NOW(),opts);rec[w]=res.card;study(w,res.isNew,g>1&&res.card.st==='review');return res}
+// 3.7.0: the retention a word is scheduled for follows its requirement level (VOCAB.levelOf): 拼写 +5 points over the
+// plan's setting (95 % by default, so it comes back sooner), 听读 the setting, 看懂 −5 points (85 %, longer gaps)
+function retFor(w){const b=cfg().ret,V=window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB:null;if(!V)return b;const l=V.levelOf(w);return l===3?Math.min(0.97,b+0.05):l===1?Math.max(0.75,b-0.05):b}
+function review(rec,w,g,now,opts){opts=Object.assign({ret:retFor(w)},opts||{});const res=grade(rec[w],g,now||NOW(),opts);rec[w]=res.card;study(w,res.isNew,g>1&&res.card.st==='review');return res}
 // review from the game side (expedition questions, drills, chests). Must run inside the caller's transaction so the
 // question's first answer, the dimension record and this review commit together; errors propagate to the caller.
 function reviewWord(w,g,opts){return CilingStore.atomic(()=>{const rec=recs();const res=review(rec,w,g,undefined,opts);A().LS.set('pte-quiz-rec',rec);
@@ -156,6 +160,7 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
     <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
     <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
     <h4>未来 7 天要复习的词</h4><div class="pl-fc">${fc.map((n,i)=>`<div><span style="height:${Math.round(n/mx*48)+2}px"></span><b>${n}</b><small>${i===0?'今天':i===1?'明天':'+'+i}</small></div>`).join('')}</div>
+    <p class="pl-sub">按模块要求分三档：拼写词按 ${Math.round(Math.min(0.97,v.cfg.ret+0.05)*100)}% 安排复习、优先出、要拼对才算熟；听读词按 ${Math.round(v.cfg.ret*100)}%；看懂词按 ${Math.round(Math.max(0.75,v.cfg.ret-0.05)*100)}%、排在最后。要求在 单词表 › 模块 里改。</p>
     <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，最低为 0，最高为目标的 40%。到期数占满目标时暂停自动新增，仍可手动加 10 个。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错或需要提示时会更早回来。选择题的速度不决定记忆等级。</p></div>`;
   document.body.appendChild(m);
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}
@@ -185,6 +190,6 @@ const css=document.createElement('style');css.textContent=`
 @keyframes plPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}`;
 document.head.appendChild(css);
 
-window.PLAN={grade,review,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
+window.PLAN={grade,review,retFor,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
   _fsrs:{W,ret,ivlDays,S0,D0,sRecall,sForget}};
 })();

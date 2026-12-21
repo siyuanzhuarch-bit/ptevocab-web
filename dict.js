@@ -174,6 +174,17 @@ function onClick(e){const t=e.target;
 }
 function openRoot(k){if(!isOpen())open('',target);go({root:k})}
 function init(){A=window.PTE;build()}
-window.DICT={open,close,search,get,dataOf,load,loadAll,roots,openRoot,get ready(){return !!A}};
+// 3.7.0: the dictionary word for a form met in a phrase (transforms → transform, drawn → draw): the entry itself (its
+// lemma when the entry is an inflected form), else common endings removed
+async function lemma(w){w=String(w||'').trim();if(!w)return null;const c=letterOf(w);await load(c).catch(()=>{});
+  const pick=x=>{const e=get(x);if(!e)return null;return e.forms&&e.forms.startsWith('0:')?e.forms.slice(2).split('/')[0]:e.w};
+  const l=w.toLowerCase();let r=pick(l);if(r)return r;
+  for(const [re,rep] of [[/ies$/,'y'],[/es$/,''],[/s$/,''],[/ied$/,'y'],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']]){const x=l.replace(re,rep);if(x!==l&&x.length>2&&(r=pick(x)))return r}
+  return null}
+// a short card for a word: first meaning line and the roots (from the lemma when the form has none)
+async function brief(w){const k=await lemma(w);if(!k)return null;await load(letterOf(k)).catch(()=>{});const e=get(k);if(!e)return null;
+  const cn=String(e.cn||'').split('\n')[0].replace(/^[a-z]+\.\s*/,'').split(/[,，;；]/).slice(0,3).join('，');
+  return{w:e.w,cn,rt:e.rt||null}}
+window.DICT={open,close,search,get,dataOf,load,loadAll,roots,openRoot,lemma,brief,get ready(){return !!A}};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();
