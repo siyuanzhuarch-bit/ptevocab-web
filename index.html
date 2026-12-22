@@ -243,7 +243,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.9.1';</script>
+<script>window.APP_VER='3.9.2';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -407,7 +407,10 @@ function tts(text,t){if(VP.ok()&&String(text||'').trim())return (async()=>{const
 // 3.9.1: the app tells whether its system voice can read this language; when it cannot, report failure at once
 function sysCan(text){try{if(!window.PTEApp||!PTEApp.ttsState)return true;const st=JSON.parse(PTEApp.ttsState());return (/[\u4e00-\u9fff]/.test(String(text))?st.zh:st.en)>=0}catch(e){return true}}
 function ttsSys(text,t){return new Promise(res=>{
- if(window.PTEApp&&PTEApp.tts){if(!sysCan(text))return res(false);try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
+ if(window.PTEApp&&PTEApp.tts){if(!sysCan(text))return res(false);try{PTEApp.tts(String(text))}catch(e){return res(false)}
+  // 3.9.2: wait for the app to say the voice finished (__ttsDone); the timer is only a safety net, long enough for the text
+  let done=false;const fin=v=>{if(done)return;done=true;clearTimeout(id);window.__ttsDone=null;res(v)};
+  const id=setTimeout(()=>fin(t===tok),Math.min(30000,2500+String(text).length*120));window.__ttsDone=ok=>fin(!!ok&&t===tok);stops.push(()=>fin(false));return}
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
 // 离线语音包: download, choose a voice (with a sample), make the clips for every word book
