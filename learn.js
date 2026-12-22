@@ -259,6 +259,7 @@ const CSS=`
 .lq-row button{height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Noto Sans SC",sans-serif}
 .lq-row button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .lq-row button:disabled{opacity:.4}
+.lq-cw .vb-say{float:right;margin:-2px -2px 0 8px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.05);font-size:15px}.lq-cw .vb-say.playing{background:#ffe2b8}
 .lq-hw{display:block;font:normal 500 12px/1.4 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px}
 .lq-tr{display:block;font:500 12px/1.3 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px;opacity:.9}
 .lq-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
@@ -309,7 +310,7 @@ function render(box,q,st,opts){
     return `<div class="lq-cols">${q.pairs.map((p,pi)=>{const [w,t,k]=p,fx=k&&fxOf(k),e2=W(w)||[],own=String(e2[8]||'').replace(/\*/g,''),
       ok2=!fx&&own&&new RegExp('\\b'+re(w)+'\\w*\\s+(\\w+\\s+){0,2}'+re(first(t)),'i').test(own),s2=fx?fx[0].s:ok2?own:'',z=fx?fx[0].zh:ok2?e2[9]||'':'';
       const hw=headOf(w),hm=hw?short(hw):'';
-      return `<button class="lq-cw" data-cp="${pi}"><b>${esc(w)} ${esc(t)}</b> <span>${esc(colZh(p))}</span>${hw?`<em class="lq-hw">${esc(hw)}：${esc(hm)}</em>`:`<em class="lq-hw" data-hw="${esc(w)}"></em>`}${s2?`<small>${esc(s2)}${z?'<br>'+esc(z):''}</small>`:''}</button>`}).join('')}</div>`}
+      return `<button class="lq-cw" data-cp="${pi}"><span class="vb-say" data-cs="${pi}" title="读">🔊</span><b>${esc(w)} ${esc(t)}</b> <span>${esc(colZh(p))}</span>${hw?`<em class="lq-hw">${esc(hw)}：${esc(hm)}</em>`:`<em class="lq-hw" data-hw="${esc(w)}"></em>`}${s2?`<small>${esc(s2)}${z?'<br>'+esc(z):''}</small>`:''}</button>`}).join('')}</div>`}
   function czAfter(q){const x=(fxOf(q.w)||[])[q.xi];if(!x)return'';const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=esc(s.slice(at,a))+'<b>'+esc(s.slice(a,b))+'</b>';at=b}
     return `<div style="margin-top:6px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink)" class="lq-cz">${out+esc(s.slice(at))}</div><div style="color:var(--sub);font-size:13px">${esc(x.zh||'')}</div>`}
   function showAfter(){
@@ -399,7 +400,8 @@ function render(box,q,st,opts){
         if(b&&el.isConnected)el.textContent=b.w+'：'+b.cn+(b.rt&&Array.isArray(b.rt)?'　'+b.rt.map(x=>x[0]+'（'+x[1]+'）').join(' + '):'')})};
     draw();
     body.onclick=ev=>{const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
-      if(st.done){const cw=ev.target.closest('[data-cp]');const p=cw?q.pairs[+cw.dataset.cp]:l?q.pairs[+l.dataset.l]:r?q.pairs.find(p=>p[1]===rl()[+r.dataset.r]):null;if(p)openPair(p);return}
+      if(st.done){const cs=ev.target.closest('[data-cs]');if(cs){const p=q.pairs[+cs.dataset.cs];A.sayOnce('snd',p[2]||(p[0]+' '+p[1]),cs);return}
+        const cw=ev.target.closest('[data-cp]');const p=cw?q.pairs[+cw.dataset.cp]:l?q.pairs[+l.dataset.l]:r?q.pairs.find(p=>p[1]===rl()[+r.dataset.r]):null;if(p)openPair(p);return}
       if(l){const i=+l.dataset.l;if(matched.includes(i))return;sel=i;bad=-1;draw();return}
       if(!r)return;if(sel===null){A.toast&&A.toast('先点左边的词',1200);return}
       const ri=+r.dataset.r,right=q.right[ri],owner=q.pairs.findIndex(p=>p[1]===right);if(matched.includes(owner))return;

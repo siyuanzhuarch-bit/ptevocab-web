@@ -385,6 +385,7 @@ const CSS=`
 .vbk .nm{font:700 16px "Noto Sans SC",sans-serif;display:flex;align-items:center;gap:8px}
 .vbk .sub{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
 .vbk .bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.vbk .bar i{display:block;height:100%;background:var(--green,#2f9e47)}
+.vb-say{float:right;margin:-2px -2px 0 8px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.05);font-size:15px}.vb-say.playing{background:#ffe2b8}
 .vb-parts{display:grid;gap:6px;margin:4px 0 8px}.vb-part{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;color:var(--ink);font:500 14px/1.4 "Noto Sans SC",sans-serif}.vb-part b{font-family:Inter,sans-serif}.vb-part small{color:var(--sub)}.vb-part i{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}
 .vbk .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.vbk .row .ib{height:38px}
 .vb-ta{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box}
@@ -554,9 +555,9 @@ async function fillParts(box,w){const e=entry(w);if(!box||!e||!/\s/.test(e[0]))r
   for(const x of String(e[0]).split(/\s+/)){const t=x.replace(/[^A-Za-z'-]/g,'');if(!t||PART_SKIP.has(t.toLowerCase()))continue;
     const hw=headWord(t);
     if(hw){if(seen.has(hw))continue;seen.add(hw);const d=A.D.W[hw],memo=[d[4],d[5]].filter(Boolean).join('　');
-      rows.push(`<button class="vb-part" data-open="${A.esc(hw)}"><b>${A.esc(hw)}</b>${t.toLowerCase()!==hw.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(String(d[2]||'').split(/[；;]/)[0])}</span>${memo?`<i>${A.esc(memo)}</i>`:''}</button>`);continue}
+      rows.push(`<button class="vb-part" data-open="${A.esc(hw)}"><span class="vb-say" data-sayw="${A.esc(hw)}" title="读">🔊</span><b>${A.esc(hw)}</b>${t.toLowerCase()!==hw.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(String(d[2]||'').split(/[；;]/)[0])}</span>${memo?`<i>${A.esc(memo)}</i>`:''}</button>`);continue}
     const b=window.DICT&&DICT.brief?await DICT.brief(t).catch(()=>null):null;if(!b||seen.has(b.w))continue;seen.add(b.w);
-    rows.push(`<button class="vb-part" data-dict="${A.esc(b.w)}"><b>${A.esc(b.w)}</b>${t.toLowerCase()!==b.w.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(b.cn)}</span>${b.rt?`<i>词根：${A.esc(rtText2(b.rt))}</i>`:''}</button>`)}
+    rows.push(`<button class="vb-part" data-dict="${A.esc(b.w)}"><span class="vb-say" data-sayw="${A.esc(b.w)}" title="读">🔊</span><b>${A.esc(b.w)}</b>${t.toLowerCase()!==b.w.toLowerCase()?` <small>(${A.esc(t)})</small>`:''} <span>${A.esc(b.cn)}</span>${b.rt?`<i>词根：${A.esc(rtText2(b.rt))}</i>`:''}</button>`)}
   if(rows.length&&box.isConnected)box.innerHTML=`<div class="sec"><h3>组成词</h3><span class="m">点开看完整词条、词根和记法</span></div><div class="vb-parts">${rows.join('')}</div>`}
 function showEntry(w){const e=entry(w);if(!e)return;lookup(w,'detail');
   const RG=window.READGATE,gate=RG&&RG.w===w,rt=e[12]&&e[12].rt||e[4];
@@ -566,7 +567,8 @@ function showEntry(w){const e=entry(w);if(!e)return;lookup(w,'detail');
     <div class="sec"><h3>所在模块</h3><span class="m">点一下加入或移出</span></div>${modChips(w)}${profileHtml(w)}
     <div style="text-align:center;display:flex;gap:8px;justify-content:center"><button class="ib" data-dictw>在词典里看</button><button class="ib" data-x>关闭</button></div></div>`;
   fillParts(m.querySelector('[data-parts]'),w);
-  m.addEventListener('click',ev=>{const po=ev.target.closest('[data-open]');if(po){m.remove();(A.openWordSay||A.openWord)(po.dataset.open,true);return}
+  m.addEventListener('click',ev=>{const sw=ev.target.closest('[data-sayw]');if(sw){A.sayOnce('snd',sw.dataset.sayw,sw);return}
+    const po=ev.target.closest('[data-open]');if(po){m.remove();(A.openWordSay||A.openWord)(po.dataset.open,true);return}
     const pd=ev.target.closest('[data-dict]');if(pd&&window.DICT){m.remove();DICT.open(pd.dataset.dict,'',true);return}
     if(ev.target===m||ev.target.closest('[data-x]'))m.remove();else if(ev.target.closest('[data-tts]'))A.sayOnce('snd',w,ev.target.closest('[data-tts]'));else if(ev.target.closest('[data-dictw]')&&window.DICT){m.remove();DICT.open(w,'',true)}});document.body.appendChild(m);
   if(gate){const rb=m.querySelector('[data-rg]');let left=Math.ceil(RG.ms/1000);

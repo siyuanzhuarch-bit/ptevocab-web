@@ -243,7 +243,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.9.0';</script>
+<script>window.APP_VER='3.9.1';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -404,8 +404,10 @@ function stopAll(){tok++;try{if(window.speechSynthesis)speechSynthesis.cancel();
 const hashStr=x=>{let h=0;for(const c of String(x))h=(h*31+c.codePointAt(0))|0;return (h>>>0).toString(36)};
 function tts(text,t){if(VP.ok()&&String(text||'').trim())return (async()=>{const u=await vpMake('tts','t'+hashStr(text)+String(text).length,String(text));if(t!==tok)return false;
   if(u){try{await playUrl(u,1,t);return t===tok}catch(e){}}return ttsSys(text,t)})();return ttsSys(text,t)}
+// 3.9.1: the app tells whether its system voice can read this language; when it cannot, report failure at once
+function sysCan(text){try{if(!window.PTEApp||!PTEApp.ttsState)return true;const st=JSON.parse(PTEApp.ttsState());return (/[\u4e00-\u9fff]/.test(String(text))?st.zh:st.en)>=0}catch(e){return true}}
 function ttsSys(text,t){return new Promise(res=>{
- if(window.PTEApp&&PTEApp.tts){try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
+ if(window.PTEApp&&PTEApp.tts){if(!sysCan(text))return res(false);try{PTEApp.tts(String(text))}catch(e){return res(false)}const id=setTimeout(()=>res(t===tok),Math.min(3000,700+String(text).length*90));stops.push(()=>{clearTimeout(id);res(false)});return}
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
 // 离线语音包: download, choose a voice (with a sample), make the clips for every word book
@@ -472,8 +474,19 @@ async function sayOnce0(kind,w,btn){
  try{u=await urlFor(kind,w);if(u)ok=await playUrl(u,1,t)}catch(e){}
  if(!u&&kind==='snd'&&t===tok&&!D.W[w]&&!LISTEN.items[w])ok=await tts(textFor('snd',w)||w,t);
  if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}
+ // 3.9.1: a tap that produced no sound says why instead of staying silent
+ if(btn&&t===tok&&ok!==true)noVoice();
  return ok===true&&t===tok;
 }
+// nothing could read it: no recording, no voice pack on this device (or it failed), no usable system voice
+let noVoiceAt=0;
+function noVoice(){if(Date.now()-noVoiceAt<8000)return;noVoiceAt=Date.now();
+  if(VP.ok()){toast('读音没生成出来'+(VP.info.err?'：'+VP.info.err:'，等几秒再点一次（语音包第一次读要先启动）'),4500);return}
+  if(!(window.PTEApp&&PTEApp.vpInfo)){toast('这条没有内置录音，网页版读不了，请在 App 里听',4000);return}
+  let m=document.getElementById('nvTip');if(m)m.remove();m=document.createElement('div');m.id='nvTip';
+  m.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9500;background:#2b2440;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:500 14px/1.5 "Noto Sans SC",sans-serif';
+  m.innerHTML='这条没有内置录音，这台设备也没装离线语音包，系统语音又读不了。装上语音包后，所有词、词组和句子都能读。<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="ib" data-nv="x">以后再说</button><button class="ib pri" data-nv="go">去下载语音包</button></div>';
+  m.onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;m.remove();if(b.dataset.nv==='go')openVoice()};document.body.appendChild(m);setTimeout(()=>{if(m.isConnected)m.remove()},15000)}
 // true only when the recording played to its end in the foreground (no error, not interrupted, page stayed visible)
 async function sayFull(kind,w,btn){let hidden=false;const f=()=>{if(document.visibilityState!=='visible')hidden=true};document.addEventListener('visibilitychange',f);
  try{const ok=await sayOnce(kind,w,btn);return ok&&!hidden}finally{document.removeEventListener('visibilitychange',f)}}
