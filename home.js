@@ -160,7 +160,8 @@ function render(){
       ${P.by?`<div class="lv3">${[[3,'拼写'],[2,'听读'],[1,'看懂']].filter(([l])=>P.by[l].n).map(([l,nm])=>`<span><b>${nm}</b> 熟 ${P.by[l].ok}/${P.by[l].n} · ${Math.round(P.by[l].ok/P.by[l].n*100)}%</span>`).join('')}</div>`:''}</button>`})()}
   ${window.TPL&&TPL.ready?(()=>{const c=TPL.counts();return `<button class="hm-plan" data-h="tpl">🗣 背模板：${c.due?`待复习 ${c.due} 句 · `:''}今天还可新学 ${c.newLeft} 句 · 已背到 ${c.done}/${c.total}<span>›</span></button>`})():''}
   ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
-  <button class="hm-plan" data-h="study">研习阁 · WE 论证与 SST 听力摘要<span>›</span></button>
+  ${(()=>{const S=window.StudyHall&&StudyHall.summary?StudyHall.summary():null,p=(a,b)=>Math.round(a/b*1000)/10,row=(n,s)=>s?`<div style="display:block">${n}　已接触 <b>${p(s.seen,s.n)}%</b> · 已熟 <b>${p(s.known,s.n)}%</b>${s.due?` · 到期 ${s.due}`:''}</div>`:'';
+    return `<button class="hm-plan" data-h="study"><div>研习阁 · 背 SST 和 WE${S?`<small style="display:block;font-weight:500;line-height:1.6">${row('SST',S.SST)}${row('WE',S.WE)}</small>`:''}</div><span>›</span></button>`})()}
   <button class="hm-plan" data-h="check">能力自测 · 单词听写与新语境填空<span>›</span></button>
   <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
   ${window.PTEApp&&PTEApp.vpInfo?`<button class="hm-plan" data-h="voice">🔊 离线语音包：${(()=>{try{const i=JSON.parse(PTEApp.vpInfo());return i.installed?'已安装 · 新词书自动配音':'下载后，新词书和词典都能离线朗读'}catch(e){return ''}})()}<span>›</span></button>`:''}
@@ -223,6 +224,8 @@ function init(){
   const hb=document.createElement('button');hb.className='hb hm-btn';hb.id='hmOpen';hb.textContent='🏠';hb.setAttribute('aria-label','主页');
   const hbs=document.querySelector('header .hbs');if(hbs)hbs.insertBefore(hb,hbs.firstChild);
   hb.onclick=()=>{if(history.state&&history.state.sh==='list'){try{history.back();return}catch(e){}}show()};
+  // both boards' progress on the 研习阁 button: the materials load once, then after each visit
+  const hall=()=>{if($('home')&&!$('home').hidden)render()};if(window.StudyHall&&StudyHall.load)StudyHall.load().then(hall).catch(()=>{});window.addEventListener('study-close',hall);
   window.addEventListener('popstate',e=>{const s=e.state||{};if(!s.sh){if($('home').hidden)show();else render()}});
   for(const ev of ['pte-game-change','pte-answer','vocab-ready','vocab-mods','tpl-change'])window.addEventListener(ev,()=>setTimeout(render,50));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});

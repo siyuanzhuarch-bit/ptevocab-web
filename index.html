@@ -243,7 +243,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.7.0';</script>
+<script>window.APP_VER='3.8.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -443,14 +443,14 @@ async function voiceClick(e){const m=document.getElementById('vpSheet');if(e.tar
   else if(a==='try'){const sid=+b.dataset.sid,zh=b.dataset.lang==='zh';stopAll();const t=tok;unlock();b.textContent='合成中…';
     const u=await vpMake('pv','pv-'+sid,zh?VOICE_ZH:VOICE_EN,sid);b.textContent='▶ 试听';if(u&&t===tok)playUrl(u,1,t).catch(()=>{})}
   VP.refresh();drawVoice()}
-// a study item (template sentence, SST lecture, WE family): its text in both languages, with its recordings
+// a study item (template sentence, SST lecture, WE family, WE topic): its text in both languages, with its recordings
 function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';
   m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
   m.innerHTML=`<div style="background:var(--card,#fff);width:100%;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))">
    <div style="font:800 17px/1.35 Inter,sans-serif;margin-bottom:8px">${esc(it[0])}</div>
    <div style="font:500 15.5px/1.6 Inter,sans-serif;white-space:pre-line">${esc(it[2]||it[1])}</div>
    <div style="font-size:14px;color:var(--sub);white-space:pre-line;margin-top:8px">${esc(it[3]||'')}</div>
-   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button>${String(w).startsWith('1sst-')&&LISTEN.items[w][2].includes('\n\n')?'<button class="ib" data-k="ssnd">▶ 范文</button>':''}<button class="ib" data-x style="margin-left:auto">关闭</button></div></div>`;
+   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button>${/^(1sst|\dwe)-/.test(w)&&LISTEN.items[w][2].includes('\n\n')?'<button class="ib" data-k="ssnd">▶ 范文</button>':''}<button class="ib" data-x style="margin-left:auto">关闭</button></div></div>`;
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}const b=e.target.closest('[data-k]');if(b)sayOnce(b.dataset.k,w,b)};document.body.appendChild(m)}
 // several recordings one after another (a whole template); falls back to the system voice for any that is missing
 // one recording by key, or the system voice reading the text when there is no recording
@@ -778,7 +778,7 @@ setInterval(()=>{if(P.sleepAt)setBar()},30000);
 function segHtml(name,items,val){return `<div class="seg" data-k="${name}">${items.map(([v,l,s])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function openSettings(){
  $('psBody').innerHTML=`<h4>播放范围</h4>${segHtml('scope',SCOPES,P.scope)}
- ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的完整译文；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。</p>`:''}
+ ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的完整译文；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。WE 37 题：英文是立场和两条因果链，中文照着读一遍，选“英 + 中 + 例句”会接着读整篇范文。</p>`:''}
  <h4>循环方式</h4>${segHtml('order',ORDERS,P.order)}
  <h4>播放内容</h4>${segHtml('content',CONTENT,P.content)}
  <h4>每个单词整组播放几遍</h4><p class="hint" style="margin:-4px 2px 8px">按上面选的内容整组重复，例如“英 + 中 + 英”选 ×3，就是英中英连播三轮</p>${segHtml('rep',REPS.map(r=>[r,'×'+r]),P.rep)}
@@ -1071,7 +1071,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(canSay(w)&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,listenKey:end=>Object.keys(LISTEN.items).find(k=>k.endsWith(end))||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{
