@@ -471,7 +471,9 @@ async function sayOnce0(kind,w,btn){
  stopAll();const t=tok;unlock();
  if(btn){btn.classList.add('playing');btnOn=btn}
  let ok=false,u=null;
- try{u=await urlFor(kind,w);if(u)ok=await playUrl(u,1,t)}catch(e){}
+ // 3.9.1: a clip the voice pack still has to make takes a few seconds the first time: say so instead of seeming silent
+ const slow=btn?setTimeout(()=>{if(t===tok&&VP.ok())toast('第一次读这条，正在生成读音…',2500)},1500):0;
+ try{u=await urlFor(kind,w);clearTimeout(slow);if(u)ok=await playUrl(u,1,t)}catch(e){clearTimeout(slow)}
  if(!u&&kind==='snd'&&t===tok&&!D.W[w]&&!LISTEN.items[w])ok=await tts(textFor('snd',w)||w,t);
  if(btn&&t===tok){btn.classList.remove('playing');btnOn=null}
  // 3.9.1: a tap that produced no sound says why instead of staying silent
