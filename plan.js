@@ -83,7 +83,10 @@ function save(v){A().LS.set('pte-plan',v)}
 // It is kept when the goal changes, so the quota does not drift during the day.
 // words of the retired 38-essay book (3.3.1) are not reviewed any more, so they do not take today's review room
 // 3.7.0: nor words removed from every module (VOCAB.inStudy)
-function dueToday(rec){const end=dayEnd(),RT=new Set(A().LS.get('pte-retired',[])),V=window.VOCAB&&VOCAB.ready&&VOCAB.inStudy?VOCAB:null;let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end&&!RT.has(w)&&(!V||V.inStudy(w)))n++}return n}
+// 3.9.3: a word the quiz will actually ask — not retired, still in a module, not marked 熟 — is all that counts as due
+// (现在到期 used to count words the quiz skips, so it showed 2 due while the quiz said everything was done)
+function liveFn(){const RT=new Set(A().LS.get('pte-retired',[])),V=window.VOCAB&&VOCAB.ready&&VOCAB.inStudy?VOCAB:null,K=A().known||{};return w=>!RT.has(w)&&(!V||V.inStudy(w))&&!K[w]}
+function dueToday(rec){const end=dayEnd(),live=liveFn();let n=0;for(const w in rec){const r=rec[w];if(r&&(r.st?r.st!=='new':true)&&(r.due||0)<end&&live(w))n++}return n}
 function snap(v){if(v.day.due0==null||v.day.seen0==null){const rec=recs();if(v.day.due0==null)v.day.due0=dueToday(rec);if(v.day.seen0==null)v.day.seen0=Object.keys(rec).filter(w=>rec[w]&&rec[w].st!=='new'&&!v.day.nw[w]).length;save(v)}return v}
 function quota(v){v=snap(v||state());
   const g=v.cfg.goal,hi=Math.round(g*0.4);
@@ -92,14 +95,18 @@ function newLeft(){const v=state();return Math.max(0,quota(v)-Object.keys(v.day.
 // 3.5.5: words still missing to reach today's goal once the new-word quota and today's reviews are done, and whether a
 // word already counts for today. The quiz fills that gap with seen words due soonest (see VOCAB.schedule).
 // (words already started count here too: they finish through their steps, so the gap is filled with others)
-function fillLeft(){const v=state();return Math.max(0,target(v)-Object.keys(v.day.w).length)}
+// 3.9.3: measured against words completed, not words started: words still in their steps need up to 30 minutes, and
+// waiting for them used to end the quiz short of the goal (281 done + 24 in steps ≥ 300, so nothing was offered).
+// The filler words complete at once; the ones in steps still come back and count, so the day may end a little over.
+function fillLeft(){const v=state();return Math.max(0,target(v)-done(v))}
+function completedToday(w){return !!state().day.ok[w]}
 function countedToday(w){return !!state().day.w[w]}
 // what can actually be done today: every seen word can be practised plus today's new-word quota. A brand-new profile
 // with goal 80 can reach 32 (the quota); the goal for today is the smaller of the two, shown in the plan.
 function target(v){v=snap(v||state());return Math.max(1,Math.min(v.cfg.goal,(v.day.seen0||0)+quota(v)))}
 const streakNow=v=>(v.streak.last===v.day.d||v.streak.last===dayKey(NOW()-DAY))?v.streak.n:0;
-function todayInfo(){const v=state(),rec=recs(),now=NOW();let due=0,learn=0;
-  for(const w in rec){const r=rec[w];if(!r||(r.st&&r.st==='new'))continue;if((r.due||0)<=now)(r.st==='learn'||r.st==='relearn'?learn++:due++)}
+function todayInfo(){const v=state(),rec=recs(),now=NOW(),live=liveFn();let due=0,learn=0;
+  for(const w in rec){const r=rec[w];if(!r||(r.st&&r.st==='new')||!live(w))continue;if((r.due||0)<=now)(r.st==='learn'||r.st==='relearn'?learn++:due++)}
   const n=done(v),started=Object.keys(v.day.w).length,nw=Object.keys(v.day.nw).length,q=Math.max(nw,quota(v)),tg=target(v);
   return {goal:v.cfg.goal,target:tg,ret:v.cfg.ret,n,started,going:Math.max(0,started-n),nw,quota:q,due,learn,reached:!!v.day.reached,streak:streakNow(v),doneAll:n>=tg,
     rewardPending:!!v.owed[v.day.d],receipt:v.paid[v.day.d]||null,owedDays:Object.keys(v.owed)}}
@@ -190,6 +197,6 @@ const css=document.createElement('style');css.textContent=`
 @keyframes plPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}`;
 document.head.appendChild(css);
 
-window.PLAN={grade,review,retFor,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
+window.PLAN={grade,review,retFor,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,completedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
   _fsrs:{W,ret,ivlDays,S0,D0,sRecall,sForget}};
 })();

@@ -152,7 +152,12 @@ function schedule(pool,recent,rec,t,opts){
       if(F.length){F.sort((a,b)=>(rec[a].due||0)-(rec[b].due||0));LAST_FILL=true;sinceSpot++;STEPRUN=0;return F[0]}}
     if(!opts.practice)return null;
     // early practice only ever offers words already seen; new words wait for the quota (or 再学 10 个)
-    const Q=rest.filter(w=>!isNew(w));const pick=Q.length?Q:pool.filter(w=>!isNew(w));if(!pick.length)return null;
+    // 3.9.3: not words in their learning steps (they come back on time by themselves, and answering them early changes
+    // nothing — practice used to cycle through the same four in-progress words with the day's count standing still);
+    // words not yet completed today first, so each right answer also counts for the goal
+    const stepping=w=>rec[w]&&(rec[w].st==='learn'||rec[w].st==='relearn');
+    const Q=rest.filter(w=>!isNew(w)&&!stepping(w));const open=P&&P.completedToday?Q.filter(w=>!P.completedToday(w)):Q;
+    const pick=open.length?open:Q.length?Q:pool.filter(w=>!isNew(w));if(!pick.length)return null;
     const g=w=>rec[w]||{b:0,due:0};pick.sort((a,b)=>g(a).due-g(b).due);LAST_PRACTICE=!!pick[0];return pick[0]||null}
   if(L.length&&!(STEPRUN>=1&&(R.length||N.length))){L.sort((a,b)=>rec[a].due-rec[b].due);STEPRUN++;return L[0]}
   // inscribed words (FOCUS) and words with several misses go first among the reviews
