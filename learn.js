@@ -252,6 +252,8 @@ const CSS=`
 .lq-tiles button.used{visibility:hidden}
 .lq-slots.lq-ok button{border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots.lq-bad button{border-color:#e0574a;color:#8a2a20;background:#fde2e0}
 .lq-slots.shake{animation:lqShake .35s}
+.lq-slots button.ok{border-style:solid;border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots button.x{border-style:solid;border-color:#e0574a;color:#b3261e;background:#fde2e0;text-decoration:line-through}
+.lq-mine{font:800 18px Inter,sans-serif;color:var(--ink);letter-spacing:.5px}.lq-mine i{font-style:normal;color:#b3261e;text-decoration:underline wavy #e0574a}
 .lq-slots button.fx{border:none;background:none;color:var(--ink);width:auto;min-width:16px;padding:0 1px;margin:2px 0}
 .lq-slots button[data-s]{border-color:#9a5fd6;touch-action:none}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
@@ -348,8 +350,15 @@ function render(box,q,st,opts){
     const draw=()=>{
       // spelled right: show the whole word as plain text, no letter boxes
       if(st.done&&st.ok){body.innerHTML=`<div class="lq-full">${esc(q.w)}</div>`;return}
-      body.innerHTML=`<div class="lq-slots${st.done?(st.ok?' lq-ok':' lq-bad'):''}">${Array.from({length:N},(_,i)=>{const j=blank.indexOf(i);return j<0?`<button class="fx" disabled>${esc(word[i])}</button>`:`<button data-s="${j}" class="${fill[j]!==undefined?'f':''}">${esc(letterAt(i))}</button>`}).join('')}</div>
-       ${st.done?(st.ok?'':`<div class="lq-z" style="margin-top:6px">正确拼写：<b style="font:800 18px Inter;color:var(--blue)">${esc(q.w)}</b></div>`):`<div class="lq-tiles">${q.tiles.map(t=>`<button data-t="${t.id}" class="${fill.includes(t.id)?'used':''}">${esc(t.c)}</button>`).join('')}</div>
+      // 3.9.4: after a wrong spelling the letters you put in stay in the boxes, each wrong one marked red, with the right
+      // spelling underneath (they used to disappear, so there was nothing to compare). In 一直答到对 mode they stay too, so
+      // you fix the red ones instead of starting over.
+      const mark=st.done&&!st.ok||(st.wrongAt&&st.wrongAt===fill.join(','));
+      const cls=(i,j)=>{const c=letterAt(i);return (fill[j]!==undefined?'f':'')+(mark&&c?(c===word[i]?' ok':' x'):'')};
+      const typed=st.done?(!st.ok&&st.typed||''):st.lastTry||'';
+      body.innerHTML=`<div class="lq-slots${st.done?(st.ok?' lq-ok':' lq-cmp'):''}">${Array.from({length:N},(_,i)=>{const j=blank.indexOf(i);return j<0?`<button class="fx" disabled>${esc(word[i])}</button>`:`<button data-s="${j}" class="${cls(i,j)}">${esc(letterAt(i))}</button>`}).join('')}</div>
+       ${typed?`<div class="lq-z" style="margin-top:6px">${st.done?'你拼的':'上一次拼的'}：<b class="lq-mine">${[...typed].map((c,i)=>c===word[i]?esc(c):`<i>${esc(c)}</i>`).join('')}</b></div>`:''}
+       ${st.done?(st.ok?'':`<div class="lq-z" style="margin-top:4px">正确拼写：<b style="font:800 18px Inter;color:var(--blue)">${esc(q.w)}</b></div>`):`<div class="lq-tiles">${q.tiles.map(t=>`<button data-t="${t.id}" class="${fill.includes(t.id)?'used':''}">${esc(t.c)}</button>`).join('')}</div>
        <div class="lq-z">点字母填进空格；按住已填的字母可以拖到别的空格换位，轻点撤回</div>
        <div class="lq-row"><button data-clear>清空</button>${opts.untilRight&&(st.tries||0)>=2?'<button data-hint>提示一个字母</button>':''}<button class="pri" data-ok ${full()?'':'disabled'}>确认</button></div>
        ${q.hint&&(st.tries||0)>=1?`<div class="lq-z">${esc(q.hint)}</div>`:''}`}`;
@@ -362,8 +371,8 @@ function render(box,q,st,opts){
       const tile=q.tiles.find(x=>x.c===need&&!fill.includes(x.id))||q.tiles.find(x=>x.c===need&&!rightAt(fill.indexOf(x.id)));if(!tile)return;
       const old=fill.indexOf(tile.id);if(old>=0)fill[old]=undefined;fill[j]=tile.id;st.fill=fill;st.hints=(st.hints||0)+1;stChanged();draw()};
     const submit=()=>{const got=Array.from({length:N},(_,i)=>letterAt(i)).join('');const ok=got===word;
-      if(!ok&&opts.untilRight){st.tries=(st.tries||0)+1;st.firstWrong=true;stChanged();const sl=body.querySelector('.lq-slots');sl.classList.add('lq-bad','shake');setTimeout(()=>{fill=[];st.fill=fill;draw()},600);return}
-      st.fill=fill;finish(ok&&!st.firstWrong,got);draw()};
+      if(!ok&&opts.untilRight){st.tries=(st.tries||0)+1;st.firstWrong=true;st.lastTry=got;st.typed=got;st.fill=fill;st.wrongAt=fill.join(',');stChanged();draw();const sl=body.querySelector('.lq-slots');sl.classList.add('shake');return}
+      st.fill=fill;if(!ok)st.typed=got;else if(st.lastTry)st.typed=st.lastTry;finish(ok&&!st.firstWrong,got);draw()};
     // drag a placed letter onto another blank to swap (pointer events; a short tap still removes it)
     let drag=null;
     body.addEventListener('pointerdown',ev=>{if(st.done)return;const s2=ev.target.closest('[data-s]');if(!s2||fill[+s2.dataset.s]===undefined)return;drag={j:+s2.dataset.s,x:ev.clientX,y:ev.clientY,moved:false,el:s2,ghost:null}});
