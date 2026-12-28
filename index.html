@@ -198,6 +198,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
 #lsItem .ls-s{background:var(--card,#fff);width:100%;max-width:760px;margin:0 auto;max-height:84vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 0}
 #lsItem .ls-t{font:800 17px/1.35 Inter,"Noto Sans SC",sans-serif;margin-bottom:8px}
 #lsItem .ls-l{border-radius:12px;padding:9px 11px;margin:0 -4px 6px;border:1.5px solid transparent;cursor:pointer;font:600 16px/1.45 Inter,sans-serif}
+#lsItem .ls-p{float:right;border:0;background:none;color:var(--sub);font-size:15px;padding:4px 6px 6px 12px}
 #lsItem .ls-l p{margin:3px 0 0;font:500 14.5px/1.5 "Noto Sans SC",sans-serif;color:var(--sub)}
 #lsItem .ls-l.on{border-color:#d98b2b;background:rgba(217,139,43,.13)}#lsItem .ls-l.on p{color:var(--ink)}
 #lsItem .ls-d{font-size:15px;line-height:1.6;margin-top:4px}#lsItem .ls-d summary{color:var(--sub);padding:6px 0;cursor:pointer}
@@ -252,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.10.0';</script>
+<script>window.APP_VER='3.10.1';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -463,16 +464,17 @@ const isLine=k=>/^(1sst[cf]|[4-9]we)-/.test(k);
 let lsKey='',lsAll=0;
 function itemHtml(w){const it=LISTEN.items[w],line=isLine(w);
   if(!line)return `<div class="ls-t">${esc(it[0])}</div>
-   <div style="font:500 15.5px/1.6 Inter,sans-serif;white-space:pre-line">${esc(it[2]||it[1])}</div>
+   <div lang="en" style="font:500 15.5px/1.6 Inter,sans-serif;white-space:pre-line">${esc(it[2]||it[1])}</div>
    <div style="font-size:14px;color:var(--sub);white-space:pre-line;margin-top:8px">${esc(it[3]||'')}</div>
    <div class="ls-b"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button><button class="ib" data-x style="margin-left:auto">关闭</button></div>`;
   const ks=groupKeys(it[4]),last=LISTEN.items[ks[ks.length-1]];
-  return `<div class="ls-t">${esc(LISTEN.items[ks[0]][0])}</div>${ks.map(k=>`<div class="ls-l${k===lsKey?' on':''}" data-line="${esc(k)}"><div>${esc(LISTEN.items[k][2])}</div><p>${esc(LISTEN.items[k][3])}</p></div>`).join('')}
-   ${last[5]?`<details class="ls-d"><summary>范文</summary><div>${esc(last[5])}</div></details>`:''}
+  return `<div class="ls-t">${esc(LISTEN.items[ks[0]][0])}</div>${ks.map(k=>`<div class="ls-l${k===lsKey?' on':''}" data-line="${esc(k)}"><button class="ls-p" aria-label="读这句">▶</button><div lang="en">${esc(LISTEN.items[k][2])}</div><p>${esc(LISTEN.items[k][3])}</p></div>`).join('')}
+   ${last[5]?`<details class="ls-d"><summary>范文</summary><div lang="en">${esc(last[5])}</div></details>`:''}
    <div class="ls-b"><button class="ib pri" data-all>▶ 逐句听</button>${last[5]?`<button class="ib" data-full="${esc(ks[ks.length-1])}">▶ 范文</button>`:''}<button class="ib" data-x style="margin-left:auto">关闭</button></div>`}
 function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';lsKey=w;lsAll++;
   m.dataset.g=isLine(w)?it[4]:'';m.innerHTML='<div class="ls-s">'+itemHtml(w)+'</div>';
-  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){lsAll++;m.remove();return}
+  m.onclick=e=>{WORDTAP.close();const hit=WORDTAP.at(e,e.target.closest('[lang=en]'));if(hit){WORDTAP.show(hit);return} // 3.10.1: a word shows its meaning, ▶ or the Chinese reads the line
+    if(e.target===m||e.target.closest('[data-x]')){lsAll++;m.remove();return}
     const b=e.target.closest('[data-k],[data-full],[data-all],[data-line]');if(!b)return;lsAll++;
     if(b.dataset.k)sayOnce(b.dataset.k,w,b);else if(b.dataset.full)sayOnce('ssnd',b.dataset.full,b);
     else sayLines(b.dataset.line?[b.dataset.line]:groupKeys(m.dataset.g))};
@@ -575,7 +577,7 @@ function lookalikes(w){
 const pfxOf=w=>{const m=/^([a-z]+)[(+]/.exec(D.W[w][4]||'');return m&&PREFIX[m[1]]?pfxKey(m[1]):null};
 function miniRow(w,self){const r=D.W[w];return `<div class="mini${w===self?' self':''}" data-go="${esc(w)}"><span class="me fit" title="点英文听读音">${esc(r[0])}<svg class="spk" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span><span class="mc">${esc(r[7])}</span><span class="tags">${tagsOf(w)}</span></div>`}
 // the most recently opened sheet always sits on top (quiz opened from the game, detail opened from the quiz, ...)
-let zTop=30;function raise(id){$(id).style.zIndex=String(++zTop)}
+let zTop=30;function raise(id){++zTop;$(id).style.zIndex=String(document.body.classList.contains('sh-open')?10050+zTop:zTop)} // over 研习阁 when opened from it
 function openWord(w,push){
  if(!D.W[w]){if(LISTEN.items[w]){showItem(w);return}if(window.VOCAB&&VOCAB.has(w))VOCAB.showEntry(w);return}
  if(!fNav)follow=false;
@@ -1199,6 +1201,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="world.js"></script>
 <script src="vocab.js"></script>
 <script src="dict.js"></script>
+<script src="wordtap.js"></script>
 <script src="tpl.js"></script>
 <script src="plan.js"></script>
 <script src="colzh.js"></script>

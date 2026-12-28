@@ -176,9 +176,13 @@ function openRoot(k){if(!isOpen())open('',target);go({root:k})}
 function init(){A=window.PTE;build()}
 // 3.7.0: the dictionary word for a form met in a phrase (transforms → transform, drawn → draw): the entry itself (its
 // lemma when the entry is an inflected form), else common endings removed
+const FORMX={};
+function formOf(c,l){if(!DATA[c])return null;if(!FORMX[c]){const m=FORMX[c]={},d=DATA[c];for(const k in d)for(const f of String(d[k][4]||'').split('/')){const [t,v]=[f.slice(0,f.indexOf(':')),f.slice(f.indexOf(':')+1).toLowerCase()];if(!t||t==='0'||t==='1'||!v)continue;const o=m[v];if(!o||(d[k][3]||1e6)<(d[o][3]||1e6))m[v]=k}}return FORMX[c][l]||null}
 async function lemma(w){w=String(w||'').trim();if(!w)return null;const c=letterOf(w);await load(c).catch(()=>{});
   const pick=x=>{const e=get(x);if(!e)return null;return e.forms&&e.forms.startsWith('0:')?e.forms.slice(2).split('/')[0]:e.w};
   const l=w.toLowerCase();let r=pick(l);if(r)return r;
+  // 3.10.1: forms listed in the dictionary (changes → change, became → become) before guessing from the ending, which found "chang"
+  r=formOf(c,l);if(r)return r;
   for(const [re,rep] of [[/ies$/,'y'],[/es$/,''],[/s$/,''],[/ied$/,'y'],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e']]){const x=l.replace(re,rep);if(x!==l&&x.length>2&&(r=pick(x)))return r}
   return null}
 // a short card for a word: first meaning line and the roots (from the lemma when the form has none)
