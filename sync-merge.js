@@ -8,6 +8,7 @@
    - game (pte-game): on a conflict, a side with less than half the other's progress (a fresh or long-unused device)
      never becomes the base, else the side changed last, plus every creature from both sides at its best (level, stars, evolution,
      awakening), daily-goal days and stage claims from both (so nothing is paid twice);
+   - lessons taken in 研习阁 (pte-lesson): union;
    - plan (pte-plan): newer side, the same study day's words from both, paid receipts from both;
    - stage progress: the further stage; today's quiz count: the larger;
    - anything else: the side changed last. Device-only keys (a running timer) stay local. */
@@ -103,6 +104,7 @@
       const lh=hashOf(L[k]),rh=hashOf(R[k]),bh=base&&base[k];
       if(lh===rh){out[k]=clone(L[k]);continue}
       if(k==='pte-special-memory'){out[k]=mergeSpecial(L[k],R[k]);continue}
+      if(k==='pte-lesson'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)if(a[t])o[t]=Math.min(a[t],b[t]);out[k]=o;continue} // 3.10.0 topics taught: union, first date
       if(k==='pte-study-time'){out[k]=mergeTime(L[k],R[k]);continue} // always merged: each device adds its own minutes
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device
       if(bh&&bh===lh){out[k]=clone(R[k]);continue}   // only the other device changed it

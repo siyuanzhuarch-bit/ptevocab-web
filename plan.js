@@ -166,6 +166,8 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
     ${t.reached?`<p class="pl-sub" style="margin-top:8px">✅ 今天已达成${t.receipt?`：${esc(t.receipt.msg||'')}`:t.rewardPending?'，奖励待发放（下次学习或打开计划时自动补发）':''}</p>`:''}
     <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
     <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
+    <h4>拼字母的题出多少</h4><div class="pl-rets">${[['less','少一点','最多每 10 题 1 道'],['mid','适中','最多每 5 题 1 道'],['more','多一点','最多每 3 题 1 道']].map(([k,n,d])=>`<button class="pl-ret${(v.cfg.spell||'mid')===k?' on':''}" data-spell="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <p class="pl-sub" style="margin-top:6px">拼写词要拼对两次才算熟。出得少，做题更轻松，这些词变熟会慢一些。今日目标不受影响：答对任何题型都算完成。</p>
     <h4>未来 7 天要复习的词</h4><div class="pl-fc">${fc.map((n,i)=>`<div><span style="height:${Math.round(n/mx*48)+2}px"></span><b>${n}</b><small>${i===0?'今天':i===1?'明天':'+'+i}</small></div>`).join('')}</div>
     <p class="pl-sub">按模块要求分三档：拼写词按 ${Math.round(Math.min(0.97,v.cfg.ret+0.05)*100)}% 安排复习、优先出、要拼对才算熟；听读词按 ${Math.round(v.cfg.ret*100)}%；看懂词按 ${Math.round(Math.max(0.75,v.cfg.ret-0.05)*100)}%、排在最后。要求在 单词表 › 模块 里改。</p>
     <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，最低为 0，最高为目标的 40%。到期数占满目标时暂停自动新增，仍可手动加 10 个。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错或需要提示时会更早回来。选择题的速度不决定记忆等级。</p></div>`;
@@ -175,6 +177,7 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
       if(g==='custom'){const box=m.querySelector('.pl-opts');if(box.querySelector('input'))return;box.insertAdjacentHTML('beforeend',`<span class="pl-cus"><input type="number" min="10" max="500" step="10" value="${v.cfg.goal}" inputmode="numeric"><button class="ib pri" data-cus>确定</button></span>`);box.querySelector('input').focus();return}
       setGoal(+g);m.remove();openSheet(onChange);onChange&&onChange();return}
     if(e.target.closest('[data-cus]')){const n=Math.round(+m.querySelector('.pl-cus input').value);if(!(n>=10&&n<=500)){A().toast('请输入 10–500 之间的数');return}setGoal(n);m.remove();openSheet(onChange);onChange&&onChange();return}
+    const sb=e.target.closest('[data-spell]');if(sb){const v2=state();v2.cfg.spell=sb.dataset.spell;save(v2);m.remove();openSheet(onChange);return}
     const rb=e.target.closest('[data-ret]');if(rb){const v2=state();v2.cfg.ret=+rb.dataset.ret;save(v2);m.remove();openSheet(onChange);onChange&&onChange()}}}
 // changing the goal keeps today's snapshot and today's achievement; a lower goal that is already met is reached now
 function setGoal(g){CilingStore.atomic(()=>{const v=state();v.cfg.goal=g;settle(v,true)})}

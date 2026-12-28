@@ -141,12 +141,14 @@ function newQuestion(){
   let share=isColl(w)?(S.cfg.mode==='mix'?0.75:0.5):S.cfg.mode==='mix'?(window.LEARN&&LEARN.mixShare?LEARN.mixShare(fc):0.3):0;
   // 3.7.0: a 拼写 word gets more practice formats (spelling above all); a well-known 拼写 word that has not been spelt
   // cleanly yet is asked to spell it
-  const V=window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB:null,LV=V?V.levelOf(w):2,needSpell=!!(V&&LV===3&&S.rec[w]&&(S.rec[w].b||0)>=4&&!V.spellOK(w)&&window.LEARN&&LEARN.supports(w).tiles);
+  const V=window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB:null,LV=V?V.levelOf(w):2,needSpell=!!(V&&LV===3&&S.rec[w]&&(S.rec[w].b||0)>=4&&!V.spellOK(w)&&window.LEARN&&LEARN.supports(w).tiles&&LEARN.spellOpen()); // 3.10.0: only when a spelling question is not too soon
   if(S.cfg.mode==='mix'&&!isColl(w)){if(LV===3)share=Math.max(share,0.55);if(needSpell)share=0.85}
-  if(window.LEARN&&Math.random()<share){
+  let viaLq=false;
+  if(window.LEARN&&Math.random()<share){viaLq=true;
     const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:8,fib:3,form:3},only:needSpell?['tiles']:undefined,avoid:needSpell?[]:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
     if(lq&&lq.type!=='mean'){const choice=!!lq.opts;return {id,w,lq,opts:choice?lq.opts:[w,'✗'],ai:choice?lq.ai:0,mode:'see',spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()}}
   }
+  if(window.LEARN&&!viaLq)LEARN.asked('mean');
   const mode=S.cfg.mode==='listen'&&A.D.W[w]?'listen':'see'; // 听音 needs a recording: module / dictionary words are shown
   return {id,w,opts,mode,spot,fill,rv,practice:pr,picked:null,reward:null,t0:Date.now(),h0:hiddenMs()};
 }

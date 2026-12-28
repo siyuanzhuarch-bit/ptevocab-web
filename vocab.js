@@ -139,7 +139,8 @@ function schedule(pool,recent,rec,t,opts){
   if(any&&!opts.practice)sinceSpot++;
   // 3.7.0: a 拼写 word that is well known but not yet spelt is checked first (and twice as often), so it gets its
   // spelling question instead of waiting weeks for its next review
-  const unspelt=rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w)&&levelOf(w)===3&&!spellOK(w));
+  // 3.10.0: only while a spelling question may come up (LEARN.spellOpen spaces them out)
+  const unspelt=window.LEARN&&LEARN.spellOpen&&!LEARN.spellOpen()?[]:rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w)&&levelOf(w)===3&&!spellOK(w));
   if(any&&sinceSpot>=(unspelt.length?8:15)&&Math.random()<(unspelt.length?0.12:0.06)){const sc=unspelt.length?unspelt:rest.filter(w=>rec[w]&&rec[w].b>=4&&!isNew(w));if(sc.length){LAST_SPOT=true;sinceSpot=0;STEPRUN=0;return sc[Math.floor(Math.random()*sc.length)]}}
   // the word just shown already has its step due: a review may go in between, a new word may not
   if(lastDue&&!L.length&&!R.length){sinceSpot+=any?0:1;STEPRUN++;return lastDue}

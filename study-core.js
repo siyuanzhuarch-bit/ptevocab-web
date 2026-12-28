@@ -189,6 +189,8 @@ function schedule(deck,records,opts,session,now){
    if(started.has(c.topic))return 2;
    // family anchors are practised only when asked for and are not counted as new topics
    if(c.family===true)return opts.layer===1||opts.layer===2||opts.topic?3:99;
+   // 3.10.0: new topics come through a guided lesson first, so practice may be limited to the ones already taught
+   if(opts.taught)return opts.taught.has(c.topic)?3:99;
    return left>0?3:99;
   }
   return opts.early&&!recent.includes(c.id)?4:99;
@@ -220,6 +222,6 @@ function submit(state,q,grade,now,early,gradeFn){
  else if(grade===1)rec.weak=true;
  rec.updated=now;return e;
 }
-const api={key,sessionKey,cfgKey,CAPS,DAY,words,plain,makeDeck,validate,issue,schedule,submit,shuffle,levelOf,weakSlots,known,begun,stats,newToday,themes,themeOf,pieces,tested,mark};
+const api={key,sessionKey,cfgKey,CAPS,DAY,words,plain,makeDeck,validate,issue,schedule,submit,shuffle,levelOf,weakSlots,known,begun,stats,newToday,dayOf,themes,themeOf,pieces,tested,mark};
 if(typeof module!=='undefined')module.exports=api;else root.StudyCore=api;
 })(typeof window!=='undefined'?window:globalThis);

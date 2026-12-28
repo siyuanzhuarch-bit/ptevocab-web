@@ -170,7 +170,16 @@ const TILT={RA:{listen:1.5,tiles:0.5,mean:0.5},FIB:{fib:1.5,col:1.5,form:1,cz:1}
   WE:{tiles:2,rev:1,vn:1.5,col:0.5}}; // WE 写作词: write it yourself → spelling like WFD, plus 中译英 and verb ↔ noun
 // share of questions in 多题型 that use another format than 看词选义
 const SHARE={RA:0.3,FIB:0.35,WFD:0.4,SST:0.35,DRAG:0.35,WE:0.45};const mixShare=f=>SHARE[f]||0.3;
-function makeFor(w,ctx){
+/* 3.10.0 spacing of 点字母拼词. 3.7.0 gave a well-known 拼写 word that was not yet spelt cleanly a spelling question 85% of
+   the time; near the end of a day's goal nearly every word served is of that kind, so letter tiles came one after another.
+   Now the spelling questions are spaced over ALL questions (quiz and expeditions share the count): at least SPELL_GAP
+   other questions sit between two of them, and the word gets another format meanwhile. What 熟 needs is unchanged. */
+const SPELL_GAP={less:9,mid:4,more:2};let sinceTiles=2;
+const spellGap=()=>{let k='mid';try{k=PLAN.cfg().spell||'mid'}catch(e){}return SPELL_GAP[k]||4};
+const spellOpen=()=>sinceTiles>=spellGap();
+const asked=t=>{sinceTiles=t==='tiles'?0:sinceTiles+1};
+function makeFor(w,ctx){const q=makeFor0(w,ctx);if(q)asked(q.type);return q}
+function makeFor0(w,ctx){
   ctx=ctx||{};const sup=supports(w),tilt=TILT[ctx.region]||{};
   // a collocation entry is practised mostly in its own sentence; meaning both ways and the pairing game now and then
   // 3.6.0: 连线 weighs more than 点字母拼词 for a word that has a fixed collocation (285 words do), so over all questions it
@@ -179,6 +188,7 @@ function makeFor(w,ctx){
   // 3.7.0: requirement level of the word — 拼写 leans on spelling and listening, 看懂 on meaning and context
   const LV=ctx.level||(window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB.levelOf(w):2);
   if(!isPhrase(w)){const mul=LV===3?{tiles:2.5,listen:1.3,mean:0.6,rev:0.8}:LV===1?{tiles:0.3,mean:1.3,fib:1.3}:{};for(const t in mul)if(base[t]!=null)base[t]*=mul[t]}
+  if(!spellOpen())delete base.tiles;
   if(ctx.avoid&&ctx.avoid.length)for(const t of ctx.avoid)if(base[t])base[t]=Math.max(0.2,base[t]*0.3);
   const ts=Object.keys(base).filter(t=>sup[t]&&(!ctx.only||ctx.only.includes(t)));if(!ts.length)return make('mean',w);
   let tot=0;const wt=ts.map(t=>{const v=base[t]*(tilt[t]==null?1:tilt[t]);tot+=v;return v});let x=Math.random()*tot;
@@ -424,7 +434,7 @@ function render(box,q,st,opts){
 }
 
 /* ---------- public ---------- */
-window.LEARN={dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
+window.LEARN={spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
 function init(){A=window.PTE;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

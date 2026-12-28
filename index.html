@@ -193,6 +193,15 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
 .askb{background:var(--card,#fff);border-radius:16px;padding:16px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .askt{font:600 15px/1.6 'Noto Sans SC',sans-serif;color:var(--ink);white-space:pre-line}
 .aska{display:flex;justify-content:flex-end;margin-top:14px}.aska .ib{margin-left:8px}
+/* 3.10.0 study item sheet: a lecture sentence by sentence */
+#lsItem{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end}
+#lsItem .ls-s{background:var(--card,#fff);width:100%;max-width:760px;margin:0 auto;max-height:84vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 0}
+#lsItem .ls-t{font:800 17px/1.35 Inter,"Noto Sans SC",sans-serif;margin-bottom:8px}
+#lsItem .ls-l{border-radius:12px;padding:9px 11px;margin:0 -4px 6px;border:1.5px solid transparent;cursor:pointer;font:600 16px/1.45 Inter,sans-serif}
+#lsItem .ls-l p{margin:3px 0 0;font:500 14.5px/1.5 "Noto Sans SC",sans-serif;color:var(--sub)}
+#lsItem .ls-l.on{border-color:#d98b2b;background:rgba(217,139,43,.13)}#lsItem .ls-l.on p{color:var(--ink)}
+#lsItem .ls-d{font-size:15px;line-height:1.6;margin-top:4px}#lsItem .ls-d summary{color:var(--sub);padding:6px 0;cursor:pointer}
+#lsItem .ls-b{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card,#fff);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
 </style>
 <link rel="stylesheet" href="study.css"></head>
 <body>
@@ -243,7 +252,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.9.4';</script>
+<script>window.APP_VER='3.10.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -448,15 +457,31 @@ async function voiceClick(e){const m=document.getElementById('vpSheet');if(e.tar
   else if(a==='try'){const sid=+b.dataset.sid,zh=b.dataset.lang==='zh';stopAll();const t=tok;unlock();b.textContent='合成中…';
     const u=await vpMake('pv','pv-'+sid,zh?VOICE_ZH:VOICE_EN,sid);b.textContent='▶ 试听';if(u&&t===tok)playUrl(u,1,t).catch(()=>{})}
   VP.refresh();drawVoice()}
-// a study item (template sentence, SST lecture, WE family, WE topic): its text in both languages, with its recordings
-function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';
-  m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
-  m.innerHTML=`<div style="background:var(--card,#fff);width:100%;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))">
-   <div style="font:800 17px/1.35 Inter,sans-serif;margin-bottom:8px">${esc(it[0])}</div>
+// a study item (template sentence, WE family) in both languages with its recordings. 3.10.0: a sentence of an SST lecture or
+// WE topic opens the whole lecture, sentence by sentence, with the one being read lit; the sheet moves along with the player.
+const isLine=k=>/^(1sst[cf]|[4-9]we)-/.test(k);
+let lsKey='',lsAll=0;
+function itemHtml(w){const it=LISTEN.items[w],line=isLine(w);
+  if(!line)return `<div class="ls-t">${esc(it[0])}</div>
    <div style="font:500 15.5px/1.6 Inter,sans-serif;white-space:pre-line">${esc(it[2]||it[1])}</div>
    <div style="font-size:14px;color:var(--sub);white-space:pre-line;margin-top:8px">${esc(it[3]||'')}</div>
-   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button>${/^(1sst|\dwe)-/.test(w)&&LISTEN.items[w][2].includes('\n\n')?'<button class="ib" data-k="ssnd">▶ 范文</button>':''}<button class="ib" data-x style="margin-left:auto">关闭</button></div></div>`;
-  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}const b=e.target.closest('[data-k]');if(b)sayOnce(b.dataset.k,w,b)};document.body.appendChild(m)}
+   <div class="ls-b"><button class="ib pri" data-k="snd">▶ 英文</button><button class="ib" data-k="zsnd">▶ 中文</button><button class="ib" data-x style="margin-left:auto">关闭</button></div>`;
+  const ks=groupKeys(it[4]),last=LISTEN.items[ks[ks.length-1]];
+  return `<div class="ls-t">${esc(LISTEN.items[ks[0]][0])}</div>${ks.map(k=>`<div class="ls-l${k===lsKey?' on':''}" data-line="${esc(k)}"><div>${esc(LISTEN.items[k][2])}</div><p>${esc(LISTEN.items[k][3])}</p></div>`).join('')}
+   ${last[5]?`<details class="ls-d"><summary>范文</summary><div>${esc(last[5])}</div></details>`:''}
+   <div class="ls-b"><button class="ib pri" data-all>▶ 逐句听</button>${last[5]?`<button class="ib" data-full="${esc(ks[ks.length-1])}">▶ 范文</button>`:''}<button class="ib" data-x style="margin-left:auto">关闭</button></div>`}
+function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';lsKey=w;lsAll++;
+  m.dataset.g=isLine(w)?it[4]:'';m.innerHTML='<div class="ls-s">'+itemHtml(w)+'</div>';
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){lsAll++;m.remove();return}
+    const b=e.target.closest('[data-k],[data-full],[data-all],[data-line]');if(!b)return;lsAll++;
+    if(b.dataset.k)sayOnce(b.dataset.k,w,b);else if(b.dataset.full)sayOnce('ssnd',b.dataset.full,b);
+    else sayLines(b.dataset.line?[b.dataset.line]:groupKeys(m.dataset.g))};
+  document.body.appendChild(m);lsLight(w)}
+function lsLight(k){lsKey=k;const m=document.getElementById('lsItem');if(!m)return;m.querySelectorAll('[data-line]').forEach(e=>{const on=e.dataset.line===k;e.classList.toggle('on',on);if(on)e.scrollIntoView({block:'nearest'})})}
+// each sentence in English, then the same sentence in Chinese
+async function sayLines(ks){const my=lsAll;for(const k of ks){lsLight(k);if(await sayOnce('snd',k)!==true||my!==lsAll)return;await new Promise(r=>setTimeout(r,250));if(my!==lsAll)return;if(await sayOnce('zsnd',k)!==true||my!==lsAll)return;await new Promise(r=>setTimeout(r,450));if(my!==lsAll)return}}
+// the player moved on: light the sentence being read, or open the next lecture
+function lsFollow(){const m=document.getElementById('lsItem');if(!m||!P.on||!P.cur||lsKey===P.cur)return;const it=LISTEN.items[P.cur];if(!it||!isLine(P.cur)||!m.dataset.g)return;if(it[4]===m.dataset.g)lsLight(P.cur);else showItem(P.cur)}
 // several recordings one after another (a whole template); falls back to the system voice for any that is missing
 // one recording by key, or the system voice reading the text when there is no recording
 function sayKey(kind,key,text,btn){return sayList(kind,[key],[text],btn)}
@@ -669,7 +694,9 @@ hSwipe($('pbar'),{
 /* ---------- player ---------- */
 const PDEF={scope:'RA',order:'list',rep:1,content:'enzh',gap:2,gapIn:0.6,rate:1,sleep:0,vol:100,mix:'mix',skipKnown:false,follow:true,subSize:60,subIpa:true,subBg:'dark',subShape:'strip'};
 const NATIVE=!!window.PTEApp;
-const natInfo=q=>{const o={};for(const w of q)if(!D.W[w]){const [t,c]=infoOf(w);o[w]=[t,'',c]}return o};
+// floating subtitles and lock screen: a study sentence shows the very sentence being read, in both languages
+const subOf=w=>isLine(w)&&LISTEN.items[w]?[LISTEN.items[w][2],LISTEN.items[w][3]]:infoOf(w);
+const natInfo=q=>{const o={};for(const w of q)if(!D.W[w]){const [t,c]=subOf(w);o[w]=[t,'',c]}return o};
 const natSettings=()=>JSON.stringify({content:P.content,order:P.order,rep:P.rep,gap:P.gap,gapIn:P.gapIn,rate:P.rate,sleep:P.sleep,vol:P.vol,mix:P.mix});
 const TABNAME={ra:'RA',fib:'FIB',wfd:'WFD',sst:'SST',drag:'拖拽',roots:'词根',spell:'拼写'};
 const P=Object.assign({},PDEF,LS.get('pte-player',{}),{on:false,idx:LS.get('pte-player-idx',0),queue:[],cur:null,sleepAt:0});
@@ -678,8 +705,15 @@ const saveP=()=>LS.set('pte-player',{scope:P.scope,order:P.order,rep:P.rep,conte
    the material modules' words (WE 词汇, FIB 固定搭配) and the study items (templates, SST lectures, WE families),
    with the title and subtitle to show while an item plays. Their audio sits in the same snd/zsnd/ssnd packs
    (study items in packs 1, 2 and 3). */
-let LISTEN={items:{},scopes:[]},LKEYS=new Set();
-fetch('materials/listen.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LISTEN=j;LKEYS=new Set(j.scopes.flatMap(s=>s[2]));mkScopes();if(typeof setBar==='function')setBar()}).catch(()=>{});
+let LISTEN={items:{},scopes:[]},LKEYS=new Set(),LGROUP={};
+// 3.10.0: items of one lecture, WE topic or template (it[4]) belong together, in reading order
+const groupKeys=g=>LGROUP[g]||[];
+// 正在学的: the sentences of the SST / WE topics already taught or practised in 研习阁
+function learntTopics(){const o={};for(const t in LS.get('pte-lesson',{})||{})o[t]=1;const c=(LS.get('pte-special-memory',{})||{}).cards||{};for(const id in c)o[id.replace(/\/[^/]*$/,'')]=1;return o}
+const topicOf=g=>String(g).replace(/^1sst-/,'sst:').replace(/^[4-9]we-/,'we:');
+const topicKeys=t=>groupKeys(Object.keys(LGROUP).find(g=>topicOf(g)===t));
+const myKeys=()=>{const o=learntTopics();return Object.keys(LGROUP).filter(g=>o[topicOf(g)]).flatMap(groupKeys)};
+fetch('materials/listen.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LISTEN=j;LKEYS=new Set(j.scopes.flatMap(s=>s[2]));LGROUP={};for(const s of j.scopes)for(const k of s[2]){const g=j.items[k]&&j.items[k][4];if(g)(LGROUP[g]=LGROUP[g]||[]).push(k)}mkScopes();if(typeof setBar==='function')setBar()}).catch(()=>{});
 /* ---------- 3.5.0 offline voice pack (Android app only) ----------
    The pack (Kokoro, sherpa-onnx) lives in the app's files and reads whatever has no recording: words of any word
    book added later, their Chinese meanings and example sentences. Clips it makes are kept, so the player and the
@@ -706,7 +740,7 @@ function vpQueueAll(){if(!VP.ok()||!window.VOCAB||!VOCAB.ready)return;const jobs
   if(jobs.length)PTEApp.vpBatch(JSON.stringify(jobs))}
 window.__voice=info=>{const was=!!VP.info.installed,wasEn=!!VP.info.enInstalled;VP.info=info||{};if(VP.info.installed&&(!was||(VP.info.enInstalled&&!wasEn))&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
 const tplOn=it=>{const v=LS.get('pte-tpl',{})||{},on=v.on||{};return on[it[4]]!=null?!!on[it[4]]:!!it[5]};
-const lscope=id=>{const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
+const lscope=id=>{if(id==='MY')return myKeys();const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
 const hasAudio=w=>!!D.W[w]||LKEYS.has(w)||VP.made.has(w);
 // 3.5.2: anything with a recording or a made clip, or anything at all once the voice pack is installed (it makes the clip)
 const canSay=w=>!!w&&(hasAudio(w)||VP.ok());
@@ -714,7 +748,7 @@ const canSay=w=>!!w&&(hasAudio(w)||VP.ok());
 function infoOf(w){if(D.W[w])return [D.W[w][0],D.W[w][7]];const it=LISTEN.items[w];if(it)return [it[0],it[1]];
   let e=null;try{e=window.VOCAB&&VOCAB.ready&&VOCAB.entry?VOCAB.entry(w):null}catch(x){}return e?[e[0],String(e[2]||'').split(/[；;\n]/)[0]]:[w,'']}
 let SCOPES=[];const mkScopes=()=>{SCOPES=[['WFD',TABNAME.wfd,D.L.WFD.length],['SST',TABNAME.sst,D.L.SST.length],['RA',TABNAME.ra,D.L.RA.length],['FIB',TABNAME.fib,D.L.FIB.length],['DRAG',TABNAME.drag,D.L.DRAG.length],['ALL','全部',Object.keys(D.W).length]]
-  .concat(LISTEN.scopes.map(s=>[s[0],s[1],(lscope(s[0])||[]).length]).filter(s=>s[2]),[['VIEW','当前列表','含筛选']])};
+  .concat([['MY','正在学的 SST·WE',myKeys().length]].filter(s=>s[2]),LISTEN.scopes.map(s=>[s[0],s[1],(lscope(s[0])||[]).length]).filter(s=>s[2]),[['VIEW','当前列表','含筛选']])};
 const ORDERS=[['list','列表循环'],['one','单词循环'],['shuffle','随机播放']];
 const REPS=[1,2,3,5];
 const CONTENT=[['en','只听英文',''],['enzh','英文 + 中文','最常用'],['enzhen','英 + 中 + 英','加深印象'],['enzhsen','英 + 中 + 例句','联想记忆']];
@@ -724,7 +758,9 @@ function buildQueue(){
  ws=ws.filter(hasAudio); // the player reads recordings: the built-in words and what listen.json lists
  if(grouped&&P.scope!=='VIEW'&&!ls)ws=groupWords(ws).flatMap(g=>g[1]);
  if(P.skipKnown)ws=ws.filter(w=>!known[w]);
- if(P.order==='shuffle'){for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}}
+ // shuffled by unit: the sentences of one lecture, topic or template stay together and in order
+ if(P.order==='shuffle'){const U=new Map();for(const w of ws){const it=!D.W[w]&&LISTEN.items[w],g=it&&it[4]||'w:'+w;if(!U.has(g))U.set(g,[]);U.get(g).push(w)}
+  const u=[...U.values()];for(let i=u.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[u[i],u[j]]=[u[j],u[i]]}ws=u.flat()}
  P.queue=ws;if(P.idx>=ws.length)P.idx=0;
 }
 function setBar(){
@@ -739,6 +775,7 @@ function setBar(){
  if(typeof drawSub==='function')try{drawSub()}catch(e){}
  if(typeof tLinkWeb==='function')tLinkWeb();
  if(typeof followTick==='function')followTick();
+ lsFollow();
 }
 function markNow(){document.querySelectorAll('#list .w.now').forEach(c=>c.classList.remove('now'));if(!P.cur)return;const c=document.querySelector(`#list .w[data-w="${CSS.escape(P.cur)}"]`);if(c){c.classList.add('now');if(P.on&&P.follow)c.scrollIntoView({block:'center',behavior:'smooth'})}}
 function media(w){try{if('mediaSession' in navigator){const [t,c]=infoOf(w);navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:c,album:'PTE 生词本'});}}catch(e){}}
@@ -795,8 +832,9 @@ setInterval(()=>{if(P.sleepAt)setBar()},30000);
 /* ---------- settings ---------- */
 function segHtml(name,items,val){return `<div class="seg" data-k="${name}">${items.map(([v,l,s])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function openSettings(){
+ mkScopes();
  $('psBody').innerHTML=`<h4>播放范围</h4>${segHtml('scope',SCOPES,P.scope)}
- ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的完整译文；只放你在“背模板”里开启的模板。SST 讲座要点：英文是题目关键词和三条要点，中文是故事链，选“英 + 中 + 例句”会接着读范文。WE 八大家族：英文是两段论点，中文是对应的中文锚点。WE 37 题：英文是立场和两条因果链，中文照着读一遍，选“英 + 中 + 例句”会接着读整篇范文。</p>`:''}
+ ${LISTEN.scopes.length?`<p class="note2" style="margin-top:6px">模板句：英文整句（空格处停顿一下，方便跟读），中文是这句的完整译文；只放你在“背模板”里开启的模板。SST 讲座要点和 WE 37 题：一句英文、紧跟着这一句的中文，再读下一句；播放时点底部条，会打开整题并标出正在读的那一句。选“英 + 中 + 例句”，每题最后会接着读范文。“正在学的”只放你在研习阁学过的题。随机播放时，同一题的几句不会拆开。WE 八大家族：英文是两段论点，中文是对应的中文锚点。</p>`:''}
  <h4>循环方式</h4>${segHtml('order',ORDERS,P.order)}
  <h4>播放内容</h4>${segHtml('content',CONTENT,P.content)}
  <h4>每个单词整组播放几遍</h4><p class="hint" style="margin:-4px 2px 8px">按上面选的内容整组重复，例如“英 + 中 + 英”选 ×3，就是英中英连播三轮</p>${segHtml('rep',REPS.map(r=>[r,'×'+r]),P.rep)}
@@ -912,9 +950,14 @@ function drawSub(){
  const r=D.W[w],S=P.subSize*(P.subShape==='strip'?1:1.2);
  c.textAlign='center';c.textBaseline='alphabetic';
  const lines=[];
+ if(!r){ // a phrase or a study sentence: wrapped, English then Chinese
+  const [e,z]=subOf(w),long=e.length>30,sz=long?S*0.62:S,wrap=(t,f,sp)=>{c.font=f;const o=[];let l='';for(const x of sp?t.split(' '):[...t]){const n=l?l+(sp?' ':'')+x:x;if(l&&c.measureText(n).width>W-60){o.push(l);l=x}else l=n}if(l)o.push(l);return o};
+  for(const l of wrap(e,`700 ${sz}px Inter, sans-serif`,1))lines.push(['700','Inter, sans-serif',l,th[1],sz]);
+  for(const l of wrap(String(z||''),`500 ${sz}px "Noto Sans SC", sans-serif`,0))lines.push(['500','"Noto Sans SC", sans-serif',l,th[2],sz]);
+ }else{
  lines.push(['700','Inter, sans-serif',r[0],th[1],S*1.15]);
  if(P.subIpa&&r[1])lines.push(['400','"Noto Sans", Inter, sans-serif','/'+r[1]+'/',th[3],S*0.55]);
- lines.push(['500','"Noto Sans SC", sans-serif',r[7],th[2],S]);
+ lines.push(['500','"Noto Sans SC", sans-serif',r[7],th[2],S])}
  const sizes=lines.map(l=>fitFont(c,l[2],l[0],l[4],l[1],W-60));
  const gapY=S*0.22,total=sizes.reduce((a,b)=>a+b,0)+gapY*(lines.length-1);
  let y=(H-total)/2;
@@ -1089,7 +1132,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(canSay(w)&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,listenKey:end=>Object.keys(LISTEN.items).find(k=>k.endsWith(end))||null,get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>stopAll(),toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
+window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{if(P.on)pausePlayer();stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,topicKeys,playScope:id=>{P.scope=id;P.idx=0;mkScopes();saveP();startPlayer();return P.on},pausePlayer:()=>pausePlayer(),get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>{if(NATIVE||!P.on)stopAll()} /* web: the player shares this audio, leaving a page must not silence it */,toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
  markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{

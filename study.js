@@ -1,15 +1,17 @@
 (function(){
 'use strict';
-/* 研习阁 (3.9.0). Opening a board shows the overview table of every topic, to read first. "开始" then teaches a new topic
-   (read and hear it) before asking anything, and practises it with tapped exercises the app marks itself; two new topics
-   take turns. Recalling a whole text aloud is the last step only. One exercise fits one screen: nothing to scroll to.
+/* 研习阁 (3.10.0). The table alone was dull and going straight to the exercises too hard, so a topic now starts with a guided
+   lesson (带我学, about two minutes, one tap per screen): guess the answer to a question, hear and see one point at a time in
+   Chinese and English, pick its key phrase, put the story in order, listen to it all once. Nothing in a lesson is marked.
+   Practice then only asks about topics already taught. The first page is today's: next lesson, practice, listening and a
+   map of all topics; the overview table is its second tab. One exercise fits one screen: nothing to scroll to.
    A question is stored when it is dealt and when it is answered; the taps in between live in `run` on the page. */
 const C=StudyCore,ls=()=>CilingStore.ls;
 const defaults=()=>({section:'SST',tier:'extreme',topic:'',layer:0,wrong:false,early:false,limit:10});
 const session=()=>ls().get(C.sessionKey,{opts:defaults(),recent:[],n:0,q:null});
 const records=()=>ls().get(C.key,{schema:1,cards:{}});
 const cfg=()=>Object.assign({view:'zh'},C.CAPS,ls().get(C.cfgKey,{}));
-let screen=null,deck,data,loading,page='home',busy=false,run=null,tableTop=0,timer=0,shownAt='';
+let screen=null,deck,data,loading,tab='today',L=null,vk=0,page='home',busy=false,run=null,tableTop=0,timer=0;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const btn=(label,action,cls='')=>'<button class="'+cls+'" data-action="'+esc(action)+'">'+label+'</button>';
 const en=s=>'<span lang="en">'+esc(s)+'</span>';
@@ -20,7 +22,7 @@ function write(fn){
  catch(e){busy=false;report(e.message)}
 }
 function report(msg){const e=$('[role=status]');if(e){e.textContent=msg;clearTimeout(report.t);report.t=setTimeout(()=>{e.textContent=''},5000)}}
-function hush(){clearTimeout(timer);if(window.PTE&&PTE.stopSay)PTE.stopSay()}
+function hush(){vk++;clearTimeout(timer);if(window.PTE&&PTE.stopSay)PTE.stopSay()}
 function close(){hush();run=null;if(screen){screen.remove();screen=null;window.dispatchEvent(new Event('study-close'))}}
 const own=(section,tier)=>deck.filter(c=>c.section===section&&c.family!==true&&(!tier||tier==='all'||tier===c.tier));
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
@@ -37,25 +39,110 @@ function groupsOf(o){const m=new Map(),g=c=>o.section==='WE'?c.family:c.theme;fo
 function rowText(c,view){const e=s=>view==='both'?en(s):view==='hide'?'<span lang="en" class="hid" data-action="show" role="button" tabindex="0">'+esc(s)+'</span>':'';
  if(c.section==='SST'){const s=sstOf(c.topic);return view==='zh'?'<p>'+esc(s.storyZh)+'</p>':'<ol>'+s.facts.map(f=>'<li>'+esc(f.zh)+e(f.en)+'</li>').join('')+'</ol>'}
  const t=weOf(c.topic);return (view==='zh'?'<p>'+esc(t.stanceZh)+'</p>':'<p>'+esc(t.stanceZh)+e(t.stanceEn)+'</p>')+'<ol>'+t.body.map(p=>'<li><b>'+esc(p.anchorZh)+'</b>'+'ABC'.split('').map(k=>esc(p.abc[k].zh)).join(' → ')+e('ABC'.split('').map(k=>p.abc[k].en).join(' → '))+'</li>').join('')+'</ol>'}
+const top=(x,we)=>'<header><nav>'+btn('SST',"SST",we?'':'on')+btn('WE','WE',we?'on':'')+'</nav>'+btn('设置','set','q')+btn('退出','close','q')+'</header>'+
+ '<div class="sh-seg two">'+btn('今天','tab:today',tab==='today'?'on':'')+btn('总表','tab:table',tab==='table'?'on':'')+'</div>';
 function board(x){
- const o=x.opts,k=cfg(),rows=records().cards,now=Date.now(),we=o.section==='WE',s=C.stats(own(o.section,we?'':o.tier),rows,now),g=groupsOf(o),by={};
+ const o=x.opts,we=o.section==='WE';if(tab==='today')return today(x);
+ const k=cfg(),rows=records().cards,now=Date.now(),g=groupsOf(o),by={};
  for(const c of own(o.section,we?'':o.tier))(by[c.topic]=by[c.topic]||[]).push(c);
- const left=Math.max(0,Math.min(k[o.section]-C.newToday(deck,rows,o.section,now),s.topics-s.started)),todo=[s.due?'复习 '+s.due:'',left?'新学 '+left+' 题':''].filter(Boolean).join(' · ');
- const open=x.q&&!x.q.receipt;
- return '<header><nav>'+btn('SST',"SST",we?'':'on')+btn('WE','WE',we?'on':'')+'</nav>'+btn('设置','set','q')+btn('退出','close','q')+'</header>'+
-  '<div class="sh-sum"><span>已接触 <b>'+pct(s.seen,s.n)+'%</b><i><u style="width:'+pct(s.seen,s.n)+'%"></u></i></span><span class="g">已熟 <b>'+pct(s.known,s.n)+'%</b><i><u style="width:'+pct(s.known,s.n)+'%"></u></i></span></div>'+
+ return top(x,we)+
   '<div class="sh-bar1"><div class="sh-seg">'+VIEWS.map(v=>btn(v[1],'view:'+v[0],k.view===v[0]?'on':'')).join('')+'</div><div class="sh-chips">'+g.map((e,i)=>btn(esc(e[0])+' '+e[1].length,'jump:'+i)).join('')+'</div></div>'+
   '<main id="shTable">'+g.map((e,i)=>'<section id="shg'+i+'"><h2>'+esc(e[0])+(we?'<small>'+esc(famLine(e[0]))+'</small>':'')+'</h2>'+e[1].map(c=>{const [cl,t]=state(by[c.topic],rows,now);return '<article><h3 data-action="topic:'+esc(c.topic)+'" role="button" tabindex="0">'+esc(c.title)+'<em class="'+cl+'">'+t+'</em></h3>'+rowText(c,k.view)+'</article>'}).join('')+'</section>').join('')+
-  '<p class="sh-note">'+(we?'每题两段，箭头是主体 → 作用 → 结果。例子里的机构和比例是练习用的虚构内容。':'题目来自预测题库，来源描述未核验录音。')+'点题目看范文，也可以只背这一题。</p></main>'+
-  '<footer>'+(s.weak?btn('薄弱 '+s.weak,'wrong','bad'):'')+(open?btn('继续上次','resume','pri')+btn(todo||'开始','start'):btn(todo?'开始：'+todo:left||s.started===s.topics?'再练一轮':'再学 1 道新题',todo?'start':left||s.started===s.topics?'early':'more','pri'))+'</footer>';
+  '<p class="sh-note">'+(we?'每题两段，箭头是主体 → 作用 → 结果。例子里的机构和比例是练习用的虚构内容。':'题目来自预测题库，来源描述未核验录音。')+'点题目看范文，也可以只学这一题。</p></main>';
 }
+/* ---------- today ---------- */
+const LKEY='pte-lesson',lessons=()=>ls().get(LKEY,{});
+// taught: its lesson was finished, or it was practised before lessons existed
+function taught(){const o=new Set(Object.keys(lessons())),rows=records().cards;for(const c of deck)if(c.family!==true&&C.begun(rows[c.id]))o.add(c.topic);return o}
+const chainOf=(t,m)=>'ABC'.split('').map(k=>t.body[m].abc[k].zh).join('→');
+function chains(done){const all=new Set(),got=new Set();for(const c of own('WE'))if(c.dim==='stance'){const t=weOf(c.topic);for(const m of [0,1]){all.add(chainOf(t,m));if(done.has(c.topic))got.add(chainOf(t,m))}}return [got.size,all.size]}
+function topics(o){return [...new Set(own(o.section,o.section==='WE'?'':o.tier).map(c=>c.topic))]}
+const lessonsToday=sec=>{const k=C.dayOf(Date.now()),l=lessons();return Object.keys(l).filter(t=>t.startsWith(sec==='WE'?'we:':'sst:')&&C.dayOf(l[t])===k).length};
+function nextLesson(x,done){const left=topics(x.opts).filter(t=>!done.has(t));if(!left.length)return '';if(x.les&&left.includes(x.les.id))return x.les.id;
+ // SST: subjects take turns, so three lectures about bees do not follow each other. WE: topics whose cause chains are partly known come first.
+ const g=t=>C.themeOf(t.slice(4)),n={};if(x.opts.section==='WE'){const got=new Set();for(const t of done)if(t.startsWith('we:'))for(const m of [0,1])got.add(chainOf(weOf(t),m));for(const t of left)n[t]=-[0,1].filter(m=>got.has(chainOf(weOf(t),m))).length}
+ else{const c={};for(const t of done)if(t.startsWith('sst:'))c[g(t)]=(c[g(t)]||0)+1;for(const t of left)n[t]=c[g(t)]=(c[g(t)]||0)+1}
+ left.sort((a,b)=>n[a]-n[b]);return left[(x.skip||0)%left.length]}
+const titleOf=id=>(deck.find(c=>c.topic===id)||{}).title||'';
+const hookOf=(id,done)=>{if(id.startsWith('sst:'))return data[3].sst[id.slice(4)].q;const t=weOf(id),old=[0,1].filter(m=>own('WE').some(c=>c.dim==='stance'&&c.topic!==id&&done.has(c.topic)&&[0,1].some(n=>chainOf(weOf(c.topic),n)===chainOf(t,m)))).length;
+ return old?'两条因果链里有 '+old+' 条你已经学过，这题很快。':'写这题，从哪两个方面说最顺？'};
+const deal=(x,o)=>C.schedule(deck,records().cards,Object.assign({},x.opts,{taught:taught()},o),x,Date.now());
+function today(x){
+ const o=x.opts,we=o.section==='WE',done=taught(),all=topics(o),n=all.filter(t=>done.has(t)).length,rows=records().cards,now=Date.now(),s=C.stats(own(o.section,we?'':o.tier),rows,now),id=nextLesson(x,done),t=lessonsToday(o.section),k=cfg()[o.section],open=x.q&&!x.q.receipt&&!x.les,can=n&&deal({opts:Object.assign({},o,{topic:'',layer:0,wrong:false,early:false}),recent:[]}),[a,b]=we?chains(done):[0,0],by={};
+ for(const c of own(o.section,we?'':o.tier))(by[c.topic]=by[c.topic]||[]).push(c);
+ const card=id?'<section class="sh-next"><p>'+(x.les&&x.les.id===id?'接着上次':'下一课')+' · 约 2 分钟<span>今天学了 '+t+' 课'+(t<k?'，建议 '+k+' 课':'，够了')+'</span></p><h2>'+esc(titleOf(id))+'</h2><p class="q">'+esc(hookOf(id,done))+'</p><div>'+btn(x.les&&x.les.id===id?'接着学':'带我学','lesson:'+id,'pri')+btn('换一题','skip','q')+'</div></section>':
+  '<section class="sh-next"><h2>'+(we?'37 题':'这个范围')+'都学过一遍了</h2><p class="q">接下来靠练习和听，把它们变熟。'+(we||o.tier!=='extreme'?'':'想多学，可以在设置里把范围换成全部 59 题。')+'</p></section>';
+ const row=(h,p,b)=>'<div class="sh-row"><div><b>'+h+'</b><small>'+p+'</small></div>'+b+'</div>';
+ return top(x,we)+'<main class="sh-today">'+card+
+  row('练学过的',open?'上次有一道没做完':!n?'学完第一课就能练':s.due?'到期 '+s.due+' 道':can?'有刚学的可以练':'现在没有到点的，想练可以提前',open?btn('继续','resume','pri'):!n?'':can?btn('去练','start','pri'):btn('提前练','early'))+
+  (s.weak&&!open?row('薄弱的',s.weak+' 道上次做错了',btn('重练','wrong','bad')):'')+
+  row('听学过的',n?'一句英文，紧跟这一句的中文。锁屏也能听':'学过的题会放进随身听',n?btn(playing()?'❚❚ 停':'▶ 听','listenmine'):'')+
+  '<h3>'+(we?'37 题':'题目')+'<small>学过 '+n+' / '+all.length+' · 已熟 '+pct(s.known,s.n)+'%'+(we?' · 因果链一共 '+b+' 条，学过 '+a+' 条':'')+'</small></h3>'+
+  groupsOf(o).map(e=>'<p class="sh-g">'+esc(e[0])+'</p><div class="sh-map">'+e[1].map(c=>{const [cl]=state(by[c.topic],rows,now);return btn(esc(c.title),'topic:'+c.topic,cl||(done.has(c.topic)?'st-s':''))}).join('')+'</div>').join('')+
+  '<p class="sh-key"><i></i>未学<i class="st-s"></i>在学<i class="st-d"></i>到期<i class="st-w"></i>薄弱<i class="st-g"></i>熟</p></main>';
+}
+const playing=()=>!!(window.PTE&&PTE.P&&PTE.P.on&&PTE.P.scope==='MY');
+
+/* ---------- 带我学 ---------- */
+const partsOf=s=>s.split('→').map(v=>v.trim()).filter(Boolean);
+const two=(right,others)=>{const o=C.shuffle([...new Set(others)].filter(v=>v&&v.toLowerCase()!==right.toLowerCase()));const n=right.split(' ').length;o.sort((a,b)=>Math.abs(a.split(' ').length-n)-Math.abs(b.split(' ').length-n));return C.shuffle([right,C.shuffle(o.slice(0,6))[0]])};
+// the sentences of a topic: [key, English, Chinese, phrases to highlight, phrase asked, its Chinese]
+function linesOf(id){
+ if(id.startsWith('sst:')){const k=id.slice(4);return data[3].sst[k].f.map((f,i)=>['1sstf-'+k+'-'+'abcd'[i],f.en,f.zh,[f.k],f.k,f.z])}
+ const t=weOf(id),ks=PTE.topicKeys?PTE.topicKeys(id):[],l=data[3].we[t.id].s;
+ return [[ks[0],t.stanceEn,t.stanceZh,[],'',''],...[0,1].map(m=>{const r=t.essay[m?6:3],sl=(r[1].match(/\{[^}]*\}/g)||[]).map(v=>v.slice(1,-1)),i=r[2].findIndex(v=>v[0]==='B'+(m+1));return [ks[m+1],l[m].en,l[m].zh,sl,sl[i],t.body[m].abc.B.zh]})]}
+function lesson(id,at){
+ const st=[],ln=linesOf(id);
+ if(id.startsWith('sst:')){const k=id.slice(4),l=data[3].sst[k],ps=partsOf(sstOf(id).storyZh),other=Object.keys(data[3].sst).filter(v=>v!==k).flatMap(v=>data[3].sst[v].f.map(f=>f.k)).filter(v=>!ln.some(r=>r[1].toLowerCase().includes(v.toLowerCase())));
+  st.push({t:'hook',ask:l.q,right:l.ok,opts:C.shuffle([l.ok,l.no])});
+  ln.forEach((r,i)=>st.push({t:'see',i},{t:'gap',i,right:r[4],opts:two(r[4],other)}));
+  if(ps.length>2&&ps.length<7&&new Set(ps).size===ps.length)st.push({t:'order',parts:ps,pool:C.shuffle(ps)})}
+ else{const t=weOf(id),pair=v=>v.body[0].anchorZh+' ＋ '+v.body[1].anchorZh,rest=data[2].topics.filter(v=>v.familyId!==t.familyId&&deck.some(c=>c.topic==='we:'+v.id)),mine=[0,1].map(m=>t.body[m].abc.B.zh);
+  st.push({t:'hook',ask:'写这题，从哪两个方面说最顺？',right:pair(t),opts:C.shuffle([pair(t),C.shuffle([...new Set(rest.map(pair))].filter(v=>v!==pair(t)))[0]])});
+  for(const m of [0,1]){const B=t.body[m].abc.B.zh;st.push({t:'mid',m,i:m+1,right:B,opts:C.shuffle([B,C.shuffle(rest.flatMap(v=>v.body.map(b=>b.abc.B.zh)).filter(v=>!mine.includes(v)))[0]])},{t:'gap',i:m+1,right:ln[m+1][4],opts:two(ln[m+1][4],rest.flatMap(v=>[3,6].map(n=>{const r=v.essay[n],i=r[2].findIndex(y=>y[0][0]==='B');return (r[1].match(/\{[^}]*\}/g)||[])[i].slice(1,-1)})).filter(v=>!ln.some(r=>r[1].toLowerCase().includes(v.toLowerCase()))))})}}
+ st.push({t:'read'});
+ L={id,ln,st,i:Math.min(at||0,st.length-1),pick:'',n:0,shake:-1};
+}
+const step=()=>L.st[L.i];
+// reads a list of [recording kind, key, text, line to light], stopping as soon as anything else happens
+async function voice(list){const my=++vk;for(const [kind,key,text,i] of list){if(my!==vk||!screen)return false;light(i);try{await PTE.sayKey(kind,key,text)}catch(e){}if(my!==vk)return false;await new Promise(r=>setTimeout(r,320))}if(my!==vk||!screen)return false;light(-1);return true}
+const light=i=>screen&&screen.querySelectorAll('[data-ln]').forEach(e=>{const on=e.dataset.ln===String(i);e.classList.toggle('on',on);if(on)e.scrollIntoView({block:'nearest'})});
+const sayLine=(i,order)=>{const r=L.ln[i];return (order||['zsnd','snd']).map(k=>[k,r[0],k==='snd'?r[1]:r[2],k==='snd'?i+'e':i+'z'])};
+// what each screen reads when it opens, and what an answered one reads
+function speakStep(){const s=step(),h=L.id.startsWith('sst:')?'1sstc-'+L.id.slice(4):L.ln[0][0];
+ if(s.t==='hook'&&!L.pick&&L.id.startsWith('sst:'))voice([['zsnd',h,titleOf(L.id)+'。'+s.ask,-1]]);
+ else if(s.t==='hook'&&L.pick)voice(L.id.startsWith('sst:')?[['snd',h,sstOf(L.id).cue,-1]]:[['zsnd',h,L.ln[0][2],'0z'],['snd',h,L.ln[0][1],'0e']]);
+ else if(s.t==='see'||s.t==='mid'&&L.pick)voice(sayLine(s.i));
+ else if(s.t==='gap'&&L.pick){const i=L.i,id=L.id,right=L.pick===s.right;voice(sayLine(s.i,['snd'])).then(ok=>{if(ok&&right&&page==='lesson'&&L&&L.id===id&&L.i===i)forward()})}
+ else if(s.t==='read')voice(L.ln.flatMap((r,i)=>sayLine(i,['snd','zsnd'])))}
+const zhLine=(i,mark)=>{const r=L.ln[i];return '<p class="sh-zh" data-ln="'+i+'z">'+bold(r[2],mark===false?[]:[r[5]])+'</p>'};
+function choice(s){const d=L.pick;return '<div class="sh-opts">'+s.opts.map((t,i)=>opt(esc(t),i,d?(t===s.right?'yes':t===d?'not':'dim'):'')).join('')+'</div>'}
+function lessonPage(){
+ const s=step(),d=L.pick,sst=L.id.startsWith('sst:'),r=s.i!=null?L.ln[s.i]:null,go=(label='继续')=>'<footer>'+btn('▶ 再听','again')+btn(label,'fwd','pri')+'</footer>';let b='',f='';
+ if(s.t==='hook'){b='<h2 class="ask">'+esc(s.ask)+'</h2>'+(d?'<p class="sh-hint">'+(d===s.right?'猜对了。':'其实是另一个，正好记住。')+(sst?'听到这几个词，就是这道题：'+en(sstOf(L.id).cue):'')+'</p>'+(sst?'':'<p class="sh-zh" data-ln="0z">'+esc(L.ln[0][2])+'</p><p class="sh-line" lang="en" data-ln="0e">'+esc(L.ln[0][1])+'</p>'):'<p class="sh-hint">先猜一个，猜错没关系，不算分。</p>')+choice(s);f=d?go('往下看'):''}
+ if(s.t==='see'){b='<p class="sh-hint">第 '+(s.i+1)+' 点，共 '+L.ln.length+' 点</p>'+zhLine(s.i)+'<p class="sh-line" lang="en" data-ln="'+s.i+'e">'+bold(r[1],r[3])+'</p>';f=go('懂了')}
+ if(s.t==='mid'){const a=weOf(L.id).body[s.m].abc,old=lessonBefore(L.id,s.m);b='<p class="sh-hint">第 '+(s.m+1)+' 段：'+esc(weOf(L.id).body[s.m].anchorZh)+(old?'。这条链在「'+esc(old)+'」里学过，直接拿来用':'')+'</p><div class="sh-chain"><span>'+esc(a.A.zh)+'</span><i>→</i><span class="'+(d?'got':'cur')+'">'+(d?esc(a.B.zh):'？')+'</span><i>→</i><span>'+esc(a.C.zh)+'</span></div>'+(d?zhLine(s.i,false)+'<p class="sh-line" lang="en" data-ln="'+s.i+'e">'+bold(r[1],r[3])+'</p>':'<h2>中间是哪一步？</h2>'+choice(s));f=d?go('懂了'):''}
+ if(s.t==='gap'){const at=r[1].toLowerCase().indexOf(s.right.toLowerCase());b='<h2>补上这个词组</h2>'+zhLine(s.i)+'<p class="sh-line" lang="en" data-ln="'+s.i+'e">'+esc(r[1].slice(0,at))+(d?'<mark>'+esc(r[1].slice(at,at+s.right.length))+'</mark>':'<mark class="gap cur">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</mark>')+esc(r[1].slice(at+s.right.length))+'</p>'+choice(s);f=d?go():''}
+ if(s.t==='order'){const got=s.parts.slice(0,L.n);b='<h2>把这道题讲的事排好<small>按先后点</small></h2><ol class="sh-got">'+got.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+(L.n<s.parts.length?'<div class="sh-opts">'+s.pool.map((t,i)=>got.includes(t)?'':opt(esc(t),i,L.shake===i?'shake':'')).join('')+'</div>':'');f=L.n>=s.parts.length?'<footer>'+btn('继续','fwd','pri')+'</footer>':''}
+ if(s.t==='read'){b='<p class="sh-hint">整题连起来听一遍，点哪句读哪句。</p><div class="sh-all">'+L.ln.map((r,i)=>'<div data-action="line:'+i+'" role="button" tabindex="0"><p lang="en" data-ln="'+i+'e">'+bold(r[1],r[3])+'</p><p data-ln="'+i+'z">'+esc(r[2])+'</p></div>').join('')+'</div>';f='<footer>'+btn('▶ 再听','again')+btn('趁热练 '+warm(L.id)+' 道','warm','pri')+'</footer>'}
+ return '<header>'+btn('‹','menu','q')+'<div class="sh-prog"><i style="width:'+Math.round(L.i/(L.st.length-1)*100)+'%"></i></div>'+(L.i?btn('上一步','back','q'):'')+'</header><main class="sh-ex sh-les"><p class="sh-what"><b>'+esc(titleOf(L.id))+'</b></p>'+b+'</main>'+(f||'<footer class="ghost"></footer>');
+}
+const warm=id=>id.startsWith('sst:')?6:5;
+function lessonBefore(id,m){const k=chainOf(weOf(id),m),d=taught();for(const c of own('WE'))if(c.dim==='stance'&&c.topic!==id&&d.has(c.topic)&&[0,1].some(n=>chainOf(weOf(c.topic),n)===k))return c.title;return ''}
+function enter(){if(busy){setTimeout(enter,30);return}L.pick='';L.n=0;L.shake=-1;const s=step();
+ // reaching the last screen is what counts as taught; until then the place is kept for next time
+ write(x=>{if(s.t==='read'){x.les=null;const l=lessons();if(!l[L.id]){l[L.id]=Date.now();ls().set(LKEY,l)}}else x.les={id:L.id,i:L.i}});
+ CilingStore.after(()=>{if(page==='lesson')speakStep()})}
+function forward(){hush();if(L.i<L.st.length-1){L.i++;enter()}}
+function choose(i){const s=step();if(s.t==='order'){if(s.pool[i]!==s.parts[L.n]){L.shake=i;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}render();return}L.shake=-1;L.n++;render();return}
+ if(L.pick)return;hush();L.pick=s.opts[i];render();speakStep()}
 const famLine=zh=>{const f=data[0].families.find(f=>f.zh===zh);return f?f.p1.zh+' → '+f.p2.zh:''};
 function settings(x){const o=x.opts,k=cfg(),we=o.section==='WE',sel=(label,id,vals,cur)=>'<label>'+label+'<select data-select="'+id+'">'+vals.map(([v,t])=>'<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
  return head('设置')+'<main class="pad">'+(we?'':sel('题库范围','tier',[['extreme','极限 37 题'],['weekly_extra','额外 22 题'],['all','全部 59 题']],o.tier))+
- sel((we?'WE':'SST')+' 每天新学几题','cap',[1,2,3,4,5,6,8,10].map(n=>[n,n+' 题']),k[o.section])+sel('每轮做几道','limit',[[6,6],[10,10],[15,15],[20,20]],o.limit)+
+ sel((we?'WE':'SST')+' 每天建议学几课','cap',[1,2,3,4,5,6,8,10].map(n=>[n,n+' 课']),k[o.section])+sel('每轮做几道','limit',[[6,6],[10,10],[15,15],[20,20]],o.limit)+
  sel('只练某一步','layer',[[0,'全部，按顺序来'],...(we?[[1,'认八大家族'],[2,'家族两段锚点'],[3,'话题和立场'],[4,'论点和因果'],[5,'例子'],[6,'整篇']]:[[1,'听词认题'],[2,'认要点'],[3,'听和拼要点句'],[5,'拼关键词'],[4,'整篇摘要']])],o.layer)+
- btn('提前练已学过的','early')+btn('再学 1 道新题','more')+(we?btn('自由写一篇','essay')+btn('旧版 38 题（只查阅）','legacy'):'')+
- '<p class="sh-note">已熟：最后一档（没有词库和中文提示的帮助）在两个不同的日子都做对。想边走边听，随身听的播放范围选“'+(we?'WE 37 题':'SST 讲座要点')+'”。</p></main>'}
+ btn('提前练已学过的','early')+(we?btn('自由写一篇','essay')+btn('旧版 38 题（只查阅）','legacy'):'')+
+ '<p class="sh-note">已熟：最后一档（没有词库和中文提示的帮助）在两个不同的日子都做对。练习只会问学过的题。想边走边听全部，随身听的播放范围选“'+(we?'WE 37 题':'SST 讲座要点')+'”。</p></main>'}
 const head=(t,extra='')=>'<header>'+btn('‹ 返回','menu','q')+'<h1>'+esc(t)+'</h1>'+extra+'</header>';
 
 /* ---------- one topic ---------- */
@@ -71,17 +158,15 @@ function fullText(id){const c=deck.find(c=>c.topic===id&&(c.dim==='all'||c.dim==
 function topicPage(id){const cs=deck.filter(c=>c.topic===id&&c.family!==true),rows=records().cards,list=groupsOf(session().opts).flatMap(e=>e[1].map(c=>c.topic)),i=list.indexOf(id),s=id.startsWith('sst:')?sstOf(id):null;
  return head(cs[0].title)+'<main class="pad"><div class="sh-steps">'+cs.map(c=>{const r=rows[c.id];return '<span class="'+(C.known(r)?'st-g':r&&r.weak?'st-w':C.begun(r)?'st-s':'')+'">'+DIM[c.dim]+'</span>'}).join('')+'</div>'+points(id)+fullText(id)+
  (s&&s.keywords&&s.keywords.length?'<h3>要拼对的词</h3><p class="sh-kw">'+s.keywords.map(k=>'<span>'+en(k.en)+esc(k.zh)+'</span>').join('')+'</p>':'')+(s&&s.similar.length?'<p class="sh-note">容易混：'+s.similar.map(v=>(data[1].cards.find(c=>c.sourceId===v)||{}).titleZh).join('、')+'</p>':'')+(s?'<p class="sh-note">'+esc(s.source)+' 未核验录音</p>':'')+
- '</main><footer>'+(i>0?btn('‹','topic:'+list[i-1],'sh-ar'):'')+btn('背这道题','learn:'+id,'pri')+(i>=0&&i<list.length-1?btn('›','topic:'+list[i+1],'sh-ar'):'')+'</footer>'}
+ '</main><footer>'+(i>0?btn('‹','topic:'+list[i-1],'sh-ar'):'')+(taught().has(id)?btn('再学一遍','lesson:'+id)+btn('练这道题','learn:'+id,'pri'):btn('带我学这道题','lesson:'+id,'pri'))+(i>=0&&i<list.length-1?btn('›','topic:'+list[i+1],'sh-ar'):'')+'</footer>'}
 
 /* ---------- learning and practising ---------- */
-function progress(x){const n=Math.max(0,x.n-1);return '<div class="sh-prog"><i style="width:'+Math.min(100,n/x.opts.limit*100)+'%"></i></div>'}
-function learnPage(x){const id=x.learn;return head('先看懂：'+(deck.find(c=>c.topic===id)||{}).title)+'<main class="pad">'+points(id)+'<details><summary>整篇范文</summary>'+fullText(id)+'</details></main><footer>'+btn('▶ 听一遍','hearall')+btn('看懂了，练一练','understood','pri')+'</footer>'}
-// lights each point while it is read
-async function hearAll(id){const t=++hearAll.k,n=id.startsWith('sst:')?sstOf(id).facts.length:2;for(let i=0;i<n;i++){if(t!==hearAll.k||!screen||!$('[data-pt]'))return;mark(i);await hearPoint(id,i);if(t!==hearAll.k)return;await new Promise(r=>setTimeout(r,350))}mark(-1)}
-hearAll.k=0;
+function progress(x){const n=Math.max(0,x.n-1);return '<div class="sh-prog"><i style="width:'+Math.min(100,n/(x.max||x.opts.limit)*100)+'%"></i></div>'}
+
+
 const mark=i=>screen&&screen.querySelectorAll('[data-pt]').forEach(e=>e.classList.toggle('on',Number(e.dataset.pt)===i));
 function hearPoint(id,i){if(id.startsWith('sst:')){const f=sstOf(id).facts[i];return PTE.sayKey('snd','1sstf-'+id.slice(4)+'-'+f.id.toLowerCase(),f.en)}
- const p=weOf(id).body[i];return PTE.speak('ABC'.split('').map(k=>p.abc[k].en).join('. '))}
+ const l=linesOf(id)[i+1];return PTE.sayKey('snd',l[0],l[1])}
 
 function begin(q){const e=q.ex,tested=q.parts?C.tested(q):[];
  run={op:q.op,wrong:0,miss:new Set(),used:[],at:0,done:false,shake:-1,right:null,start:true};
@@ -96,7 +181,7 @@ function card(x){const q=x.q,e=q.ex;if(!run||run.op!==q.op){begin(q);if(q.receip
 }
 const footOf=(q,e)=>e.t==='say'?'<footer>'+(run.open?btn('▶ 听','listen')+(q.intro&&!run.tried?btn('遮住，自己说一遍','cover','pri'):btn('没说出来','g1','bad')+btn(run.miss.size?'漏了 '+run.miss.size+' 处':'都说出来了',run.miss.size?'g2':'g3','pri')):btn('看答案','flip','pri'))+'</footer>':
  '<footer class="thin">'+(e.hear&&e.t==='pick'?btn('▶ 再听','listen'):e.hear?btn('▶ 听提示','hearhint'):'')+btn('不会，看答案','giveup')+'</footer>';
-function feedback(x,q){const r=q.receipt,ok=r&&r.grade===3;return '<footer class="fb '+(ok?'fb-ok':r&&r.grade===2?'fb-mid':'fb-no')+'"><p>'+(ok?'对了':r&&r.grade===2?'差一点':'再记一次')+(run.when?'<small>'+run.when+'</small>':'')+'</p>'+btn(x.n>=x.opts.limit?'完成':'下一题','next','pri')+'</footer>'}
+function feedback(x,q){const r=q.receipt,ok=r&&r.grade===3;return '<footer class="fb '+(ok?'fb-ok':r&&r.grade===2?'fb-mid':'fb-no')+'"><p>'+(ok?'对了':r&&r.grade===2?'差一点':'再记一次')+(run.when?'<small>'+run.when+'</small>':'')+'</p>'+btn(x.n>=(x.max||x.opts.limit)?'完成':'下一题','next','pri')+'</footer>'}
 function opt(html,i,cls){return btn(html,'tap:'+i,'opt '+cls)}
 function pickEx(q,e){const d=run.done;return '<h2>'+esc(e.ask)+'</h2>'+(e.hear?'<button class="sh-hear" data-action="listen" aria-label="再听一遍">▶</button>':'')+'<p class="sh-reveal" lang="en">'+(e.hear&&d?esc(e.reveal):'&nbsp;')+'</p><div class="sh-opts">'+e.opts.map((t,i)=>opt(esc(t),i,d?(t===e.right?'yes':run.used.includes(i)?'not':'dim'):'')).join('')+'</div>'}
 function belongEx(q,e){const d=run.done;return '<h2>'+esc(e.ask)+'<small>选 '+e.need+' 条</small></h2><div class="sh-opts">'+e.items.map((t,i)=>opt(esc(t[0]),i,run.used.includes(i)?(t[1]?'yes':'not'):d?(t[1]?'yes':'dim'):'')).join('')+'</div>'}
@@ -111,28 +196,22 @@ function spellEx(q,e){if(run.done)return '<div class="sh-spelt">'+e.items.map((k
 function sayEx(q){const we=q.section==='WE';
  if(run.open)return '<p class="sh-hint">'+(q.intro&&!run.tried?'先读一遍，再遮住说。':'点一下没说出来的地方。')+'</p><div class="sh-text">'+q.parts.map(p=>'<p lang="en">'+p.segs.map(g=>typeof g==='string'?esc(g):g.free?'<mark class="fr">'+esc(g.en)+'</mark>':'<mark role="button" tabindex="0" data-action="blank:'+g.n+'" class="'+(run.miss.has(g.n)?'mk':'')+'">'+esc(g.en)+'</mark>').join('')+'</p>').join('')+'</div>';
  return '<h2>'+(we?'说出整篇作文':'说出整篇摘要')+'<small>'+(we?'模板已经会了，重点是每个空填什么。':'50–70 词，意思对就行。')+'</small></h2>'+(we?'<ol class="sh-an">'+q.anchors.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>':'')+'<details'+(q.draft?' open':'')+'><summary>想打字检查</summary><textarea id="shDraft" data-draft placeholder="写完点“看答案”，会自动标出漏掉的关键内容">'+esc(q.draft||'')+'</textarea><small data-count>'+C.words(q.draft||'')+' 词</small></details>'}
-function donePage(x){const r=x.round||{n:0,ok:0,miss:[]};return head('这一轮练完了')+'<main class="pad end"><p class="big">'+r.ok+' / '+r.n+'</p><p>一次做对的题</p>'+(r.miss.length?'<h3>还要再见几次</h3><ul>'+[...new Set(r.miss)].map(id=>{const c=deck.find(c=>c.id===id);return c?'<li data-action="topic:'+esc(c.topic)+'" role="button" tabindex="0">'+esc(c.title)+'<small>'+DIM[c.dim]+'</small></li>':''}).join('')+'</ul>':'')+'</main><footer>'+btn('回总表','menu')+btn('再来一轮','start','pri')+'</footer>'}
+function donePage(x){const r=x.round||{n:0,ok:0,miss:[]};return head('这一轮练完了')+'<main class="pad end"><p class="big">'+r.ok+' / '+r.n+'</p><p>一次做对的题</p>'+(r.miss.length?'<h3>还要再见几次</h3><ul>'+[...new Set(r.miss)].map(id=>{const c=deck.find(c=>c.id===id);return c?'<li data-action="topic:'+esc(c.topic)+'" role="button" tabindex="0">'+esc(c.title)+'<small>'+DIM[c.dim]+'</small></li>':''}).join('')+'</ul>':'')+'</main><footer>'+btn('回首页','menu')+(nextLesson(x,taught())?btn('再学一课','lesson:'+nextLesson(x,taught()),'pri'):btn('再来一轮','start','pri'))+'</footer>'}
 function essayPage(){const v=session().essayDraft||'';return head('自由作文')+'<main class="pad"><textarea id="shEssay" data-essay>'+esc(v)+'</textarea><small data-count>'+C.words(v)+' 词（200–300）</small><p class="sh-note">只统计词数，不评分。</p></main>'}
 
 function render(){
  if(!screen||!deck)return;const x=session();
- const at=page==='card'&&x.learn?'learn'+x.learn:page==='card'&&x.q?x.q.op:page==='card'?'home':page;
- if(page==='card'&&!x.learn&&!x.q)page='home';
+ if(page==='card'&&!x.q||page==='lesson'&&!L)page='home';
  screen.className=page==='home'?'home':'';
- screen.innerHTML='<div class="sh-in">'+(page==='card'?(x.learn?learnPage(x):card(x)):page.startsWith('topic:')?topicPage(page.slice(6)):page==='set'?settings(x):page==='essay'?essayPage():page==='done'?donePage(x):board(x))+'<div role="status" aria-live="polite"></div></div>';
+ screen.innerHTML='<div class="sh-in">'+(page==='card'?card(x):page==='lesson'?lessonPage():page.startsWith('topic:')?topicPage(page.slice(6)):page==='set'?settings(x):page==='essay'?essayPage():page==='done'?donePage(x):board(x))+'<div role="status" aria-live="polite"></div></div>';
  const m=$('main');if(page==='home')m.scrollTop=tableTop;
- if(at!==shownAt&&page==='card'&&x.learn&&x.sound!==false)setTimeout(()=>{if(session().learn===x.learn&&page==='card')hearAll(x.learn)},300);
- shownAt=at;
 }
 function advance(x){
  const o=x.opts,rows=records().cards;x.learn='';
- if(x.n>=o.limit){x.q=null;o.topic='';page='done';return}
- const deal=()=>C.schedule(deck,rows,Object.assign({},o,{cap:cfg()[o.section]+(o.extra||0)}),x,Date.now());
- let c=deal();if(!c&&o.topic&&!o.early){o.early=true;c=deal()}
+ if(x.n>=(x.max||o.limit)){x.q=null;o.topic='';page='done';return}
+ let c=deal(x);if(!c&&o.topic&&!o.early&&!x.max){o.early=true;c=deal(x)}
  if(!c){const n=x.n,w=o.wrong;x.q=null;o.topic='';o.wrong=false;page=n?'done':'home';if(!n)setTimeout(()=>report(w?'没有薄弱的了。':'现在没有到点的，刚学的过几分钟会再来。'),60);return}
  x.q=C.issue(c,deck,rows[c.id]);x.n++;x.recent=[...x.recent,c.id].slice(-3);page='card';
- // a topic never practised is taught before it is asked
- if(c.family!==true&&!deck.some(d=>d.topic===c.topic&&C.begun(rows[d.id])))x.learn=c.topic;
 }
 const wait=ms=>ms<90*60000?Math.max(1,Math.round(ms/60000))+' 分钟后':ms<20*3600000?Math.round(ms/3600000)+' 小时后':Math.max(1,Math.round(ms/86400000))+' 天后';
 function settle(g){
@@ -162,17 +241,24 @@ function tap(i){
 function click(ev){
  const b=ev.target.closest('[data-action]');if(!b||busy)return;const a=b.dataset.action;
  if(a==='close'){close();return}
+ if(a.startsWith('tab:')){tab=a.slice(4);tableTop=0;render();return}
+ if(a.startsWith('lesson:')){hush();const id=a.slice(7),x=session();backTo='';lesson(id,x.les&&x.les.id===id&&!taught().has(id)?x.les.i:0);page='lesson';enter();return}
+ if(a==='skip'){write(x=>{x.les=null;x.skip=(x.skip||0)+1});return}
+ if(a==='fwd'){forward();return}
+ if(a==='back'){hush();L.i--;enter();return}
+ if(a==='again'){speakAgain();return}
+ if(a.startsWith('line:')){voice(sayLine(Number(a.slice(5)),['snd','zsnd']));return}
+ if(a==='listenmine'){if(playing()){PTE.pausePlayer();render();return}hush();PTE.playScope('MY');render();report('开始播放，退出研习阁也会继续。');return}
  if(a==='show'){b.classList.toggle('hid');return}
  if(a.startsWith('jump:')){const t=$('#shg'+a.slice(5));if(t)$('main').scrollTop=t.offsetTop-$('main').offsetTop;return}
- if(a.startsWith('tap:')){tap(Number(a.slice(4)));return}
+ if(a.startsWith('tap:')){if(page==='lesson'){choose(Number(a.slice(4)));return}tap(Number(a.slice(4)));return}
  if(a==='next'){hush();next();return}
- if(a==='menu'){hearAll.k++;hush();page=page.startsWith('topic:')&&backTo?backTo:'home';backTo='';render();return}
+ if(a==='menu'){hush();page=page.startsWith('topic:')&&backTo?backTo:'home';backTo='';render();return}
  if(a==='peek'){if(run&&!run.done)run.peeked=true;hush();backTo='card';page='topic:'+session().q.topic;render();return}
  if(a==='resume'){page='card';render();return}
  if(a==='set'||a==='essay'){page=a;render();return}
- if(a.startsWith('topic:')){hearAll.k++;hush();if(page==='home')tableTop=$('main').scrollTop;page=a;render();return}
- if(a.startsWith('hearpt:')){hearAll.k++;const i=Number(a.slice(7)),id=page.startsWith('topic:')?page.slice(6):session().learn;mark(i);hearPoint(id,i).then(()=>mark(-1));return}
- if(a==='hearall'){hearAll(session().learn);return}
+ if(a.startsWith('topic:')){hush();if(page==='home')tableTop=$('main').scrollTop;page=a;render();return}
+ if(a.startsWith('hearpt:')){const i=Number(a.slice(7)),id=page.slice(6);mark(i);hearPoint(id,i).then(()=>mark(-1));return}
  if(a.startsWith('hear:')){sayTopic(a.slice(5));return}
  if(a==='legacy'){close();QUIZ.open('book:m-essay-38');return}
  if(a==='listen'){const q=session().q;if(q){if(q.ex.hear)say(q.ex.hear);else sayTopic(q.topic)}return}
@@ -185,22 +271,23 @@ function click(ev){
  if(/^g[123]$/.test(a)){let g=Number(a[1]);if(g===1&&!run.miss.size)for(const s of C.tested(session().q))run.miss.add(s.n);settle(g===2?C.mark(run.miss.size,run.size||C.tested(session().q).length):g);return}
  if(a.startsWith('view:')){ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{view:a.slice(5)}));tableTop=0;render();return}
  write(x=>{
-  const go=o=>{Object.assign(x.opts,{wrong:false,early:false,extra:0},o);x.n=0;x.recent=[];x.round=null;x.learn='';x.q=null;run=null;advance(x)};
-  if(a==='WE'||a==='SST'){if(x.opts.section!==a){x.opts=Object.assign(defaults(),{section:a,tier:a==='WE'?'':'extreme',limit:x.opts.limit});x.q=null;x.learn='';x.recent=[];tableTop=0}return}
+  const go=(o,max)=>{x.max=max||0;Object.assign(x.opts,{wrong:false,early:false,extra:0},o);x.n=0;x.recent=[];x.round=null;x.learn='';x.q=null;run=null;advance(x)};
+  if(a==='WE'||a==='SST'){if(x.opts.section!==a){x.opts=Object.assign(defaults(),{section:a,tier:a==='WE'?'':'extreme',limit:x.opts.limit});x.q=null;x.learn='';x.les=null;x.skip=0;x.recent=[];tableTop=0}return}
   if(a==='start'){go({topic:''});return}
   if(a==='wrong'||a==='early'){go({topic:'',[a]:true});return}
-  if(a==='more'){go({topic:'',extra:Math.max(0,C.newToday(deck,records().cards,x.opts.section,Date.now())-cfg()[x.opts.section])+1});return}
-  if(a==='understood'){hearAll.k++;hush();x.learn='';return}
+  if(a==='warm'){const t=L.id;hush();if(t.startsWith('sst:')&&x.opts.tier!=='all')x.opts.tier=sstOf(t).tier;go({section:t.startsWith('sst:')?'SST':'WE',topic:t,layer:0},warm(t));return}
   if(a.startsWith('learn:')){const t=a.slice(6),c=deck.find(c=>c.topic===t);if(c.section==='SST'&&x.opts.tier!=='all')x.opts.tier=c.tier;go({topic:t,layer:0})}
  });
 }
 let backTo='';
-function sayTopic(topic){const id=topic.split(':')[1],key=topic.startsWith('we:')?PTE.listenKey&&PTE.listenKey('we-'+id):'1sst-'+id,c=deck.find(c=>c.topic===topic&&(c.dim==='all'||c.dim==='full'));
- if(!c){PTE.sayKey('snd','1sst-'+id,deck.filter(c=>c.topic===topic&&c.layer===3).map(c=>c.answer).join(' '));return}
- if(key)PTE.sayKey('ssnd',key,c.answer);else PTE.speak(c.answer)}
+// the model answer (its recording sits with the topic's last sentence), or its sentences when it has none
+function sayTopic(topic){const ks=PTE.topicKeys?PTE.topicKeys(topic):[],c=deck.find(c=>c.topic===topic&&(c.dim==='all'||c.dim==='full'));
+ if(!c){voice(linesOf(topic).map((l,i)=>['snd',l[0],l[1],i]));return}
+ if(ks.length)PTE.sayKey('ssnd',ks[ks.length-1],c.answer);else PTE.speak(c.answer)}
+function speakAgain(){speakStep()}
 async function open(){
  if(screen)return;screen=document.createElement('section');screen.id='studyHall';screen.setAttribute('aria-label','专项背诵');document.body.appendChild(screen);
- screen.innerHTML='<div class="sh-in"><p class="pad">正在读取资料…</p></div>';page='home';run=null;shownAt='';
+ screen.innerHTML='<div class="sh-in"><p class="pad">正在读取资料…</p></div>';page='home';run=null;
  screen.addEventListener('click',click);
  screen.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
  screen.addEventListener('change',e=>{const k=e.target.dataset.select,val=e.target.value;if(!k)return;
@@ -214,9 +301,9 @@ async function open(){
   render()}
  catch(e){loading=null;if(screen)screen.innerHTML='<div class="sh-in"><p class="pad">资料加载失败。</p>'+btn('关闭后重试','close')+'</div>'}
 }
-async function load(){loading=loading||Promise.all(['we-v4.2.1-confirmed','sst-v1','we-v1'].map(async n=>{const r=await fetch('materials/'+n+'.json');if(!r.ok)throw Error(n);return r.json()}));data=await loading;deck=deck||C.makeDeck(...data)}
+async function load(){loading=loading||Promise.all(['we-v4.2.1-confirmed','sst-v1','we-v1','lesson-v1'].map(async n=>{const r=await fetch('materials/'+n+'.json');if(!r.ok)throw Error(n);return r.json()}));data=await loading;deck=deck||C.makeDeck(...data.slice(0,3))}
 // for the home page: both boards at a glance
-function summary(){if(!deck)return null;const rows=records().cards,now=Date.now();return{SST:C.stats(own('SST','extreme'),rows,now),WE:C.stats(own('WE'),rows,now)}}
+function summary(){if(!deck)return null;const rows=records().cards,now=Date.now();return{SST:C.stats(own('SST','extreme'),rows,now),WE:C.stats(own('WE'),rows,now),next:(()=>{const d=taught(),x={opts:defaults()},id=nextLesson(x,d);return id?titleOf(id):''})(),learnt:{SST:topics(defaults()).filter(t=>taught().has(t)).length,WE:topics({section:'WE'}).filter(t=>taught().has(t)).length}}}
 window.addEventListener('ciling-rollback',()=>{busy=false;run=null;if(page!=='card')page='home';render();report('本次保存失败，已恢复上次记录。')});
 window.StudyHall={open,load,summary};
 })();
