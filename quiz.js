@@ -537,7 +537,7 @@ function go(d,noAnim,afterTpl){holdNext();
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
   draw();$('qzScroll').scrollTop=0;
-  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w])){A.sayOnce('snd',q.w);cue(q)}
+  const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(q.lq&&q.lq.type==='col'&&q.lq.pv)&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w])){A.sayOnce('snd',q.w);cue(q)}
 }
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}

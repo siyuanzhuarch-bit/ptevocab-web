@@ -292,7 +292,7 @@ const CSS=`
 .cm{display:grid;gap:8px;margin-top:10px}.cm-c{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;position:relative}.cm-c p{margin:0}.cm-c .cm-zh{font:600 15px/1.4 "Noto Sans SC",sans-serif;color:var(--sub)}.cm-c .cm-en{font:700 19px/1.5 Inter,sans-serif;color:var(--ink)}.cm-c .cm-en i{font-style:normal;border-bottom:2.5px solid var(--line)}
 .cm-c.cm-on{border-color:var(--blue);background:var(--card)}.cm-c.cm-on .cm-en i{border-color:var(--blue)}.cm-c.cm-ok{border-color:#7cc78a}.cm-c.cm-ok .cm-en b{color:#2f9e47}.cm-c.cm-miss{border-color:#e0a02a}.cm-c.cm-miss .cm-en b{color:#c07a10}.cm-c.cm-pop{animation:lqPop .35s ease}.cm-c.cm-full .cm-en b{color:var(--blue)}.cm-c.cm-full.cm-ok .cm-en b{color:#2f9e47}
 .cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:4px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{margin-top:9px;cursor:pointer}
-.cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing{opacity:.6}
+.cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing,.cm-sx.playing{opacity:.6}.cm-sx{width:30px;height:30px;border-radius:15px;border:none;background:rgba(47,98,214,.14);color:var(--blue);font-size:11px;padding:0 0 0 2px;margin:0 7px 0 0;vertical-align:middle;position:relative}.cm-sx::after{content:'';position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}.cm-c.cm-read{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .cm-t{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}.cm-t button{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid #e8c57a;background:#fff3d6;color:#6a4a10;font:700 17px Inter,sans-serif;box-shadow:0 3px 0 #e8c57a}.cm-t .cm-used{visibility:hidden}.cm-t .cm-bad{background:#fde2e0;border-color:#e0574a;color:#8a2a20;box-shadow:none;animation:lqShake .35s}
 .cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
 .rtb{display:block;color:var(--ink);font:500 15.5px/1.5 "Noto Sans SC",sans-serif;text-align:left}.rtb-t{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;background:rgba(138,95,192,.14);color:#6b41ab}
@@ -326,6 +326,14 @@ function czFx(q){const f=fxOf(q.w)||[],x=f[q.xi]||f[0],a=q.opts&&q.opts[q.ai];if
 function czSent(x,bl,fill){const s=x.s,cut=[];for(const [a,b] of x.h)cut.push([a,b,a===bl[0]?'gap':'b']);if(!cut.some(c=>c[2]==='gap'))cut.push([bl[0],bl[1],'gap']);cut.sort((p,q)=>p[0]-q[0]);
   let out='',at=0;for(const [a,b,k] of cut){if(a<at)continue;out+=esc(s.slice(at,a));out+=k==='gap'?(fill?`<span class="lq-gap f">${esc(fill)}</span>`:'<span class="lq-gap">　　　</span>'):`<b>${esc(s.slice(a,b))}</b>`;at=b}
   return out+esc(s.slice(at))}
+/* 3.11.2 搭配配对 reads by itself: the collocations of a first meeting once in order, then each pair as it is matched. They
+   queue up, so quick tapping cuts none of them short. Anything else that speaks (a ▶, a word tapped in a sentence, the next
+   question) ends the queue. Off together with 选完自动朗读, silent while 随身听 plays. */
+let CQ={id:'',list:[],on:false};
+function colRead(q,ix){if(!cfg().readOnPick||A.P&&A.P.on)return;if(CQ.id!==q.id)CQ={id:q.id,list:[],on:false};const c=CQ;c.list.push(...ix);if(c.on)return;c.on=true;
+  (async()=>{while(c.list.length&&CQ===c){const host=document.querySelector(`[data-colq="${q.id}"]`);if(!host)break;const i=c.list.shift(),p=q.pairs[i],lit=on=>document.querySelectorAll(`[data-colq="${q.id}"] [data-l="${i}"]`).forEach(e=>e.classList.toggle('cm-read',on));
+    lit(true);const ok=await A.sayOnce('snd',colKey(p));lit(false);if(ok!==true){c.list=[];break}await new Promise(r=>setTimeout(r,260))}c.on=false})()}
+const colKey=p=>p[2]||'col '+p[3].toLowerCase();
 // st: the persisted state of this attempt {done, ok, answer, tries}. opts: {onFirst(ok,ans), onDone(), untilRight, label, continueText}
 function render(box,q,st,opts){
   opts=opts||{};st=st||{};
@@ -447,24 +455,27 @@ function render(box,q,st,opts){
        and moves on. The word being studied (q.ti): missed once = 勉强记得, twice = wrong; misses elsewhere = 勉强记得. */
     const ti=q.ti==null?0:q.ti,n=q.pairs.length,matched=st.matched||[],missed=st.missed||[],tries=st.ctry||(st.ctry={});
     const next=()=>q.pairs.findIndex((_,i)=>!matched.includes(i));let sel=st.sel!=null&&!matched.includes(st.sel)?st.sel:next(),bad=-1,pop=-1,told='';
-    const sayKey=p=>p[2]||'col '+p[3].toLowerCase();
+    box.firstChild.dataset.colq=q.id;const quiet=()=>{if(CQ.id===q.id)CQ.list=[]};
     const exHtml=(p,gap)=>{const x=colEx(p);if(!x)return '';const hs=p[0].toLowerCase().split(/\s+/),same=t=>hs.some(h=>t===h||h.length>3&&t.slice(0,4)===h.slice(0,4));
       return x[0].split('*').map((t,i)=>!(i%2)?esc(t):gap?t.split(/\s+/).map(w=>same(w.toLowerCase())?'<b>'+esc(w)+'</b>':'____').join(' ').replace(/____( ____)+/g,'____'):'<b>'+esc(t)+'</b>').join('')};
     const cards=(full)=>q.pairs.map((p,i)=>{const got=full||matched.includes(i),x=got&&full?colEx(p):null,hw=st.done&&i===ti&&headOf(p[0]);
-      return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配和例句">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en">${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<div class="cm-rt" data-cp="${i}">${rootHtml(hw)}</div>`:''}</div>`}).join('');
+      return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en"><button class="cm-sx" data-cx="${i}" aria-label="读例句">▶</button>${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<div class="cm-rt" data-cp="${i}">${rootHtml(hw)}</div>`:''}</div>`}).join('');
     const draw=()=>{const z=box.querySelector('.lq-z');
       if(st.done){if(z)z.textContent=st.dk?'答案，点句子里的词看意思':missed.length?'橙色的错过，看看例句':'三组全对！';body.innerHTML=`<div class="cm">${cards(true)}</div>`;return}
       if(q.pv&&!st.seen){if(z)z.textContent='有没见过的搭配，先看一眼，再来配';body.innerHTML=`<div class="cm">${cards(true).replace(/ cm-(ok|miss)(?=[" ])/g,'')}</div><div class="lq-row"><button class="pri" data-start>看好了，开始配</button></div>`;return}
       if(z)z.textContent='看中文，点下面的词，补进亮着的那一行';
       body.innerHTML=`<div class="cm">${cards(false)}</div><div class="cm-t">${q.right.map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${matched.includes(m)?'cm-used':i===bad?'cm-bad':''}">${esc(r)}</button>`}).join('')}</div>${told?`<div class="cm-h">${told}</div>`:''}`};
     const settle=()=>{const wrong=(tries[ti]||0)>=2;st.hard=!wrong&&(missed.length>0||!!st.pv);seenCols(q.pairs);stChanged();finish(!wrong,'pairs');draw()};
-    const take=i=>{matched.push(i);st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;A.sayOnce('snd',sayKey(q.pairs[i]));if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
+    const take=i=>{matched.push(i);st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;colRead(q,[i]);if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
     draw();
-    body.onclick=async ev=>{
-      const cs=ev.target.closest('[data-cs]');if(cs){const k=sayKey(q.pairs[+cs.dataset.cs]);if(await A.sayOnce('snd',k,cs)&&cs.isConnected)A.sayOnce('ssnd',k,cs);return}
+    if(!done&&q.pv&&!st.seen&&opts.autoplay!==false&&!st.rd){st.rd=1;setTimeout(()=>{if(!st.seen)colRead(q,q.pairs.map((_,i)=>i))},250)}
+    else if(done&&st.dk&&!st.rd2){st.rd2=1;colRead(q,q.pairs.map((_,i)=>i))}
+    body.onclick=ev=>{
+      // ▶ beside the collocation reads the collocation, ▶ before the sentence reads the sentence
+      const cs=ev.target.closest('[data-cs],[data-cx]');if(cs){quiet();const x=cs.dataset.cx;A.sayOnce(x!=null?'ssnd':'snd',colKey(q.pairs[+(x!=null?x:cs.dataset.cs)]),cs);return}
       const cp=ev.target.closest('[data-cp]');if(cp){openPair(q.pairs[+cp.dataset.cp]);return}
       if(st.done)return;
-      if(ev.target.closest('[data-start]')){st.seen=1;st.pv=1;stChanged();draw();return}
+      if(ev.target.closest('[data-start]')){if(CQ.list.length||CQ.on){quiet();A.stopSay&&A.stopSay()}st.seen=1;st.pv=1;stChanged();draw();return}
       const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
       if(l&&!r){const i=+l.dataset.l;if(q.pv&&!st.seen||matched.includes(i))return;sel=i;st.sel=i;bad=-1;told='';draw();return}
       if(!r||r.classList.contains('cm-used'))return;const ri=+r.dataset.r,p=q.pairs[sel];
