@@ -164,6 +164,7 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
     <div class="pl-today"><div><b>${t.n}/${t.target}</b><small>今天完成${t.going?` · ${t.going} 进行中`:''}</small></div><div><b>${t.due+t.learn}</b><small>现在到期</small></div><div><b>${t.nw}/${t.quota}</b><small>今日新词</small></div><div><b>${t.streak}</b><small>连续达成</small></div></div>
     ${t.target<t.goal?`<p class="pl-sub" style="margin-top:8px">今天最多能完成 ${t.target} 个不同的词（已学过的词 + 今天的新词配额 ${t.quota}），所以今天按 ${t.target} 算达成。学过的词多了，就能达到 ${t.goal}。</p>`:''}
     ${t.reached?`<p class="pl-sub" style="margin-top:8px">✅ 今天已达成${t.receipt?`：${esc(t.receipt.msg||'')}`:t.rewardPending?'，奖励待发放（下次学习或打开计划时自动补发）':''}</p>`:''}
+    ${window.HOME&&HOME.clockSheet?'<p class="pl-sub" style="margin-top:8px"><button class="ib" data-clock>⏱ 学习时间 · 清零</button></p>':''}
     <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
     <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
     <h4>拼字母的题出多少</h4><div class="pl-rets">${[['less','少一点','最多每 10 题 1 道'],['mid','适中','最多每 5 题 1 道'],['more','多一点','最多每 3 题 1 道']].map(([k,n,d])=>`<button class="pl-ret${(v.cfg.spell||'mid')===k?' on':''}" data-spell="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
@@ -177,6 +178,7 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
       if(g==='custom'){const box=m.querySelector('.pl-opts');if(box.querySelector('input'))return;box.insertAdjacentHTML('beforeend',`<span class="pl-cus"><input type="number" min="10" max="500" step="10" value="${v.cfg.goal}" inputmode="numeric"><button class="ib pri" data-cus>确定</button></span>`);box.querySelector('input').focus();return}
       setGoal(+g);m.remove();openSheet(onChange);onChange&&onChange();return}
     if(e.target.closest('[data-cus]')){const n=Math.round(+m.querySelector('.pl-cus input').value);if(!(n>=10&&n<=500)){A().toast('请输入 10–500 之间的数');return}setGoal(n);m.remove();openSheet(onChange);onChange&&onChange();return}
+    if(e.target.closest('[data-clock]')){m.remove();HOME.clockSheet();return}
     const sb=e.target.closest('[data-spell]');if(sb){const v2=state();v2.cfg.spell=sb.dataset.spell;save(v2);m.remove();openSheet(onChange);return}
     const rb=e.target.closest('[data-ret]');if(rb){const v2=state();v2.cfg.ret=+rb.dataset.ret;save(v2);m.remove();openSheet(onChange);onChange&&onChange()}}}
 // changing the goal keeps today's snapshot and today's achievement; a lower goal that is already met is reached now

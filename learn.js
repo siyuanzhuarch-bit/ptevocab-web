@@ -15,7 +15,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const uid=()=>'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isWord=w=>/^[a-z]{3,12}$/i.test(w);
-const TYPE_NAME={mean:'词义识别',rev:'中译英',listen:'听音识义',tiles:'点字母拼词',col:'搭配连线',fib:'例句填空',form:'词形变化',vn:'词形互换',cz:'搭配填空'};
+const TYPE_NAME={mean:'词义识别',rev:'中译英',listen:'听音识义',tiles:'点字母拼词',col:'搭配配对',fib:'例句填空',form:'词形变化',vn:'词形互换',cz:'搭配填空'};
 const DIM={mean:'mean',rev:'mean',listen:'listen',tiles:'ortho',col:'col',fib:'ctx',form:'form',vn:'form',cz:'col'};
 // 3.2 FIB 固定搭配: a collocation entry (transform into, at the heart of) and its source sentences
 const fxOf=w=>window.VOCAB&&VOCAB.fxOf?VOCAB.fxOf(w):null;
@@ -81,7 +81,7 @@ function phraseCol(w){if(!isPhrase(w)||COL_SKIP.has(String(w).toLowerCase()))ret
   if(!f||!COL_TYPES.has((f.b||[]).map(b=>b[2]).join('+'))||String(W(w)[0]).includes('…'))return null;
   const sp=colSplit(W(w)[0]);return sp?[sp[0],sp[1],w,sp[0]+' '+sp[1]]:null}
 function colOf(w){const pc=phraseCol(w);if(pc)return pc;if(!builtIn(w))return null;const e=W(w);if(!e||!e[6])return null;
-  for(const c of String(e[6]).split(/[；;]/)){const t=c.trim().replace(AUX,'');if(!t.toLowerCase().startsWith(w.toLowerCase()+' ')||COL_SKIP.has(t.toLowerCase()))continue;
+  for(const c of String(e[6]).split(/[；;]/)){const t=c.trim().replace(AUX,'');if(!t.toLowerCase().startsWith(w.toLowerCase()+' ')||COL_SKIP.has(t.toLowerCase())||!(window.COLEX&&COLEX[t.toLowerCase()]))continue; // 3.11.0: only with a sentence that uses it
     const tail=t.slice(w.length).trim();if(tail&&!/^(sb|sth)$/i.test(tail))return[w,tail,null,t]}return null}
 let COLW=null;function colWords(){if(!COLW)COLW=Object.keys(A.D.W).filter(w=>colOf(w)).concat(phrases().filter(phraseCol));return COLW}
 // every tail a head is known to take (dictionary collocations of that word and library entries with the same head)
@@ -95,6 +95,14 @@ const first=t=>String(t).toLowerCase().split(/\s+/)[0];
 function colClash(p,q){const a=first(p[1]),b=first(q[1]);if(a===b||(PREPS.includes(a)&&PREPS.includes(b)&&near(a,b)))return true;
   const ta=headTails(p[0]),tb=headTails(q[0]);return ta.has(q[1].toLowerCase())||tb.has(p[1].toLowerCase())||[...ta].some(t=>first(t)===b&&PREPS.includes(b))||[...tb].some(t=>first(t)===a&&PREPS.includes(a))}
 const isPrep=p=>PREPS.includes(first(p[1]))||/^(that|sth|sb)\b/i.test(p[1]);
+// 3.11.0: the sentence that shows a collocation, *marked*, and its Chinese: the module's own, or memo.js for built-in words
+function colEx(p){if(!p[2])return (window.COLEX||{})[p[3].toLowerCase()]||null;const x=(fxOf(p[2])||[])[0];if(!x)return null;let o='',at=0;for(const [a,b] of x.h){o+=x.s.slice(at,a)+'*'+x.s.slice(a,b)+'*';at=b}return[o+x.s.slice(at),x.zh||'']}
+const colSeen=()=>A.LS.get('pte-col-seen',{})||{};
+function seenCols(ps){try{CilingStore.atomic(()=>{const v=colSeen();for(const p of ps)v[p[3]]=(v[p[3]]||0)+1;A.LS.set('pte-col-seen',v)})}catch(e){console.log(e)}}
+// roots or memory aid of an entry; a phrase borrows those of its first word that has any
+function rootOf(w){const e=W(w);if(!e)return '';const r=e[4]||(e[12]&&e[12].rt&&window.VOCAB?VOCAB.rtText(e[12].rt):'')||'';if(r)return r;
+  if(/\s/.test(String(e[0])))for(const t of String(e[0]).split(/\s+/)){const h=t.length>3&&headOf(t.replace(/[^A-Za-z'-]/g,''));if(h&&A.D.W[h][4])return h+'：'+A.D.W[h][4]}
+  return e[5]||''}
 const colZh=p=>(window.COLZH&&(COLZH[p[3]]||COLZH[(p[2]||'').toLowerCase()]||COLZH[p[2]]))||(p[2]?short(p[2]):'');
 // a built-in word opens its full page; a module or dictionary word opens its card
 // the dictionary word behind a collocation's first half (transforms → transform), for its meaning and memory notes
@@ -143,13 +151,18 @@ function make(type,w){
   else if(type==='col'){
     // three pairs, answerable one way only (colClash); the order is shuffled and q.ti marks the word being studied
     const own=colOf(w);if(!own)return null;
-    const pairs=[own];for(const x of shuffle(colWords())){if(pairs.length>=3)break;const p=colOf(x);if(!p||x===w)continue;
+    const rec=A.LS.get('pte-quiz-rec',{})||{},all=shuffle(colWords()); // 3.11.0: words already met first
+    const pairs=[own];for(const x of all.filter(x=>rec[x]).concat(all.filter(x=>!rec[x]))){if(pairs.length>=3)break;const p=colOf(x);if(!p||x===w)continue;
       // at most one pair whose other half is a preposition: many verbs take several (transmitted by / to), and a second
       // one would leave two right answers; a content word (ethnic ↔ minorities) only fits its own head
       if(isPrep(p)&&pairs.some(isPrep))continue;
       if(pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;pairs.push(p)}
     if(pairs.length<3)return null;
-    const ord=shuffle([0,1,2]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);q.right=shuffle(q.pairs.map(p=>p[1]))}
+    const ord=shuffle([0,1,2]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);
+    // never met → shown first (q.pv); all three met twice → one word too many, so the last row is not a gift
+    const sn=colSeen();q.pv=q.pairs.some(p=>!sn[p[3]]);let extra=[];
+    if(q.pairs.every(p=>(sn[p[3]]||0)>=2))for(const x of all){const p=colOf(x);if(!p||isPrep(p)||q.pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;extra=[p[1]];break}
+    q.right=shuffle(q.pairs.map(p=>p[1]).concat(extra))}
   else if(type==='fib'){const s=e[8];q.sentence=s.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';const o=shuffle([w].concat(fibOthers(w)));if(o.length<3)return null;q.opts=o.map(x=>W(x)[0]);q.ai=o.indexOf(w);q.words=o}
   else if(type==='cz'){const f=fxOf(w);if(!f)return null;const xi=rnd(f.length),x=f[xi];if(!x.b||!x.b.length)return null;
     // particles are the classic FIB trap, so they are blanked a little more often than the content words
@@ -265,7 +278,17 @@ const CSS=`
 .lq-slots button.ok{border-style:solid;border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots button.x{border-style:solid;border-color:#e0574a;color:#b3261e;background:#fde2e0;text-decoration:line-through}
 .lq-mine{font:800 18px Inter,sans-serif;color:var(--ink);letter-spacing:.5px}.lq-mine i{font-style:normal;color:#b3261e;text-decoration:underline wavy #e0574a}
 .lq-slots button.fx{border:none;background:none;color:var(--ink);width:auto;min-width:16px;padding:0 1px;margin:2px 0}
-.lq-slots button[data-s]{border-color:#9a5fd6;touch-action:none}
+.lq-slots button[data-s]{border-color:#9a5fd6;touch-action:none}.lq-tiles button{touch-action:none}
+.lq-slots button.ok[data-s]{border-color:#2f9e47}.lq-slots button.x[data-s]{border-color:#e0574a;text-decoration:none}
+.lq-slots button.sw{position:relative;box-shadow:0 0 0 3px #f2b84b}.lq-slots button.sw::after{content:'⇄';position:absolute;left:0;right:0;bottom:-21px;font:800 15px Inter,sans-serif;color:#c07a10;text-decoration:none}.lq-slots button.sel{transform:translateY(-4px);background:#fff3d6}
+.lq-fix{margin-top:28px;font-size:14px;color:var(--ink)}
+.cm{display:grid;gap:8px;margin-top:10px}.cm-c{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;position:relative}.cm-c p{margin:0}.cm-c .cm-zh{font:600 15px/1.4 "Noto Sans SC",sans-serif;color:var(--sub)}.cm-c .cm-en{font:700 19px/1.5 Inter,sans-serif;color:var(--ink)}.cm-c .cm-en i{font-style:normal;border-bottom:2.5px solid var(--line)}
+.cm-c.cm-on{border-color:var(--blue);background:var(--card)}.cm-c.cm-on .cm-en i{border-color:var(--blue)}.cm-c.cm-ok{border-color:#7cc78a}.cm-c.cm-ok .cm-en b{color:#2f9e47}.cm-c.cm-miss{border-color:#e0a02a}.cm-c.cm-miss .cm-en b{color:#c07a10}.cm-c.cm-pop{animation:lqPop .35s ease}.cm-c.cm-full .cm-en b{color:var(--blue)}.cm-c.cm-full.cm-ok .cm-en b{color:#2f9e47}
+.cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:4px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{font-size:13px;color:#8a5fc0;margin-top:3px;cursor:pointer}
+.cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing{opacity:.6}
+.cm-t{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}.cm-t button{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid #e8c57a;background:#fff3d6;color:#6a4a10;font:700 17px Inter,sans-serif;box-shadow:0 3px 0 #e8c57a}.cm-t .cm-used{visibility:hidden}.cm-t .cm-bad{background:#fde2e0;border-color:#e0574a;color:#8a2a20;box-shadow:none;animation:lqShake .35s}
+.cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
+.lq-tr em{display:block;font-style:normal;color:#8a5fc0;margin-top:1px}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .lq-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .lq-row button{height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Noto Sans SC",sans-serif}
@@ -283,10 +306,13 @@ const CSS=`
 .lq-fb b.lq-w{color:var(--blue);font:800 16px Inter,sans-serif;cursor:pointer;text-decoration:underline dotted}
 .lq-fb .r{font-weight:800}.lq-cz b{color:var(--blue)}.lq-fb .r.lq-ok{color:#2f9e47}.lq-fb .r.lq-bad{color:#c0392b}
 @keyframes lqShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-color-scheme:dark){.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
+@media (prefers-color-scheme:dark){.cm-t button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-tr em,.cm-c .cm-rt{color:#c4a4ee}.lq-slots button.sel{background:#3a3020}.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
 `;
 const esc=s=>A.esc(String(s==null?'':s));
 // the sentence with the collocation's words in bold and the blank as a gap (or, answered, the word filled in)
+function czFx(q){const f=fxOf(q.w)||[],x=f[q.xi]||f[0],a=q.opts&&q.opts[q.ai];if(!x)return null;if(x.s.slice(q.bl[0],q.bl[1])===a)return x;
+  // a question saved before the sentences were replaced (3.11.0): find its blank again, or go without the sentence
+  const b=(x.b||[]).find(b=>x.s.slice(b[0],b[1])===a);if(!b)return null;q.bl=[b[0],b[1]];return x}
 function czSent(x,bl,fill){const s=x.s,cut=[];for(const [a,b] of x.h)cut.push([a,b,a===bl[0]?'gap':'b']);if(!cut.some(c=>c[2]==='gap'))cut.push([bl[0],bl[1],'gap']);cut.sort((p,q)=>p[0]-q[0]);
   let out='',at=0;for(const [a,b,k] of cut){if(a<at)continue;out+=esc(s.slice(at,a));out+=k==='gap'?(fill?`<span class="lq-gap f">${esc(fill)}</span>`:'<span class="lq-gap">　　　</span>'):`<b>${esc(s.slice(a,b))}</b>`;at=b}
   return out+esc(s.slice(at))}
@@ -302,9 +328,9 @@ function render(box,q,st,opts){
   if(q.type==='listen')h+=`<div style="text-align:center;margin-top:8px"><button class="lq-say big" data-say>▶</button></div><div class="lq-z" style="margin-top:6px">听读音，选意思${done?'：<b>'+esc(e[0])+'</b>':''}</div>`;
   if(q.type==='tiles')h+=`<div class="lq-p zh">${esc(q.cn)}</div><button class="lq-say" data-say>▶ 听一遍</button>`;
   if(q.type==='vn')h+=`<div class="lq-p">${esc(e[0])}</div><div class="lq-z">${esc(q.cn)} · ${q.pos==='n'?'动词':'名词'}　它的${q.pos==='n'?'名词':'动词'}形式是？</div>`;
-  if(q.type==='fib'||q.type==='form')h+=`<div class="lq-s">${esc(q.sentence).replace('_____','<b>_____</b>')}</div><div class="lq-z">${esc(q.zh)}</div>`;
-  if(q.type==='cz'){const x=(fxOf(q.w)||[])[q.xi];if(x)h+=`<div class="lq-s" style="text-align:left">${czSent(x,q.bl,done?q.opts[q.ai]:null)}</div><div class="lq-z">选出空格里的词（加粗的是这组搭配的其他部分）</div>`}
-  if(q.type==='col')h+=`<div class="lq-z" style="margin-top:6px">${done?'答案：每一行就是一组搭配':'先点左边的词，再点右边能和它搭配的词'}</div>`;
+  if(q.type==='fib'||q.type==='form')h+=`<div class="lq-s" lang="en">${esc(q.sentence).replace('_____','<b>_____</b>')}</div><div class="lq-z">${esc(q.zh)}</div>`;
+  if(q.type==='cz'){const x=czFx(q);if(x)h+=`<div class="lq-s" lang="en" style="text-align:left">${czSent(x,q.bl,done?q.opts[q.ai]:null)}</div><div class="lq-z">选出空格里的词（加粗的是这组搭配的其他部分）</div>`}
+  if(q.type==='col')h+=`<div class="lq-z" style="margin-top:6px"></div>`;
   h+=`<div class="lq-body"></div><div class="lq-after"></div></div>`;
   box.innerHTML=h;
   const body=box.querySelector('.lq-body'),after=box.querySelector('.lq-after');
@@ -316,19 +342,12 @@ function render(box,q,st,opts){
     // the answer is shown as right/wrong only after it has been saved; if saving fails the question opens again
     try{opts.onFirst&&opts.onFirst(ok,ans)}catch(err){console.log(err);const b=JSON.parse(before);for(const k of Object.keys(st))delete st[k];Object.assign(st,b);
       if(A&&A.toast)A.toast('这一题没能保存，请再答一次',2600);render(box,q,st,opts);return}if(!opts.noRead)readWord(q.w);if(!opts.noAfter)showAfter()};
-  // every pair of a matching question: tap to open the word; an example only when the word's own sentence uses the pair
-  // every pair after a matching question: the collocation, its Chinese and an example that uses it; tap to open the entry
-  function colAfter(q){const re=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    return `<div class="lq-cols">${q.pairs.map((p,pi)=>{const [w,t,k]=p,fx=k&&fxOf(k),e2=W(w)||[],own=String(e2[8]||'').replace(/\*/g,''),
-      ok2=!fx&&own&&new RegExp('\\b'+re(w)+'\\w*\\s+(\\w+\\s+){0,2}'+re(first(t)),'i').test(own),s2=fx?fx[0].s:ok2?own:'',z=fx?fx[0].zh:ok2?e2[9]||'':'';
-      const hw=headOf(w),hm=hw?short(hw):'';
-      return `<button class="lq-cw" data-cp="${pi}"><span class="vb-say" data-cs="${pi}" title="读">🔊</span><b>${esc(w)} ${esc(t)}</b> <span>${esc(colZh(p))}</span>${hw?`<em class="lq-hw">${esc(hw)}：${esc(hm)}</em>`:`<em class="lq-hw" data-hw="${esc(w)}"></em>`}${s2?`<small>${esc(s2)}${z?'<br>'+esc(z):''}</small>`:''}</button>`}).join('')}</div>`}
-  function czAfter(q){const x=(fxOf(q.w)||[])[q.xi];if(!x)return'';const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=esc(s.slice(at,a))+'<b>'+esc(s.slice(a,b))+'</b>';at=b}
-    return `<div style="margin-top:6px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink)" class="lq-cz">${out+esc(s.slice(at))}</div><div style="color:var(--sub);font-size:13px">${esc(x.zh||'')}</div>`}
+  function czAfter(q){const x=czFx(q);if(!x)return'';const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=esc(s.slice(at,a))+'<b>'+esc(s.slice(a,b))+'</b>';at=b}
+    return `<div style="margin-top:6px;font:500 14px/1.55 Inter,sans-serif;color:var(--ink)" class="lq-cz" lang="en">${out+esc(s.slice(at))}</div><div style="color:var(--sub);font-size:13px">${esc(x.zh||'')}</div>`}
   function showAfter(){
     const ok=st.ok;
     const col=(e[6]||'').split(/[；;]/)[0];
-    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?(st.hard?'✓ 连对（其他组连错过，按勉强记得记）':'✓ 首答正确'):st.dk?'💡 答案':q.type==='col'?'✗ 这个词的搭配连错过':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${''}${q.type==='cz'?czAfter(q):''}</div>
+    after.innerHTML=`<div class="lq-fb"><span class="r ${ok?'lq-ok':'lq-bad'}">${ok?(st.hard?(q.type==='tiles'?'✓ 换一次就对（按勉强记得记）':'✓ 配对了（按勉强记得记）'):'✓ 首答正确'):st.dk?'💡 答案':q.type==='col'?'✗ 这个词的搭配错了两次':'✗ 首答错误'}</span>　<b class="lq-w" data-w>${esc(e[0]||q.w)}</b> ${esc(full(q.w))}${col?`<br><span style="color:var(--sub)">搭配：${esc(col)}</span>`:''}${q.type==='fib'||q.type==='form'?`<br><span style="color:var(--sub)">${esc(e[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>')}</span>`:''}${''}${q.type==='cz'?czAfter(q):''}</div>
       ${opts.onDone?`<div class="lq-row"><button class="pri" data-next>${esc(opts.continueText||'继续')}</button></div>`:''}`;
     const w=after.querySelector('[data-w]');if(w)w.onclick=()=>openAny(q.w);
     after.querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>openAny(b.dataset.cw));
@@ -343,7 +362,8 @@ function render(box,q,st,opts){
     const tr=i=>{const o=String(q.opts[i]),zh=/[\u4e00-\u9fff]/.test(o),ws=q.type!=='cz'&&q.words&&q.words[i];
       if(ws&&W(ws))return zh?W(ws)[0]:short(ws);if(zh)return '';const x=W(o)?o:W(o.toLowerCase())?o.toLowerCase():null;return x?short(x):''};
     const paint=()=>{bs.forEach((b,i)=>{b.classList.toggle('lq-ok',i===q.ai);b.classList.toggle('lq-bad',i===st.answer&&i!==q.ai);
-      if(st.done&&!b.querySelector('.lq-tr')){const t=tr(i);if(t)b.insertAdjacentHTML('beforeend',`<small class="lq-tr">${esc(t)}</small>`)}})};
+      if(st.done&&!b.querySelector('.lq-tr')){const t=tr(i),o=String(q.opts[i]),ws=q.type!=='cz'&&q.words&&q.words[i],rw=ws&&W(ws)?ws:W(o)?o:headOf(o),r=rw?rootOf(rw):''; // 3.11.0: roots right here, no scrolling down
+        if(t||r)b.insertAdjacentHTML('beforeend',`<small class="lq-tr">${esc(t)}${r?`<em>${esc(r)}</em>`:''}</small>`)}})};
     if(done)paint();
     body.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
       if(st.done){const ws=q.words&&q.words[i];if(ws&&W(ws))openAny(ws);return}
@@ -357,84 +377,91 @@ function render(box,q,st,opts){
     if(st.done&&st.ok&&!st.fill){fill=blank.map(i=>i)}
     const letterAt=i=>{const j=blank.indexOf(i);if(j<0)return word[i];const id=fill[j];return id===undefined?'':q.tiles.find(t=>t.id===id).c};
     const full=()=>fill.filter(x=>x!==undefined).length===nb;
+    // 3.11.0: no 确认 button. As soon as every blank is filled the spelling is checked: right → done; wrong → right letters
+    // turn green, wrong ones red, and ⇄ marks two boxes to swap (drag one onto the other, or tap one then the other). Each
+    // swap is checked again, so the word finishes by itself once it is right. Put right with one swap = 勉强记得, more = wrong.
+    const need=j=>word[blank[j]],at=j=>{const id=fill[j];return id===undefined?'':q.tiles.find(t=>t.id===id).c},isWrong=()=>full()&&blank.some((_,j)=>at(j)!==need(j));
+    const swapHint=()=>{const bad=blank.map((_,j)=>j).filter(j=>at(j)!==need(j));let one=null;
+      for(const j of bad)for(const k of bad)if(j!==k&&at(k)===need(j)){if(at(j)===need(k))return[j,k];one=one||[j,k]}return one||[]};
+    let pick2=-1,lock=false;
     const draw=()=>{
-      // spelled right: show the whole word as plain text, no letter boxes
-      if(st.done&&st.ok){body.innerHTML=`<div class="lq-full">${esc(q.w)}</div>`;return}
-      // 3.9.4: after a wrong spelling the letters you put in stay in the boxes, each wrong one marked red, with the right
-      // spelling underneath (they used to disappear, so there was nothing to compare). In 一直答到对 mode they stay too, so
-      // you fix the red ones instead of starting over.
-      const mark=st.done&&!st.ok||(st.wrongAt&&st.wrongAt===fill.join(','));
-      const cls=(i,j)=>{const c=letterAt(i);return (fill[j]!==undefined?'f':'')+(mark&&c?(c===word[i]?' ok':' x'):'')};
-      const typed=st.done?(!st.ok&&st.typed||''):st.lastTry||'';
-      body.innerHTML=`<div class="lq-slots${st.done?(st.ok?' lq-ok':' lq-cmp'):''}">${Array.from({length:N},(_,i)=>{const j=blank.indexOf(i);return j<0?`<button class="fx" disabled>${esc(word[i])}</button>`:`<button data-s="${j}" class="${cls(i,j)}">${esc(letterAt(i))}</button>`}).join('')}</div>
-       ${typed?`<div class="lq-z" style="margin-top:6px">${st.done?'你拼的':'上一次拼的'}：<b class="lq-mine">${[...typed].map((c,i)=>c===word[i]?esc(c):`<i>${esc(c)}</i>`).join('')}</b></div>`:''}
-       ${st.done?(st.ok?'':`<div class="lq-z" style="margin-top:4px">正确拼写：<b style="font:800 18px Inter;color:var(--blue)">${esc(q.w)}</b></div>`):`<div class="lq-tiles">${q.tiles.map(t=>`<button data-t="${t.id}" class="${fill.includes(t.id)?'used':''}">${esc(t.c)}</button>`).join('')}</div>
-       <div class="lq-z">点字母填进空格；按住已填的字母可以拖到别的空格换位，轻点撤回</div>
-       <div class="lq-row"><button data-clear>清空</button>${opts.untilRight&&(st.tries||0)>=2?'<button data-hint>提示一个字母</button>':''}<button class="pri" data-ok ${full()?'':'disabled'}>确认</button></div>
-       ${q.hint&&(st.tries||0)>=1?`<div class="lq-z">${esc(q.hint)}</div>`:''}`}`;
+      // finished: the whole word as plain text; the first wrong spelling stays underneath to compare (3.9.4)
+      if(st.done){const ty=st.typed;body.innerHTML=`<div class="lq-full">${esc(q.w)}</div>${ty?`<div class="lq-z">你第一次拼的：<b class="lq-mine">${[...ty].map((c,i)=>c===word[i]?esc(c):`<i>${esc(c)}</i>`).join('')}</b></div>`:''}`;return}
+      const wrong=isWrong()&&(st.tries||0)>0,sw=wrong?swapHint():[];
+      const cls=j=>(fill[j]!==undefined?'f':'')+(wrong?(at(j)===need(j)?' ok':' x'):'')+(sw.includes(j)?' sw':'')+(j===pick2?' sel':'');
+      body.innerHTML=`<div class="lq-slots">${Array.from({length:N},(_,i)=>{const j=blank.indexOf(i);return j<0?`<button class="fx" disabled>${esc(word[i])}</button>`:`<button data-s="${j}" class="${cls(j)}">${esc(letterAt(i))}</button>`}).join('')}</div>
+       ${wrong?`<div class="lq-z lq-fix">红的放错了。先换标 ⇄ 的两格：拖过去，或者点一格再点另一格</div>`:`<div class="lq-tiles">${q.tiles.map(t=>`<button data-t="${t.id}" class="${fill.includes(t.id)?'used':''}">${esc(t.c)}</button>`).join('')}</div>
+       <div class="lq-z">点字母或拖进空格，填满自动判对错；已填的可以拖着换位，轻点撤回</div>`}
+       <div class="lq-row"><button data-clear>清空重填</button></div>
+       ${q.hint&&(st.tries||0)>=2?`<div class="lq-z">${esc(q.hint)}</div>`:''}`;
     };
-    // fill the first blank that is empty or wrong (walks the blanks, so it also works right after 清空); takes a free tile
-    // with that letter, otherwise one sitting in a wrong blank, never one already in its right place
-    const tileC=id=>q.tiles.find(t=>t.id===id).c;
-    const hint=()=>{let j=-1;for(let k=0;k<nb;k++){const x=fill[k];if(x===undefined||tileC(x)!==word[blank[k]]){j=k;break}}if(j<0)return;
-      const need=word[blank[j]],rightAt=k=>fill[k]!==undefined&&tileC(fill[k])===word[blank[k]];
-      const tile=q.tiles.find(x=>x.c===need&&!fill.includes(x.id))||q.tiles.find(x=>x.c===need&&!rightAt(fill.indexOf(x.id)));if(!tile)return;
-      const old=fill.indexOf(tile.id);if(old>=0)fill[old]=undefined;fill[j]=tile.id;st.fill=fill;st.hints=(st.hints||0)+1;stChanged();draw()};
-    const submit=()=>{const got=Array.from({length:N},(_,i)=>letterAt(i)).join('');const ok=got===word;
-      if(!ok&&opts.untilRight){st.tries=(st.tries||0)+1;st.firstWrong=true;st.lastTry=got;st.typed=got;st.fill=fill;st.wrongAt=fill.join(',');stChanged();draw();const sl=body.querySelector('.lq-slots');sl.classList.add('shake');return}
-      st.fill=fill;if(!ok)st.typed=got;else if(st.lastTry)st.typed=st.lastTry;finish(ok&&!st.firstWrong,got);draw()};
-    // drag a placed letter onto another blank to swap (pointer events; a short tap still removes it)
+    const check=()=>{lock=false;if(st.done||!full())return;const got=Array.from({length:N},(_,i)=>letterAt(i)).join('');st.fill=fill;
+      if(got!==word){st.tries=(st.tries||0)+1;if(!st.typed)st.typed=got;if(st.tries>=2)st.firstWrong=true;stChanged();draw();const sl=body.querySelector('.lq-slots');if(sl)sl.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}return}
+      const ok=(st.tries||0)<2;if(ok&&st.tries){st.hard=true;stChanged()}finish(ok,got);draw()};
+    // redraw after a move, then check once every blank is filled
+    const moved=()=>{pick2=-1;st.fill=fill;draw();if(full()){lock=true;setTimeout(check,(st.tries||0)?90:170)}};
+    const swap=(a,b)=>{const t=fill[a];fill[a]=fill[b];fill[b]=t;moved()};
+    // drag a letter from the row or from a box onto a box (pointer events; a short tap stays a tap)
     let drag=null;
-    body.addEventListener('pointerdown',ev=>{if(st.done)return;const s2=ev.target.closest('[data-s]');if(!s2||fill[+s2.dataset.s]===undefined)return;drag={j:+s2.dataset.s,x:ev.clientX,y:ev.clientY,moved:false,el:s2,ghost:null}});
+    body.addEventListener('pointerdown',ev=>{if(st.done||lock)return;const s2=ev.target.closest('[data-s]'),t2=ev.target.closest('[data-t]');
+      if(s2&&fill[+s2.dataset.s]!==undefined)drag={j:+s2.dataset.s};else if(t2&&!fill.includes(+t2.dataset.t))drag={id:+t2.dataset.t};else return;
+      Object.assign(drag,{x:ev.clientX,y:ev.clientY,moved:false,el:s2||t2,ghost:null})});
     body.addEventListener('pointermove',ev=>{if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<8)return;
       if(!drag.moved){drag.moved=true;const g=drag.el.cloneNode(true);g.className='lq-ghost';document.body.appendChild(g);drag.ghost=g;drag.el.style.opacity='.3';try{body.setPointerCapture(ev.pointerId)}catch(e){}}
       drag.ghost.style.left=ev.clientX-19+'px';drag.ghost.style.top=ev.clientY-23+'px';ev.preventDefault()});
-    const endDrag=ev=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.el.style.opacity='';if(!d.moved)return;
+    const drop=ev=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.el.style.opacity='';if(!d.moved)return;
+      body.__dragged=true;setTimeout(()=>{body.__dragged=false},50);if(!ev)return;
       const under=document.elementFromPoint(ev.clientX,ev.clientY),t=under&&under.closest&&under.closest('[data-s]');
-      if(t&&body.contains(t)){const j2=+t.dataset.s;if(j2!==d.j){const tmp=fill[j2];fill[j2]=fill[d.j];fill[d.j]=tmp;st.fill=fill;draw()}}
-      body.__dragged=true;setTimeout(()=>{body.__dragged=false},50)};
-    body.addEventListener('pointerup',endDrag);
+      if(t&&body.contains(t)){const j2=+t.dataset.s;if(d.id!==undefined){fill[j2]=d.id;moved()}else if(j2!==d.j)swap(d.j,j2)}};
+    body.addEventListener('pointerup',drop);
     // a system cancel (scroll takeover, call, app switch) drops the drag without moving anything
-    body.addEventListener('pointercancel',()=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.el.style.opacity=''});
-    body.onclick=ev=>{if(st.done||body.__dragged)return;const t=ev.target.closest('[data-t]'),s2=ev.target.closest('[data-s]');
-      if(t){const id=+t.dataset.t;if(fill.includes(id))return;let k=0;while(fill[k]!==undefined)k++;if(k>=nb)return;fill[k]=id;st.fill=fill;draw();if(full()&&nb<=2)setTimeout(submit,200);return}
-      if(s2){const j=+s2.dataset.s;if(fill[j]===undefined)return;fill[j]=undefined;st.fill=fill;draw();return}
-      if(ev.target.closest('[data-clear]')){fill=[];st.fill=fill;draw();return}
-      if(ev.target.closest('[data-hint]')){hint();return}
-      if(ev.target.closest('[data-ok]'))submit()};
-    draw();
+    body.addEventListener('pointercancel',()=>drop(null));
+    body.onclick=ev=>{if(st.done||lock||body.__dragged)return;const t=ev.target.closest('[data-t]'),s2=ev.target.closest('[data-s]');
+      if(t){const id=+t.dataset.t;if(fill.includes(id))return;let k=0;while(fill[k]!==undefined)k++;if(k>=nb)return;fill[k]=id;moved();return}
+      if(s2){const j=+s2.dataset.s;if(fill[j]===undefined)return;
+        if(full()){if(pick2<0||pick2===j){pick2=pick2===j?-1:j;draw()}else swap(pick2,j);return}
+        fill[j]=undefined;st.fill=fill;draw();return}
+      if(ev.target.closest('[data-clear]')){fill=[];pick2=-1;st.fill=fill;draw()}};
+    draw();if(full()&&!st.done)check();
   }
   if(q.type==='col'){
-    // 3.6.0: a wrong link turns red and the word stays selected, so the player picks again for the same word until the
-    // pair is right; pairs already linked stay linked. The question settles when all three are linked:
-    // a miss on the pair of the word being studied (q.ti) = wrong; misses only on the other pairs = 勉强记得 (st.hard).
-    const ti=q.ti==null?0:q.ti,matched=st.matched||[],missed=st.missed||[];let sel=null,bad=-1;
-    const rl=()=>st.done?q.pairs.map(p=>p[1]):q.right; // once settled, each tail sits next to its own word
-    const cls=i=>missed.includes(i)&&(st.done||matched.includes(i))?'lq-miss':matched.includes(i)?'lq-done':st.done?'lq-ans':'';
-    let draw=()=>{body.innerHTML=`<div class="lq-col"><div style="display:grid;gap:8px">${q.left.map((l,i)=>`<button data-l="${i}" class="${cls(i)||(sel===i?'lq-sel':'')}">${esc(l)}</button>`).join('')}</div><div style="display:grid;gap:8px">${rl().map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${st.done?cls(m):matched.includes(m)?cls(m):i===bad?'lq-bad':''}">${esc(r)}</button>`}).join('')}</div></div>`+
-      (st.done?`<div class="lq-z" style="margin-top:8px;text-align:left"><span style="font-size:12px">绿＝一次连对　橙＝连错过　点搭配看主词的意思和记法</span></div>${colAfter(q)}`:bad>=0?`<div class="lq-z" style="margin-top:8px;color:#c0392b">连错了，${esc(q.left[sel])} 不和 ${esc(q.right[bad])} 搭配，再选一个</div>`:'')};
-    const draw0=draw;draw=()=>{draw0();const z=box.querySelector('.lq-z');if(z&&st.done)z.textContent='答案：每一行就是一组搭配';
-      // first halves outside the built-in book get their meaning and roots from the dictionary
-      if(st.done&&window.DICT&&DICT.brief)body.querySelectorAll('[data-hw]').forEach(async el=>{const b=await DICT.brief(el.dataset.hw).catch(()=>null);
-        if(b&&el.isConnected)el.textContent=b.w+'：'+b.cn+(b.rt&&Array.isArray(b.rt)?'　'+b.rt.map(x=>x[0]+'（'+x[1]+'）').join(' + '):'')})};
+    /* 3.11.0 搭配配对. It used to be two bare columns: no meaning in sight, so the only way was to try until it fitted.
+       Now each row shows the Chinese and the first half; the tapped word goes into the lit row. A collocation never met before
+       is shown first with a sentence that uses it. A miss gives that sentence with a gap; a second miss fills the answer in
+       and moves on. The word being studied (q.ti): missed once = 勉强记得, twice = wrong; misses elsewhere = 勉强记得. */
+    const ti=q.ti==null?0:q.ti,n=q.pairs.length,matched=st.matched||[],missed=st.missed||[],tries=st.ctry||(st.ctry={});
+    const next=()=>q.pairs.findIndex((_,i)=>!matched.includes(i));let sel=st.sel!=null&&!matched.includes(st.sel)?st.sel:next(),bad=-1,pop=-1,told='';
+    const sayKey=p=>p[2]||'col '+p[3].toLowerCase();
+    const exHtml=(p,gap)=>{const x=colEx(p);if(!x)return '';const hs=p[0].toLowerCase().split(/\s+/),same=t=>hs.some(h=>t===h||h.length>3&&t.slice(0,4)===h.slice(0,4));
+      return x[0].split('*').map((t,i)=>!(i%2)?esc(t):gap?t.split(/\s+/).map(w=>same(w.toLowerCase())?'<b>'+esc(w)+'</b>':'____').join(' ').replace(/____( ____)+/g,'____'):'<b>'+esc(t)+'</b>').join('')};
+    const cards=(full)=>q.pairs.map((p,i)=>{const got=full||matched.includes(i),x=got&&full?colEx(p):null,hw=full&&headOf(p[0]);
+      return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配和例句">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en">${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<p class="cm-rt" data-cp="${i}">${esc(hw)}：${esc(rootOf(hw))}</p>`:''}</div>`}).join('');
+    const draw=()=>{const z=box.querySelector('.lq-z');
+      if(st.done){if(z)z.textContent=st.dk?'答案，点句子里的词看意思':missed.length?'橙色的错过，看看例句':'三组全对！';body.innerHTML=`<div class="cm">${cards(true)}</div>`;return}
+      if(q.pv&&!st.seen){if(z)z.textContent='有没见过的搭配，先看一眼，再来配';body.innerHTML=`<div class="cm">${cards(true).replace(/ cm-(ok|miss)(?=[" ])/g,'')}</div><div class="lq-row"><button class="pri" data-start>看好了，开始配</button></div>`;return}
+      if(z)z.textContent='看中文，点下面的词，补进亮着的那一行';
+      body.innerHTML=`<div class="cm">${cards(false)}</div><div class="cm-t">${q.right.map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${matched.includes(m)?'cm-used':i===bad?'cm-bad':''}">${esc(r)}</button>`}).join('')}</div>${told?`<div class="cm-h">${told}</div>`:''}`};
+    const settle=()=>{const wrong=(tries[ti]||0)>=2;st.hard=!wrong&&(missed.length>0||!!st.pv);seenCols(q.pairs);stChanged();finish(!wrong,'pairs');draw()};
+    const take=i=>{matched.push(i);st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;A.sayOnce('snd',sayKey(q.pairs[i]));if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
     draw();
-    body.onclick=ev=>{const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
-      if(st.done){const cs=ev.target.closest('[data-cs]');if(cs){const p=q.pairs[+cs.dataset.cs];A.sayOnce('snd',p[2]||(p[0]+' '+p[1]),cs);return}
-        const cw=ev.target.closest('[data-cp]');const p=cw?q.pairs[+cw.dataset.cp]:l?q.pairs[+l.dataset.l]:r?q.pairs.find(p=>p[1]===rl()[+r.dataset.r]):null;if(p)openPair(p);return}
-      if(l){const i=+l.dataset.l;if(matched.includes(i))return;sel=i;bad=-1;draw();return}
-      if(!r)return;if(sel===null){A.toast&&A.toast('先点左边的词',1200);return}
-      const ri=+r.dataset.r,right=q.right[ri],owner=q.pairs.findIndex(p=>p[1]===right);if(matched.includes(owner))return;
-      if(owner===sel){matched.push(sel);st.matched=matched;sel=null;bad=-1;
-        if(matched.length<q.pairs.length){draw();stChanged();return}
-        const missT=missed.includes(ti);st.hard=!missT&&missed.length>0;stChanged();finish(!missT,'pairs');draw();return}
-      // a wrong link counts against both pairs it touched
-      for(const k of [sel,owner])if(!missed.includes(k))missed.push(k);st.missed=missed;bad=ri;draw();stChanged()};
+    body.onclick=async ev=>{
+      const cs=ev.target.closest('[data-cs]');if(cs){const k=sayKey(q.pairs[+cs.dataset.cs]);if(await A.sayOnce('snd',k,cs)&&cs.isConnected)A.sayOnce('ssnd',k,cs);return}
+      const cp=ev.target.closest('[data-cp]');if(cp){openPair(q.pairs[+cp.dataset.cp]);return}
+      if(st.done)return;
+      if(ev.target.closest('[data-start]')){st.seen=1;st.pv=1;stChanged();draw();return}
+      const l=ev.target.closest('[data-l]'),r=ev.target.closest('[data-r]');
+      if(l&&!r){const i=+l.dataset.l;if(q.pv&&!st.seen||matched.includes(i))return;sel=i;st.sel=i;bad=-1;told='';draw();return}
+      if(!r||r.classList.contains('cm-used'))return;const ri=+r.dataset.r,p=q.pairs[sel];
+      if(q.right[ri]===p[1]){told='';take(sel);return}
+      if(!missed.includes(sel))missed.push(sel);st.missed=missed;tries[sel]=(tries[sel]||0)+1;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+      if(tries[sel]>=2){told=`记住：<b>${esc(p[0])} ${esc(p[1])}</b>　${esc(colZh(p))}`;take(sel);return}
+      const x=colEx(p);told=`${esc(q.right[ri])} 不对。看这句话想一想：<span class="wz" lang="en">${exHtml(p,true)}</span>${x?`<small>${esc(x[1])}</small>`:''}`;bad=ri;draw();stChanged()};
   }
   if(done&&!opts.noAfter)showAfter();
 }
 
 /* ---------- public ---------- */
-window.LEARN={spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
+window.LEARN={rootOf,spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
 function init(){A=window.PTE;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

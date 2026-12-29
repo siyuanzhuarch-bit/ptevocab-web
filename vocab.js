@@ -22,7 +22,7 @@ function setCfg(c){A.LS.set('pte-vocab-cfg',c)}
 const SYN={}; // imported lemma -> W-like row
 function entry(w){
   if(A.D.W[w])return A.D.W[w];
-  if(SYN[w])return SYN[w];
+  if(SYN[w]){const e=SYN[w];if(!e[4]&&window.MEMO&&MEMO[w])e[4]=MEMO[w];return e} // 3.11.0: roots or a memory aid for every word
   return null;
 }
 function has(w){return !!entry(w)}
@@ -347,6 +347,8 @@ async function installMaterials(ids,only,force){
     if(force)CilingStore.atomic(()=>{const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)});
     const rows=old?old.rows.slice():[],have=new Set(rows.map(r=>r.k)),gone=(old&&old.gone)||{};
     for(const r of m.rows)if(!have.has(r.k)&&!gone[r.k])rows.push(Object.assign({at:0},r));
+    // 3.11.0: rows that are already there take the new example sentences
+    if(old){const N={};for(const r of m.rows)N[r.k]=r;for(let i=0;i<rows.length;i++){const n=N[rows[i].k];if(n&&n.fx)rows[i]=Object.assign({},rows[i],{fx:n.fx})}}
     const b=Object.assign({},old||{id:m.id,name:m.name,createdAt:now(),source:'material'},{rows,matVer:m.ver,matFile:name,updatedAt:now()});
     CilingStore.atomic(()=>{CilingStore.stage('books',m.id,b);if(!old){const c=cfg();if(!c.active.includes(m.id))c.active.push(m.id);setCfg(c)}});
     BOOKS[m.id]=b;indexBook(b);
@@ -544,7 +546,7 @@ function onModChip(e){const b=e.target.closest('[data-mtog],[data-mnew]');if(!b)
 // a collocation's source sentences with the collocation in bold, each with its translation
 function fxMark(x){const s=x.s;let out='',at=0;for(const [a,b] of x.h){out+=A.esc(s.slice(at,a))+'<b style="color:var(--blue)">'+A.esc(s.slice(a,b))+'</b>';at=b}return out+A.esc(s.slice(at))}
 function fxHtml(w){const f=FX[w];if(!f||!f.length)return'';
-  return `<div class="sec"><h3>原文例句</h3></div>${f.map(x=>`<div style="font:500 14.5px/1.55 Inter,sans-serif;margin:4px 0">${fxMark(x)}</div><div style="font-size:13px;color:var(--sub);margin-bottom:8px">${A.esc(x.zh||'')}</div>`).join('')}`}
+  return `<div class="sec"><h3>例句</h3></div>${f.map(x=>`<div class="wz" lang="en" style="font:500 16px/1.55 Inter,sans-serif;margin:4px 0">${fxMark(x)}</div><div style="font-size:13px;color:var(--sub);margin-bottom:8px">${A.esc(x.zh||'')}</div>`).join('')}`}
 // 3.7.0: the dictionary word for a form found in a phrase or a collocation (transforms → transform, drawn → draw):
 // the word itself, its other forms listed in the dictionary, then common endings
 let FORMS=null;

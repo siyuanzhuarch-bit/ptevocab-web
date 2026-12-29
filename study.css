@@ -75,3 +75,4 @@
 #studyHall .sh-les .sh-what{display:flex;align-items:center;justify-content:space-between;gap:10px}#studyHall .sh-les .sh-what button{min-height:36px;padding:2px 12px;font-size:14px;border-radius:18px;color:#6d6254;flex:none}#studyHall .sh-les .sh-what button.on{background:#1f5266;border-color:#1f5266;color:#fff}
 #studyHall .sh-les:not(:has(.sh-opts))::after{content:'';margin-top:auto}
 #studyHall .sh-all .ear{width:24px;height:24px;line-height:24px;font-size:11px;margin-right:6px}#studyHall .sh-all{gap:7px}#studyHall .sh-all p{padding:2px 6px}
+#wordTap .wt-r{font-size:15px;color:#cbb3f0}

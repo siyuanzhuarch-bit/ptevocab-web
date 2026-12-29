@@ -191,9 +191,10 @@ function finish(){
   CilingStore.after(()=>{
     let i=hist.findIndex(v=>v.id===q.id);if(i<0){hist.push(q);i=hist.length-1}else hist[i]=q;
     const ok=isOk(q,q.picked);
-    pos=i;if(window.LEARN)LEARN.readWord(q.w);if(!ok)retry.push({w:q.w,left:4});
+    pos=i;if(window.LEARN&&!(q.lq&&q.lq.type==='col'))LEARN.readWord(q.w); /* a matching question is reading its last pair */if(!ok)retry.push({w:q.w,left:4});
     window.dispatchEvent(new CustomEvent('pte-answer',{detail:{id:q.id,w:q.w,correct:ok,dontKnow:q.picked===-1,reward:q.reward}}));
     stageView=q.stage&&!animated.has('st'+q.id)?q.stage.before:null;draw();stageHit(q);
+    if(ok&&q.grade===3&&!(q.stage&&q.stage.cleared))autoNext(q);
   });
 }
 
@@ -349,13 +350,14 @@ const CSS=`
 .qz-say{margin-top:10px;height:44px;min-width:110px;border-radius:22px;border:none;background:var(--blue);color:#fff;font:600 15px "Noto Sans SC",sans-serif}
 .qz-tags{display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:-8px 0 4px;min-height:20px}.qz-sec{position:static}
 .qz-opts{display:grid;gap:9px;margin-top:12px}
+#qzNext.qz-auto{background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));background-repeat:no-repeat;background-size:0 100%;animation:qzFill 2.6s linear}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
 .qz-opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 17px/1.35 "Noto Sans SC",sans-serif;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px}
 .qz-opt i{font-style:normal;width:24px;height:24px;flex:none;border-radius:12px;background:var(--line);color:var(--sub);font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 .qz-opt.qz-ok{background:#e3f6e6;border-color:#7cc78a}
 .qz-opt.qz-good{background:#cfeed5;border-color:#2f9e47}
 .qz-opt.qz-bad{background:#fde2e0;border-color:#e0574a}
 .qz-opt .ow{display:none;margin-left:auto;font:600 13px Inter,sans-serif;color:var(--soft)}.qz-opt>span{min-width:0;overflow-wrap:anywhere}.qz-opt .ow{flex:0 1 auto;min-width:0;max-width:48%;overflow-wrap:anywhere;text-align:right}
-.qz-done .qz-opt .ow{display:block}
+.qz-done .qz-opt .ow{display:block}.qz-opt .ow em{display:block;font:500 12.5px/1.4 "Noto Sans SC",sans-serif;color:#8a5fc0;margin-top:2px}.qz-done .qz-opt .ow{max-width:62%}
 .qz-rev{margin-top:14px;background:var(--card);border-radius:16px;padding:14px}
 .qz-rev .qcn{font-size:19px;font-weight:600;line-height:1.45}
 .qz-rev .br{margin-top:8px;color:var(--sub);font-size:15px}
@@ -455,6 +457,7 @@ function build(){
   </div>`;
   // before the detail sheet so the detail opens on top of the quiz
   document.body.appendChild(d);
+  $('qz').addEventListener('pointerdown',e=>{if(!e.target.closest('#qzNext'))holdNext()},true);
   $('qzBack').onclick=close;
   $('qzNext').onclick=()=>go(1);
   $('qzPrev').onclick=()=>go(-1);
@@ -469,6 +472,7 @@ function build(){
     if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(A.sayKey)A.sayKey('ssnd',xi?q.w+' #'+xi:q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
     if(e.target.closest('[data-autosay]')){S.cfg.autoSay=!S.cfg.autoSay;save();draw();return}
+    if(e.target.closest('[data-autonext]')){S.cfg.next=S.cfg.next===0?1:0;save();draw();return}
     if(e.target.closest('[data-readpick]')&&window.LEARN){LEARN.setCfg('readOnPick',!LEARN.cfg().readOnPick);draw();return}
   });
   A.hSwipe($('qzp'),{
@@ -502,7 +506,15 @@ function openCurrent(){const q=hist[pos];if(!q||q.picked!==null||CilingStore.pen
   try{CilingStore.issue(q)}catch(e){q.closed=e.message}}
 function restart(){hist=[];pos=-1;retry=[];practice=false;go(1,true)}
 
-function go(d,noAnim,afterTpl){
+// 3.11.0: a right answer moves on by itself; touching the page stops that, so there is time to read. Not after a miss,
+// a 勉强 answer or a cleared stage. The switch is under the question (S.cfg.next = 0: off)
+let nextT=0;
+function holdNext(){if(!nextT)return;clearTimeout(nextT);nextT=0;const b=$('qzNext');if(b)b.classList.remove('qz-auto')}
+function autoNext(q){holdNext();if(S.cfg.next===0)return;const b=$('qzNext');void b.offsetWidth;b.classList.add('qz-auto');
+  nextT=setTimeout(()=>{holdNext();if(hist[pos]===q&&$('qz').classList.contains('open')&&!$('ws').classList.contains('open')&&document.visibilityState==='visible'&&!document.querySelector('.gm-modal,.qz-pick,#wordTap'))go(1)},2600)}
+function go(d,noAnim,afterTpl){holdNext();
+  // 3.11.0: a spelling being put right is only settled once it is right; moving on before that settles it as wrong
+  {const q=hist[pos];if(q&&q.picked===null&&!q.saving&&q.lq&&q.lq.type==='tiles'&&q.lqs&&q.lqs.tries){answer(1);return}}
   // 3.1: now and then a template sentence (背模板) comes between two questions, more often in 大杂烩
   if(d>0&&!afterTpl&&pos>=hist.length-1&&hist[pos]&&hist[pos].picked!=null&&window.TPL&&hist[pos].stage&&hist[pos].stage.cleared&&TPL.tick()){TPL.interstitial(()=>go(1,noAnim,true));return}
   if(d>0){
@@ -550,8 +562,10 @@ function draw(){
     ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
    <div class="qz-opts${done?' qz-done':''}">`;
   if(q.lq)h=`<div id="qzLq"></div><div>`;
+  // 3.11.0: the roots stand beside each option, in the space that was empty
+  const rt=o=>{const r=window.LEARN&&LEARN.rootOf?LEARN.rootOf(o):'';return r?`<em>${A.esc(r)}</em>`:''};
   if(!q.lq)q.opts.forEach((o,i)=>{let c='';if(done){if(o===q.w)c=ok?' qz-ok':' qz-good';else if(i===q.picked)c=' qz-bad'}
-    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(q.essayCue?W(o)[0]:cnClean(o))}</span><span class="ow">${done?A.esc(q.essayCue?cnClean(o):W(o)[0])+' ›':''}</span></button>`});
+    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(q.essayCue?W(o)[0]:cnClean(o))}</span><span class="ow">${done?A.esc(q.essayCue?cnClean(o):W(o)[0])+' ›'+(q.essayCue?'':rt(o)):''}</span></button>`});
   h+=`</div>`;
   if(!done)h+=`<button class="qz-dk" data-dk>🤔 不知道，直接看答案</button>`;
   if(done){
@@ -559,20 +573,20 @@ function draw(){
     const fx=isColl(q.w)?colSent(q):null;
     const sen=fx?fx.html:(r[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>');
     h+=`<div class="qz-rev"><div class="qcn">${ok?'✓ 答对了':dk?'💡 答案':'✗ 正确答案'}：${A.esc(r[2])}</div>
-      ${r[4]?`<div class="br">${A.esc(r[4])}</div>`:''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
-      ${sen?`<div class="se">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
+      ${(q.lq&&!q.lq.opts||q.essayCue)&&q.lq?.type!=='col'?(x=>x?`<div class="br">${A.esc(x)}</div>`:'')(LEARN.rootOf(q.w)):''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
+      ${sen?`<div class="se wz" lang="en">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
       <div class="acts">${sen?'<button class="ib" data-sen>▶ 听例句</button>':''}<button class="ib pri" data-detail>查看完整详情 ›</button></div>
       ${q.ref?'<div class="qz-rw"><span>旧版参考：只供查阅，不记录、不进复习</span></div>':q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
       <p class="note2" style="text-align:center;margin-top:10px">点任意选项可以看那个词的详情 · 左滑或点“下一题”继续</p>`;
   }else{
     const ro=window.LEARN?LEARN.cfg().readOnPick:true;
-    h+=`<p class="note2" style="text-align:center;margin-top:12px">出题时自动读音：<a href="#" data-autosay onclick="return false">${S.cfg.autoSay?'开':'关'}</a> · 选完自动朗读：<a href="#" data-readpick onclick="return false">${ro?'开':'关'}</a></p>`;
+    h+=`<p class="note2" style="text-align:center;margin-top:12px">出题时自动读音：<a href="#" data-autosay onclick="return false">${S.cfg.autoSay?'开':'关'}</a> · 选完自动朗读：<a href="#" data-readpick onclick="return false">${ro?'开':'关'}</a> · 答对自动下一题：<a href="#" data-autonext onclick="return false">${S.cfg.next===0?'关':'开'}</a></p>`;
   }
   b.innerHTML=h;
   if(q.lq&&window.LEARN){const st=Object.assign(q.lqs||(q.lqs={}),{done,ok,answer:q.lq.opts?q.picked:null,dk}); // q.lqs keeps pairing progress (which pair was missed) across redraws
     LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
-      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
+      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.lq.type!=='tiles'&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
 }
 

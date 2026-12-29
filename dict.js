@@ -18,7 +18,7 @@ function roots(){if(ROOTS)return Promise.resolve(ROOTS);return ROOTP||(ROOTP=fet
 function raw(w){const k=LOW[String(w).toLowerCase()];if(!k)return null;return{k,r:DATA[letterOf(k)][k]}}
 // one normalised entry; built-in book words without a dictionary row come from words2.json
 function get(w){const x=raw(w),bk=builtin(w);
-  if(x)return{w:x.k,ipa:(bk&&A.D.W[bk][1])||x.r[0],cn:x.r[1],tags:x.r[2],rank:x.r[3],forms:x.r[4]||'',rt:x.r[5]||(bk&&A.D.W[bk][4])||null,cur:!!x.r[6],bk};
+  if(x)return{w:x.k,ipa:(bk&&A.D.W[bk][1])||x.r[0],cn:x.r[1],tags:x.r[2],rank:x.r[3],forms:x.r[4]||'',rt:(window.MEMO&&(MEMO[x.k]||MEMO[x.k.toLowerCase()]))||x.r[5]||(bk&&A.D.W[bk][4])||null,cur:!!x.r[6],bk};
   if(bk){const e=A.D.W[bk];return{w:bk,ipa:e[1],cn:e[2],tags:0,rank:0,forms:'',rt:e[4]||null,cur:true,bk}}
   const v=window.VOCAB&&VOCAB.entry(w);if(v)return{w:v[0],ipa:v[1],cn:v[2],tags:0,rank:0,forms:'',rt:(v[12]&&v[12].rt)||v[4]||null,cur:false,bk:null};
   return null}

@@ -253,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.10.1';</script>
+<script>window.APP_VER='3.11.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -473,7 +473,7 @@ function itemHtml(w){const it=LISTEN.items[w],line=isLine(w);
    <div class="ls-b"><button class="ib pri" data-all>▶ 逐句听</button>${last[5]?`<button class="ib" data-full="${esc(ks[ks.length-1])}">▶ 范文</button>`:''}<button class="ib" data-x style="margin-left:auto">关闭</button></div>`}
 function showItem(w){const it=LISTEN.items[w];if(!it)return;let m=document.getElementById('lsItem');if(m)m.remove();m=document.createElement('div');m.id='lsItem';lsKey=w;lsAll++;
   m.dataset.g=isLine(w)?it[4]:'';m.innerHTML='<div class="ls-s">'+itemHtml(w)+'</div>';
-  m.onclick=e=>{WORDTAP.close();const hit=WORDTAP.at(e,e.target.closest('[lang=en]'));if(hit){WORDTAP.show(hit);return} // 3.10.1: a word shows its meaning, ▶ or the Chinese reads the line
+  m.onclick=e=>{WORDTAP.close();const hit=WORDTAP.at(e,e.target.closest('[lang=en]'));if(hit){lsAll++;WORDTAP.show(hit);return} // 3.10.1: a word shows its meaning, ▶ or the Chinese reads the line
     if(e.target===m||e.target.closest('[data-x]')){lsAll++;m.remove();return}
     const b=e.target.closest('[data-k],[data-full],[data-all],[data-line]');if(!b)return;lsAll++;
     if(b.dataset.k)sayOnce(b.dataset.k,w,b);else if(b.dataset.full)sayOnce('ssnd',b.dataset.full,b);
@@ -594,8 +594,8 @@ function openWord(w,push){
  ${col||br||nt?`<div class="ex">${col?`<div class="col"><span>${esc(col)}</span></div>`:''}${br?`<div class="br">${esc(br)}</div>`:''}${nt?`<div class="nt">${esc(nt)}</div>`:''}</div>`:''}</div>`;
  const VS=D.W[w][10];
  if(VS.length)h+=`<div class="sec"><h3>其他形式</h3><span class="m">已合并到这个词条，点 ▶ 听发音</span></div>`+VS.map(v=>`<div class="var"><div><span class="ve">${esc(v[0])}</span> ${v[1]?`<span class="vi">/${esc(v[1])}/</span>`:''}<div class="vl">${esc(v[2])} ${v[3].map(o=>`<span class="t t-${o}">${o}</span>`).join(' ')}</div></div><button class="ib" data-sayw="${esc(v[0])}" aria-label="朗读">${ICON.play}</button></div>`).join('');
- h+=`<div class="sec"><h3>例句</h3><span class="m">下划线是单词本里的其他词，点它跳转</span></div>
- <div class="sent"><div class="sent-en">${S.html}</div><div class="sent-zh">${esc(szh)}</div>
+ h+=`<div class="sec"><h3>例句</h3><span class="m">点任何一个词，看意思、听发音</span></div>
+ <div class="sent"><div class="sent-en wz" lang="en">${S.html}</div><div class="sent-zh">${esc(szh)}</div>
  <div class="sent-act"><button class="ib pri" data-say="ssnd">${ICON.play}<span>&nbsp;听例句</span></button><button class="ib" data-dict>听写模式</button></div></div>`;
  if(S.found.length)h+=`<div class="sec"><h3>句中其他生词</h3><span class="n">${S.found.length} 个</span></div>`+S.found.map(x=>miniRow(x)).join('');
  const fam=!k.startsWith('@')&&D.F[k]?Object.keys(D.W).filter(o=>D.W[o][3]===k):[];
@@ -1188,7 +1188,7 @@ window.addEventListener('hashchange',()=>{fromHash();render()});
 function prefetch(){const cs=[...new Set(Object.keys(D.W).map(w=>slugOf(w)[0]))];let i=0;const next=()=>{if(i<cs.length)loadChunk('snd',cs[i++]).catch(()=>{}).then(()=>setTimeout(next,300))};next()}
 setBar();
 fetch('words2.json').then(r=>r.json()).then(j=>{
- D=j;for(const w in D.W)where[w]=D.W[w][11];
+ D=j;for(const w in D.W){where[w]=D.W[w][11];if(!D.W[w][4]&&window.MEMO)D.W[w][4]=MEMO[w]||MEMO[D.W[w][0]]||''} // 3.11.0 memo.js: roots or a memory aid for the words that had none
  mkScopes();buildForms();fromHash();stat();render();
  if(P.idx){buildQueue();P.cur=P.queue[P.idx]||null;setBar()}
  setTimeout(prefetch,2500);
@@ -1205,6 +1205,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="tpl.js"></script>
 <script src="plan.js"></script>
 <script src="colzh.js"></script>
+<script src="memo.js"></script>
 <script src="learn.js"></script>
 <script src="quiz.js"></script>
 <script src="game.js"></script>

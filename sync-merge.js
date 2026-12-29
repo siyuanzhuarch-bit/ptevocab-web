@@ -90,7 +90,7 @@
     for(const d in (L.tot||{}))if(R.tot&&R.tot[d]!=null)out.tot[d]=Math.max(L.tot[d],R.tot[d]);
     const ds=new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]);
     for(const d of ds){const a=(L.days||{})[d]||{},b=(R.days||{})[d]||{},m=Object.assign({},b.m||{});for(const i in (a.m||{}))m[i]=Math.max(m[i]||0,a.m[i]);
-      out.days[d]={m,base:Math.max(a.base||0,b.base||0)}}
+      out.days[d]={m,base:Math.max(a.base||0,b.base||0)};const z=[a.z,b.z].filter(Boolean).sort((p,q)=>q.at-p.at)[0];if(z)out.days[d].z=z} // z: the day's clock was reset by hand, the later one counts
     return out}
   function mergeData(L,R,base){L=L||{};R=R||{};const lm=L['sync-mt']||{},rm=R['sync-mt']||{},out={},mt={};
     const keys=new Set([...Object.keys(L),...Object.keys(R)]);keys.delete('sync-mt');
@@ -104,6 +104,7 @@
       const lh=hashOf(L[k]),rh=hashOf(R[k]),bh=base&&base[k];
       if(lh===rh){out[k]=clone(L[k]);continue}
       if(k==='pte-special-memory'){out[k]=mergeSpecial(L[k],R[k]);continue}
+      if(k==='pte-col-seen'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)o[t]=Math.max(a[t]||0,b[t]);out[k]=o;continue} // 3.11.0 collocations met: the higher count
       if(k==='pte-lesson'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)if(a[t])o[t]=Math.min(a[t],b[t]);out[k]=o;continue} // 3.10.0 topics taught: union, first date
       if(k==='pte-study-time'){out[k]=mergeTime(L[k],R[k]);continue} // always merged: each device adds its own minutes
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device
