@@ -194,7 +194,7 @@ function finish(){
     pos=i;if(window.LEARN&&!(q.lq&&q.lq.type==='col'))LEARN.readWord(q.w); /* a matching question is reading its last pair */if(!ok)retry.push({w:q.w,left:4});
     window.dispatchEvent(new CustomEvent('pte-answer',{detail:{id:q.id,w:q.w,correct:ok,dontKnow:q.picked===-1,reward:q.reward}}));
     stageView=q.stage&&!animated.has('st'+q.id)?q.stage.before:null;draw();stageHit(q);
-    if(ok&&q.grade===3&&!(q.stage&&q.stage.cleared))autoNext(q);
+    if(ok)autoNext(q);
   });
 }
 
@@ -350,14 +350,15 @@ const CSS=`
 .qz-say{margin-top:10px;height:44px;min-width:110px;border-radius:22px;border:none;background:var(--blue);color:#fff;font:600 15px "Noto Sans SC",sans-serif}
 .qz-tags{display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:-8px 0 4px;min-height:20px}.qz-sec{position:static}
 .qz-opts{display:grid;gap:9px;margin-top:12px}
-#qzNext.qz-auto{background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));background-repeat:no-repeat;background-size:0 100%;animation:qzFill 2.6s linear}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
+#qzNext.qz-auto{background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));background-repeat:no-repeat;background-size:0 100%;animation:qzFill var(--w,1s) linear}
+#qzPace{padding:0 8px;min-width:58px;line-height:1.15;font-size:15px}#qzPace small{display:block;font:700 11.5px "Noto Sans SC",sans-serif;color:var(--sub)}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
 .qz-opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 17px/1.35 "Noto Sans SC",sans-serif;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px}
 .qz-opt i{font-style:normal;width:24px;height:24px;flex:none;border-radius:12px;background:var(--line);color:var(--sub);font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 .qz-opt.qz-ok{background:#e3f6e6;border-color:#7cc78a}
 .qz-opt.qz-good{background:#cfeed5;border-color:#2f9e47}
 .qz-opt.qz-bad{background:#fde2e0;border-color:#e0574a}
 .qz-opt .ow{display:none;margin-left:auto;font:600 13px Inter,sans-serif;color:var(--soft)}.qz-opt>span{min-width:0;overflow-wrap:anywhere}.qz-opt .ow{flex:0 1 auto;min-width:0;max-width:48%;overflow-wrap:anywhere;text-align:right}
-.qz-done .qz-opt .ow{display:block}.qz-opt .ow em{display:block;font:500 12.5px/1.4 "Noto Sans SC",sans-serif;color:#8a5fc0;margin-top:2px}.qz-done .qz-opt .ow{max-width:62%}
+.qz-done .qz-opt .ow{display:block}.qz-done .qz-opt{flex-wrap:wrap}.qz-done .qz-opt>span:nth-child(2){flex:1 1 0}.qz-done .qz-opt .ow{max-width:55%;font-size:16px;color:var(--sub)}.qz-done .qz-ok .ow,.qz-done .qz-good .ow,.qz-done .qz-bad .ow{color:var(--ink);font-weight:700}.qz-opt .ort{flex:0 0 100%;border-top:1px dashed rgba(0,0,0,.16);padding-top:9px;margin-top:-1px}
 .qz-rev{margin-top:14px;background:var(--card);border-radius:16px;padding:14px}
 .qz-rev .qcn{font-size:19px;font-weight:600;line-height:1.45}
 .qz-rev .br{margin-top:8px;color:var(--sub);font-size:15px}
@@ -369,8 +370,8 @@ const CSS=`
 .qz-rev .acts .ib{height:40px}
 .qz-rw{margin-top:10px;font-size:13.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px}
 .qz-rw span{background:var(--bg2,#f3ece6);border-radius:10px;padding:3px 8px}
-.qz-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
-.qz-foot button{height:52px;border-radius:14px;font:700 16px "Noto Sans SC",sans-serif}
+.qz-foot{display:grid;grid-template-columns:1fr auto 1.8fr;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.qz-foot button{white-space:nowrap;padding:0 8px;height:52px;border-radius:14px;font:700 16px "Noto Sans SC",sans-serif}
 .qz-comp{margin-top:12px;background:linear-gradient(135deg,#f6efff,#eef7ff);border-radius:14px;padding:10px;color:#2a1f1a}
 @media (prefers-color-scheme:dark){.qz-comp{background:linear-gradient(135deg,#2c2540,#1f2b3a);color:#f3e9e2}}
 .qc-team{display:flex;gap:6px;justify-content:center}
@@ -453,13 +454,14 @@ function build(){
    <div class="qz-row"><button class="ib" id="qzScope"></button><button class="ib" id="qzMode"></button><span class="qz-res" id="qzRes"></span></div>
    <div id="qzStage" class="qs"></div>
    <div id="qzScroll"><div id="qzBody"></div></div>
-   <div class="qz-foot"><button class="ib" id="qzPrev">‹ 上一题</button><button class="ib pri" id="qzNext">下一题 ›</button></div>
+   <div class="qz-foot"><button class="ib" id="qzPrev">‹ 上一题</button><button class="ib" id="qzPace" aria-label="答对后多久下一题"></button><button class="ib pri" id="qzNext">下一题 ›</button></div>
   </div>`;
   // before the detail sheet so the detail opens on top of the quiz
   document.body.appendChild(d);
   $('qz').addEventListener('pointerdown',e=>{if(!e.target.closest('#qzNext'))holdNext()},true);
   $('qzBack').onclick=close;
-  $('qzNext').onclick=()=>go(1);
+  $('qzNext').onclick=()=>go(1);drawPace();
+  $('qzPace').onclick=()=>{const i=PACES.findIndex(p=>p[0]===pace()),n=PACES[(i+1)%PACES.length];setPace(n[0]);A.toast(n[0]<0?'答对后停住，自己点下一题':n[0]?`答对后 ${n[1]}自动下一题`:'答对马上下一题，右滑可以回看',1600)};
   $('qzPrev').onclick=()=>go(-1);
   $('qzKnown').onclick=()=>{const q=hist[pos];if(!q)return;A.markKnown(q.w,!A.known[q.w]);drawKnown();A.toast(A.known[q.w]?'已加入熟练，以后少出':'已移出熟练',1400)};
   $('qzScope').onclick=scopePicker;
@@ -472,7 +474,6 @@ function build(){
     if(e.target.closest('[data-sen]')){const q=hist[pos];if(q){const fx=isColl(q.w)&&colSent(q);if(fx){const xi=q.lq&&q.lq.xi||0;if(A.sayKey)A.sayKey('ssnd',xi?q.w+' #'+xi:q.w,fx.s,e.target.closest('[data-sen]'));else A.speak(fx.s)}else A.sayOnce('ssnd',q.w,e.target.closest('[data-sen]'))}return}
     if(e.target.closest('[data-detail]')){const q=hist[pos];if(q)A.openWordSay(q.w);return}
     if(e.target.closest('[data-autosay]')){S.cfg.autoSay=!S.cfg.autoSay;save();draw();return}
-    if(e.target.closest('[data-autonext]')){S.cfg.next=S.cfg.next===0?1:0;save();draw();return}
     if(e.target.closest('[data-readpick]')&&window.LEARN){LEARN.setCfg('readOnPick',!LEARN.cfg().readOnPick);draw();return}
   });
   A.hSwipe($('qzp'),{
@@ -506,12 +507,25 @@ function openCurrent(){const q=hist[pos];if(!q||q.picked!==null||CilingStore.pen
   try{CilingStore.issue(q)}catch(e){q.closed=e.message}}
 function restart(){hist=[];pos=-1;retry=[];practice=false;go(1,true)}
 
-// 3.11.0: a right answer moves on by itself; touching the page stops that, so there is time to read. Not after a miss,
-// a 勉强 answer or a cleared stage. The switch is under the question (S.cfg.next = 0: off)
-let nextT=0;
+/* 3.11.1: every right answer moves on after the same pause, whatever the question type (before, 勉强 answers, cleared
+   stages and answers followed by a pop-up were left out, which felt random). The pause is set with the ⏩ button beside
+   下一题: -1 off, 0 at once (just long enough to see the green), 1000 / 2000 / 3000 ms. Touching the page holds it; swiping
+   back shows the question again. */
+const PACES=[[0,'立即'],[1000,'1 秒'],[2000,'2 秒'],[3000,'3 秒'],[-1,'手动']];
+const pace=()=>{const c=A.LS.get('pte-quiz-cfg',{})||{};return c.nextMs!=null?c.nextMs:c.next===0?-1:1000};
+const paceName=()=>(PACES.find(p=>p[0]===pace())||PACES[1])[1];
+function setPace(v){load();S.cfg.nextMs=v;save();drawPace()}
+function drawPace(){const b=$('qzPace');if(b)b.innerHTML='⏩<small>'+paceName()+'</small>'}
+let nextT=0,autoJump=false;
 function holdNext(){if(!nextT)return;clearTimeout(nextT);nextT=0;const b=$('qzNext');if(b)b.classList.remove('qz-auto')}
-function autoNext(q){holdNext();if(S.cfg.next===0)return;const b=$('qzNext');void b.offsetWidth;b.classList.add('qz-auto');
-  nextT=setTimeout(()=>{holdNext();if(hist[pos]===q&&$('qz').classList.contains('open')&&!$('ws').classList.contains('open')&&document.visibilityState==='visible'&&!document.querySelector('.gm-modal,.qz-pick,#wordTap'))go(1)},2600)}
+function autoNext(q){holdNext();const ms=pace();if(ms<0)return;const b=$('qzNext'),wait=Math.max(450,ms);
+  if(ms){void b.offsetWidth;b.style.setProperty('--w',wait+'ms');b.classList.add('qz-auto')}
+  if(q.stage&&q.stage.cleared&&wait<2500)A.toast(`第 ${q.stage.n} 关通过 ${'★'.repeat(q.stage.star)}`,1800);
+  const fire=()=>{nextT=0;if(hist[pos]!==q||!$('qz').classList.contains('open')||$('ws').classList.contains('open')||document.visibilityState!=='visible'||document.querySelector('#wordTap')){b.classList.remove('qz-auto');return}
+    // a level-up or capture pop-up is open: go on once it is closed
+    if(document.querySelector('.gm-modal,.qz-pick')){nextT=setTimeout(fire,300);return}
+    b.classList.remove('qz-auto');A.slideSwap([$('qzBody')],-1,()=>{if(hist[pos]!==q)return;autoJump=true;try{go(1)}finally{autoJump=false}})};
+  nextT=setTimeout(fire,wait)}
 function go(d,noAnim,afterTpl){holdNext();
   // 3.11.0: a spelling being put right is only settled once it is right; moving on before that settles it as wrong
   {const q=hist[pos];if(q&&q.picked===null&&!q.saving&&q.lq&&q.lq.type==='tiles'&&q.lqs&&q.lqs.tries){answer(1);return}}
@@ -562,10 +576,10 @@ function draw(){
     ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
    <div class="qz-opts${done?' qz-done':''}">`;
   if(q.lq)h=`<div id="qzLq"></div><div>`;
-  // 3.11.0: the roots stand beside each option, in the space that was empty
-  const rt=o=>{const r=window.LEARN&&LEARN.rootOf?LEARN.rootOf(o):'';return r?`<em>${A.esc(r)}</em>`:''};
+  // 3.11.1: the answer (and a wrong pick) open up to a second row with the roots in full size; the other options keep just their word
+  const rt=o=>{const r=window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(o):'';return r?`<span class="ort">${r}</span>`:''};
   if(!q.lq)q.opts.forEach((o,i)=>{let c='';if(done){if(o===q.w)c=ok?' qz-ok':' qz-good';else if(i===q.picked)c=' qz-bad'}
-    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(q.essayCue?W(o)[0]:cnClean(o))}</span><span class="ow">${done?A.esc(q.essayCue?cnClean(o):W(o)[0])+' ›'+(q.essayCue?'':rt(o)):''}</span></button>`});
+    h+=`<button class="qz-opt${c}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${A.esc(q.essayCue?W(o)[0]:cnClean(o))}</span><span class="ow">${done?A.esc(q.essayCue?cnClean(o):W(o)[0])+' ›':''}</span>${done&&!q.essayCue&&(o===q.w||i===q.picked)?rt(o):''}</button>`});
   h+=`</div>`;
   if(!done)h+=`<button class="qz-dk" data-dk>🤔 不知道，直接看答案</button>`;
   if(done){
@@ -573,18 +587,19 @@ function draw(){
     const fx=isColl(q.w)?colSent(q):null;
     const sen=fx?fx.html:(r[8]||'').replace(/\*([^*]+)\*/g,'<b>$1</b>');
     h+=`<div class="qz-rev"><div class="qcn">${ok?'✓ 答对了':dk?'💡 答案':'✗ 正确答案'}：${A.esc(r[2])}</div>
-      ${(q.lq&&!q.lq.opts||q.essayCue)&&q.lq?.type!=='col'?(x=>x?`<div class="br">${A.esc(x)}</div>`:'')(LEARN.rootOf(q.w)):''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
+      ${(q.lq&&!q.lq.opts||q.essayCue)&&q.lq?.type!=='col'?`<div style="margin-top:10px">${LEARN.rootHtml(q.w)}</div>`:''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
       ${sen?`<div class="se wz" lang="en">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
       <div class="acts">${sen?'<button class="ib" data-sen>▶ 听例句</button>':''}<button class="ib pri" data-detail>查看完整详情 ›</button></div>
       ${q.ref?'<div class="qz-rw"><span>旧版参考：只供查阅，不记录、不进复习</span></div>':q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
       <p class="note2" style="text-align:center;margin-top:10px">点任意选项可以看那个词的详情 · 左滑或点“下一题”继续</p>`;
   }else{
     const ro=window.LEARN?LEARN.cfg().readOnPick:true;
-    h+=`<p class="note2" style="text-align:center;margin-top:12px">出题时自动读音：<a href="#" data-autosay onclick="return false">${S.cfg.autoSay?'开':'关'}</a> · 选完自动朗读：<a href="#" data-readpick onclick="return false">${ro?'开':'关'}</a> · 答对自动下一题：<a href="#" data-autonext onclick="return false">${S.cfg.next===0?'关':'开'}</a></p>`;
+    h+=`<p class="note2" style="text-align:center;margin-top:12px">出题时自动读音：<a href="#" data-autosay onclick="return false">${S.cfg.autoSay?'开':'关'}</a> · 选完自动朗读：<a href="#" data-readpick onclick="return false">${ro?'开':'关'}</a></p>`;
   }
   b.innerHTML=h;
   if(q.lq&&window.LEARN){const st=Object.assign(q.lqs||(q.lqs={}),{done,ok,answer:q.lq.opts?q.picked:null,dk}); // q.lqs keeps pairing progress (which pair was missed) across redraws
-    LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,
+    LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,keepSay:autoJump, // the word just answered may finish being read
+
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
       onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.lq.type!=='tiles'&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
@@ -595,5 +610,5 @@ function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 // 3.7.0: a word removed from every module (or only in hidden ones) is not reviewed or counted
 function studied(w){return !(window.VOCAB&&VOCAB.ready&&VOCAB.inStudy)||VOCAB.inStudy(w)}
-window.QUIZ={open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet(),K=A.known||{};return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)&&studied(w)&&!K[w]}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
+window.QUIZ={pace,setPace,PACES,open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet(),K=A.known||{};return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)&&studied(w)&&!K[w]}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
 })();

@@ -253,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.11.0';</script>
+<script>window.APP_VER='3.11.1';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -591,7 +591,7 @@ function openWord(w,push){
  let h=`<div class="dw" data-w="${esc(w)}"><div class="dw-en fit">${esc(d)}</div>
  <div class="dw-r"><div class="dw-l">${ipa?`<div class="dw-ipa">/${esc(ipa)}/</div>`:''}<div class="dw-cn">${esc(cn)}</div><div class="also" style="margin-top:8px">${tagsOf(w)}</div></div>
  <div class="dw-btns"><button class="ib" data-from aria-label="从这里开始连续播放">从这播放</button><button class="ib${known[w]?' pri':''}" data-known>${known[w]?'已熟':'熟'}</button><button class="ib pri" data-say="snd" aria-label="朗读单词">${ICON.play}</button></div></div>
- ${col||br||nt?`<div class="ex">${col?`<div class="col"><span>${esc(col)}</span></div>`:''}${br?`<div class="br">${esc(br)}</div>`:''}${nt?`<div class="nt">${esc(nt)}</div>`:''}</div>`:''}</div>`;
+ ${col||br||nt?`<div class="ex">${col?`<div class="col"><span>${esc(col)}</span></div>`:''}${br?`<div class="br" style="margin:8px 0 4px">${window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(w):esc(br)}</div>`:''}${nt?`<div class="nt">${esc(nt)}</div>`:''}</div>`:''}</div>`;
  const VS=D.W[w][10];
  if(VS.length)h+=`<div class="sec"><h3>其他形式</h3><span class="m">已合并到这个词条，点 ▶ 听发音</span></div>`+VS.map(v=>`<div class="var"><div><span class="ve">${esc(v[0])}</span> ${v[1]?`<span class="vi">/${esc(v[1])}/</span>`:''}<div class="vl">${esc(v[2])} ${v[3].map(o=>`<span class="t t-${o}">${o}</span>`).join(' ')}</div></div><button class="ib" data-sayw="${esc(v[0])}" aria-label="朗读">${ICON.play}</button></div>`).join('');
  h+=`<div class="sec"><h3>例句</h3><span class="m">点任何一个词，看意思、听发音</span></div>
@@ -660,7 +660,7 @@ document.querySelectorAll('.sheet .panel').forEach(pn=>{
 const EDGE=32;
 function hSwipe(el,o){
  let sx=0,sy=0,lock=0,act=false,dx=0,t0=0;
- el.addEventListener('touchstart',e=>{const t=e.touches[0];act=e.touches.length===1&&t.clientX>EDGE&&t.clientX<innerWidth-EDGE&&(!o.ok||o.ok(e,t));sx=t.clientX;sy=t.clientY;lock=0;dx=0;t0=Date.now()},{passive:true});
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];act=e.touches.length===1&&t.clientX>EDGE&&t.clientX<innerWidth-EDGE&&!e.target.closest('.no-swipe')&&(!o.ok||o.ok(e,t));sx=t.clientX;sy=t.clientY;lock=0;dx=0;t0=Date.now()},{passive:true});
  el.addEventListener('touchmove',e=>{if(!act)return;if(e.touches.length>1){if(lock===1)o.end(0,false);act=false;return}const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
   if(!lock){if(Math.abs(x)<12&&Math.abs(y)<12)return;lock=Math.abs(x)>Math.abs(y)*1.5?1:2}
   if(lock===1){dx=x;o.move&&o.move(dx)}},{passive:true});

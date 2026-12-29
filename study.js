@@ -144,6 +144,7 @@ const famLine=zh=>{const f=data[0].families.find(f=>f.zh===zh);return f?f.p1.zh+
 function settings(x){const o=x.opts,k=cfg(),we=o.section==='WE',sel=(label,id,vals,cur)=>'<label>'+label+'<select data-select="'+id+'">'+vals.map(([v,t])=>'<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
  return head('设置')+'<main class="pad">'+(we?'':sel('题库范围','tier',[['extreme','极限 37 题'],['weekly_extra','额外 22 题'],['all','全部 59 题']],o.tier))+
  sel((we?'WE':'SST')+' 每天建议学几课','cap',[1,2,3,4,5,6,8,10].map(n=>[n,n+' 课']),k[o.section])+sel('每轮做几道','limit',[[6,6],[10,10],[15,15],[20,20]],o.limit)+
+ sel('答对后多久下一题','pace',QUIZ.PACES.map(p=>[p[0],p[1]]),QUIZ.pace())+
  sel('带我学时自动读中文','zhv',[[0,'不读，点 ▶ 才读'],[1,'先读中文，再读英文']],k.zhv?1:0)+
  sel('只练某一步','layer',[[0,'全部，按顺序来'],...(we?[[1,'认八大家族'],[2,'家族两段锚点'],[3,'话题和立场'],[4,'论点和因果'],[5,'例子'],[6,'整篇']]:[[1,'听词认题'],[2,'认要点'],[3,'听和拼要点句'],[5,'拼关键词'],[4,'整篇摘要']])],o.layer)+
  btn('提前练已学过的','early')+(we?btn('自由写一篇','essay')+btn('旧版 38 题（只查阅）','legacy'):'')+
@@ -228,7 +229,8 @@ function settle(g){
  const q=session().q,op=run.op;if(!q)return;const e=q.ex;
  if(e.t==='build')say(e.hear);
  // right answers move on by themselves; a miss waits, so the answer can be read
- if(g===3&&e.t!=='say'){clearTimeout(timer);timer=setTimeout(()=>{if(run&&run.op===op&&run.done&&page==='card')next()},e.t==='build'?1900:e.hear?1300:e.t==='bank'||e.t==='tiles'||e.t==='spell'?1200:900)}
+ // 3.11.1: one pause for every type, the same setting as 闯关
+ const ms=QUIZ.pace();if(g===3&&e.t!=='say'&&ms>=0){clearTimeout(timer);timer=setTimeout(()=>{if(run&&run.op===op&&run.done&&page==='card')next()},Math.max(450,ms))}
 }
 function next(){clearTimeout(timer);write(x=>{if(x.q&&x.q.receipt)advance(x)})}
 function wrongTap(i,n){run.wrong++;if(n!=null)run.miss.add(String(n));run.shake=i;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}render()}
@@ -308,6 +310,7 @@ async function open(){
  screen.addEventListener('click',click);
  screen.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
  screen.addEventListener('change',e=>{const k=e.target.dataset.select,val=e.target.value;if(!k)return;
+  if(k==='pace'){QUIZ.setPace(Number(val));return}
   if(k==='zhv'){write(()=>{ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{zhv:Number(val)}))});return}
   if(k==='cap'){write(x=>{ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{[x.opts.section]:Number(val)}))});return}
   write(x=>{x.opts[k]=k==='limit'||k==='layer'?Number(val):val;if(k!=='limit'){x.q=null;x.learn='';x.recent=[];tableTop=0}})});

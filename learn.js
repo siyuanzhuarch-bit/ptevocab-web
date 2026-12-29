@@ -103,6 +103,13 @@ function seenCols(ps){try{CilingStore.atomic(()=>{const v=colSeen();for(const p 
 function rootOf(w){const e=W(w);if(!e)return '';const r=e[4]||(e[12]&&e[12].rt&&window.VOCAB?VOCAB.rtText(e[12].rt):'')||'';if(r)return r;
   if(/\s/.test(String(e[0])))for(const t of String(e[0]).split(/\s+/)){const h=t.length>3&&headOf(t.replace(/[^A-Za-z'-]/g,''));if(h&&A.D.W[h][4])return h+'：'+A.D.W[h][4]}
   return e[5]||''}
+/* 3.11.1: the memory aid as something to look at instead of a line of small print: the parts as blocks, each with its
+   meaning under it, then how they add up, on one readable line. Texts without parts (同族、联想) are just that line. */
+function rootHtml(w,o){let r=typeof w==='string'?(o&&o.text)||rootOf(w):'';if(!r)return '';let tag='';const m=/^(联想|[A-Za-z][A-Za-z' -]*)：(.+)$/.exec(r);if(m){tag=m[1];r=m[2]}
+  let [l,...x]=r.split(' → '),t=x.join(' → ');const P=/^[A-Za-z'-]+(?:\([^()]*\))?$/,ps=l.split('+').map(v=>v.trim()),cut=ps.length>1&&ps.every(v=>P.test(v));
+  if(!cut){t=r}
+  const say=t?esc(t).replace(/=([^=；，。]+)/g,' ＝ <b>$1</b>'):'';
+  return `<span class="rtb">${tag&&!cut?`<span class="rtb-t">${esc(tag)}</span>`:''}${cut?`<span class="rtb-p">${tag?`<i class="rtb-t">${esc(tag)}</i>`:''}${ps.map(v=>{const k=/^([^(]+)(?:\(([^()]*)\))?$/.exec(v);return `<span><b>${esc(k[1])}</b>${k[2]?`<small>${esc(k[2])}</small>`:''}</span>`}).join('<em>+</em>')}</span>`:''}${say?`<span class="rtb-x">${say}</span>`:''}</span>`}
 const colZh=p=>(window.COLZH&&(COLZH[p[3]]||COLZH[(p[2]||'').toLowerCase()]||COLZH[p[2]]))||(p[2]?short(p[2]):'');
 // a built-in word opens its full page; a module or dictionary word opens its card
 // the dictionary word behind a collocation's first half (transforms → transform), for its meaning and memory notes
@@ -274,7 +281,7 @@ const CSS=`
 .lq-tiles button{background:#fff3d6;border-color:#e8c57a;color:#6a4a10;box-shadow:0 3px 0 #e8c57a}
 .lq-tiles button.used{visibility:hidden}
 .lq-slots.lq-ok button{border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots.lq-bad button{border-color:#e0574a;color:#8a2a20;background:#fde2e0}
-.lq-slots.shake{animation:lqShake .35s}
+.lq-body.no-swipe{touch-action:pan-y;margin:0 -12px;padding:0 12px 6px}.lq-slots.shake{animation:lqShake .35s}
 .lq-slots button.ok{border-style:solid;border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots button.x{border-style:solid;border-color:#e0574a;color:#b3261e;background:#fde2e0;text-decoration:line-through}
 .lq-mine{font:800 18px Inter,sans-serif;color:var(--ink);letter-spacing:.5px}.lq-mine i{font-style:normal;color:#b3261e;text-decoration:underline wavy #e0574a}
 .lq-slots button.fx{border:none;background:none;color:var(--ink);width:auto;min-width:16px;padding:0 1px;margin:2px 0}
@@ -284,11 +291,14 @@ const CSS=`
 .lq-fix{margin-top:28px;font-size:14px;color:var(--ink)}
 .cm{display:grid;gap:8px;margin-top:10px}.cm-c{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;position:relative}.cm-c p{margin:0}.cm-c .cm-zh{font:600 15px/1.4 "Noto Sans SC",sans-serif;color:var(--sub)}.cm-c .cm-en{font:700 19px/1.5 Inter,sans-serif;color:var(--ink)}.cm-c .cm-en i{font-style:normal;border-bottom:2.5px solid var(--line)}
 .cm-c.cm-on{border-color:var(--blue);background:var(--card)}.cm-c.cm-on .cm-en i{border-color:var(--blue)}.cm-c.cm-ok{border-color:#7cc78a}.cm-c.cm-ok .cm-en b{color:#2f9e47}.cm-c.cm-miss{border-color:#e0a02a}.cm-c.cm-miss .cm-en b{color:#c07a10}.cm-c.cm-pop{animation:lqPop .35s ease}.cm-c.cm-full .cm-en b{color:var(--blue)}.cm-c.cm-full.cm-ok .cm-en b{color:#2f9e47}
-.cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:4px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{font-size:13px;color:#8a5fc0;margin-top:3px;cursor:pointer}
+.cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:4px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{margin-top:9px;cursor:pointer}
 .cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing{opacity:.6}
 .cm-t{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}.cm-t button{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid #e8c57a;background:#fff3d6;color:#6a4a10;font:700 17px Inter,sans-serif;box-shadow:0 3px 0 #e8c57a}.cm-t .cm-used{visibility:hidden}.cm-t .cm-bad{background:#fde2e0;border-color:#e0574a;color:#8a2a20;box-shadow:none;animation:lqShake .35s}
 .cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
-.lq-tr em{display:block;font-style:normal;color:#8a5fc0;margin-top:1px}
+.rtb{display:block;color:var(--ink);font:500 15.5px/1.5 "Noto Sans SC",sans-serif;text-align:left}.rtb-t{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;background:rgba(138,95,192,.14);color:#6b41ab}
+.rtb-p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.rtb-p>span{background:rgba(138,95,192,.13);border-radius:9px;padding:4px 11px;text-align:center;min-width:34px}.rtb-p b{display:block;font:700 17px/1.3 Inter,sans-serif;color:#6b41ab}.rtb-p small{display:block;margin:0;font:500 13.5px/1.35 "Noto Sans SC",sans-serif;color:var(--ink)}.rtb-p em{font-style:normal;color:var(--sub);line-height:30px}
+.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-x b{font-weight:700}
+.lq-roots{display:grid;gap:8px;margin-top:12px}.lq-roots>div{border-left:4px solid #2f9e47;background:var(--bg);border-radius:4px 12px 12px 4px;padding:9px 12px;cursor:pointer}.lq-roots>.lq-rx{border-color:#e0574a}.lq-roots>div>b{font:700 18px Inter,sans-serif;margin-right:8px}.lq-roots>div>span:not(.rtb){font-size:15px;color:var(--sub)}.lq-roots .rtb{margin-top:6px}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .lq-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .lq-row button{height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Noto Sans SC",sans-serif}
@@ -296,7 +306,7 @@ const CSS=`
 .lq-row button:disabled{opacity:.4}
 .lq-cw .vb-say{float:right;margin:-2px -2px 0 8px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.05);font-size:15px}.lq-cw .vb-say.playing{background:#ffe2b8}
 .lq-hw{display:block;font:normal 500 12px/1.4 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px}
-.lq-tr{display:block;font:500 12px/1.3 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px;opacity:.9}
+.lq-tr{display:block;font:500 14px/1.35 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px;opacity:.9}
 .lq-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .lq-col button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:4px 8px}
 .lq-col button.lq-sel{border-color:var(--blue);background:#e5eeff}.lq-col button.lq-done{border-color:#2f9e47;background:#e3f6e6;color:#1d5e33}.lq-col button.lq-bad{border-color:#e0574a;background:#fde2e0}.lq-col button.lq-hint{border-color:#e0a02a;background:#fff3d6;box-shadow:0 0 0 3px rgba(224,160,42,.35)}.lq-cols{display:grid;gap:6px;margin-top:8px}.lq-cw{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 10px;color:var(--ink);font-size:14px}
@@ -306,7 +316,7 @@ const CSS=`
 .lq-fb b.lq-w{color:var(--blue);font:800 16px Inter,sans-serif;cursor:pointer;text-decoration:underline dotted}
 .lq-fb .r{font-weight:800}.lq-cz b{color:var(--blue)}.lq-fb .r.lq-ok{color:#2f9e47}.lq-fb .r.lq-bad{color:#c0392b}
 @keyframes lqShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-color-scheme:dark){.cm-t button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-tr em,.cm-c .cm-rt{color:#c4a4ee}.lq-slots button.sel{background:#3a3020}.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
+@media (prefers-color-scheme:dark){.cm-t button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.rtb-p b,.rtb-t{color:#cbb3f0}.lq-slots button.sel{background:#3a3020}.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
 `;
 const esc=s=>A.esc(String(s==null?'':s));
 // the sentence with the collocation's words in bold and the blank as a gap (or, answered, the word filled in)
@@ -333,10 +343,12 @@ function render(box,q,st,opts){
   if(q.type==='col')h+=`<div class="lq-z" style="margin-top:6px"></div>`;
   h+=`<div class="lq-body"></div><div class="lq-after"></div></div>`;
   box.innerHTML=h;
+  // 3.11.1: moving letters sideways must not turn the page (hSwipe ignores touches that start inside .no-swipe)
+  if(q.type==='tiles'&&!done)box.querySelector('.lq-body').classList.add('no-swipe');
   const body=box.querySelector('.lq-body'),after=box.querySelector('.lq-after');
   box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>A.sayOnce('snd',q.w,b));
   // a new question cuts off any word still being read for the previous screen (it sounded like part of this question)
-  if(!done&&!SHOWN.has(st)){SHOWN.add(st);if(A.stopSay&&!(A.P&&A.P.on))A.stopSay()}
+  if(!done&&!SHOWN.has(st)){SHOWN.add(st);if(A.stopSay&&!opts.keepSay&&!(A.P&&A.P.on))A.stopSay()}
   if(q.type==='listen'&&!done&&opts.autoplay!==false)setTimeout(()=>A.sayOnce('snd',q.w),200);
   const finish=(ok,ans)=>{if(st.done)return;const before=JSON.stringify(st);st.done=true;st.ok=ok;st.answer=ans;
     // the answer is shown as right/wrong only after it has been saved; if saving fails the question opens again
@@ -362,13 +374,17 @@ function render(box,q,st,opts){
     const tr=i=>{const o=String(q.opts[i]),zh=/[\u4e00-\u9fff]/.test(o),ws=q.type!=='cz'&&q.words&&q.words[i];
       if(ws&&W(ws))return zh?W(ws)[0]:short(ws);if(zh)return '';const x=W(o)?o:W(o.toLowerCase())?o.toLowerCase():null;return x?short(x):''};
     const paint=()=>{bs.forEach((b,i)=>{b.classList.toggle('lq-ok',i===q.ai);b.classList.toggle('lq-bad',i===st.answer&&i!==q.ai);
-      if(st.done&&!b.querySelector('.lq-tr')){const t=tr(i),o=String(q.opts[i]),ws=q.type!=='cz'&&q.words&&q.words[i],rw=ws&&W(ws)?ws:W(o)?o:headOf(o),r=rw?rootOf(rw):''; // 3.11.0: roots right here, no scrolling down
-        if(t||r)b.insertAdjacentHTML('beforeend',`<small class="lq-tr">${esc(t)}${r?`<em>${esc(r)}</em>`:''}</small>`)}})};
-    if(done)paint();
-    body.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
+      if(st.done&&!b.querySelector('.lq-tr')){const t=tr(i)
+        if(t)b.insertAdjacentHTML('beforeend',`<small class="lq-tr">${esc(t)}</small>`)}})};
+    // 3.11.1: the roots of the answer, and of the word picked by mistake, stand under the options where there is room to read
+    const rootsOf=()=>{if(!st.done||body.querySelector('.lq-roots'))return;const seen=new Set(),rows=[];
+      for(const i of [q.ai,st.answer]){if(i==null||i<0||!q.opts[i])continue;const o=String(q.opts[i]),ws=q.type!=='cz'&&q.words&&q.words[i],w=ws&&W(ws)?ws:W(o)?o:headOf(o);if(!w||seen.has(w))continue;seen.add(w);const h=rootHtml(w);if(h)rows.push(`<div data-rw="${esc(w)}"${i===q.ai?'':' class="lq-rx"'}><b>${esc(W(w)[0])}</b><span>${esc(short(w))}</span>${h}</div>`)}
+      if(rows.length)body.insertAdjacentHTML('beforeend',`<div class="lq-roots">${rows.join('')}</div>`)};
+    if(done){paint();rootsOf()}
+    body.onclick=ev=>{const rw=ev.target.closest('[data-rw]');if(rw){openAny(rw.dataset.rw);return}const b=ev.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
       if(st.done){const ws=q.words&&q.words[i];if(ws&&W(ws))openAny(ws);return}
       if(opts.untilRight&&i!==q.ai){b.classList.add('lq-bad');st.tries=(st.tries||0)+1;st.firstWrong=true;stChanged();return}
-      const ok=i===q.ai&&!st.firstWrong;finish(ok,i);paint()};
+      const ok=i===q.ai&&!st.firstWrong;finish(ok,i);paint();rootsOf()};
   }
   if(q.type==='tiles'){
     const word=q.w.toLowerCase(),N=word.length,blank=q.blank||word.split('').map((_,i)=>i),nb=blank.length;
@@ -434,8 +450,8 @@ function render(box,q,st,opts){
     const sayKey=p=>p[2]||'col '+p[3].toLowerCase();
     const exHtml=(p,gap)=>{const x=colEx(p);if(!x)return '';const hs=p[0].toLowerCase().split(/\s+/),same=t=>hs.some(h=>t===h||h.length>3&&t.slice(0,4)===h.slice(0,4));
       return x[0].split('*').map((t,i)=>!(i%2)?esc(t):gap?t.split(/\s+/).map(w=>same(w.toLowerCase())?'<b>'+esc(w)+'</b>':'____').join(' ').replace(/____( ____)+/g,'____'):'<b>'+esc(t)+'</b>').join('')};
-    const cards=(full)=>q.pairs.map((p,i)=>{const got=full||matched.includes(i),x=got&&full?colEx(p):null,hw=full&&headOf(p[0]);
-      return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配和例句">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en">${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<p class="cm-rt" data-cp="${i}">${esc(hw)}：${esc(rootOf(hw))}</p>`:''}</div>`}).join('');
+    const cards=(full)=>q.pairs.map((p,i)=>{const got=full||matched.includes(i),x=got&&full?colEx(p):null,hw=st.done&&i===ti&&headOf(p[0]);
+      return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配和例句">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en">${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<div class="cm-rt" data-cp="${i}">${rootHtml(hw)}</div>`:''}</div>`}).join('');
     const draw=()=>{const z=box.querySelector('.lq-z');
       if(st.done){if(z)z.textContent=st.dk?'答案，点句子里的词看意思':missed.length?'橙色的错过，看看例句':'三组全对！';body.innerHTML=`<div class="cm">${cards(true)}</div>`;return}
       if(q.pv&&!st.seen){if(z)z.textContent='有没见过的搭配，先看一眼，再来配';body.innerHTML=`<div class="cm">${cards(true).replace(/ cm-(ok|miss)(?=[" ])/g,'')}</div><div class="lq-row"><button class="pri" data-start>看好了，开始配</button></div>`;return}
@@ -461,7 +477,7 @@ function render(box,q,st,opts){
 }
 
 /* ---------- public ---------- */
-window.LEARN={rootOf,spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
+window.LEARN={rootOf,rootHtml,spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
 function init(){A=window.PTE;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();
