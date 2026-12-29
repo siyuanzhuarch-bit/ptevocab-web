@@ -157,6 +157,7 @@ function newQuestion(){
 const isOk=(q,i)=>i!=null&&i>=0&&(q.ai!=null?i===q.ai:q.opts[i]===q.w);
 function answer(i){
   const q=hist[pos];if(!q||q.picked!==null||q.saving)return; // one result per question
+  {const r=S.rec[q.w];PRE={id:q.id,hz:THINK.value(q.id),r:r&&r.st!=='new'?{c:r.c,x:r.x,b:r.b}:null,recall:r&&r.st==='review'&&window.PLAN?PLAN.recall(r,Date.now()):null}}
   try{CilingStore.enqueue(q,i);q.saving=true;if(!window.GAME?.ready){A.toast('答案已保存，正在等待词灵载入');return}finish()}catch(e){A.toast('未结算：'+e.message)}
 }
 // 3.6.0: types whose answer is the word itself (中译英, 例句填空, 搭配填空) become a giveaway once the word has been read
@@ -191,6 +192,7 @@ function finish(){
   CilingStore.after(()=>{
     let i=hist.findIndex(v=>v.id===q.id);if(i<0){hist.push(q);i=hist.length-1}else hist[i]=q;
     const ok=isOk(q,q.picked);
+    if(!ok&&ada().on){const h=habits().w[q.w];if(h&&h[1])observe({kind:'lost',type:typeOf(q),w:q.w})} // passed at once last time, and gone now
     pos=i;if(window.LEARN&&!(q.lq&&q.lq.type==='col'))LEARN.readWord(q.w); /* a matching question is reading its last pair */if(!ok)retry.push({w:q.w,left:4});
     window.dispatchEvent(new CustomEvent('pte-answer',{detail:{id:q.id,w:q.w,correct:ok,dontKnow:q.picked===-1,reward:q.reward}}));
     stageView=q.stage&&!animated.has('st'+q.id)?q.stage.before:null;draw();stageHit(q);
@@ -351,7 +353,7 @@ const CSS=`
 .qz-tags{display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:-8px 0 4px;min-height:20px}.qz-sec{position:static}
 .qz-opts{display:grid;gap:9px;margin-top:12px}
 #qzNext.qz-auto{background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));background-repeat:no-repeat;background-size:0 100%;animation:qzFill var(--w,1s) linear}
-#qzPace{padding:0 8px;min-width:58px;line-height:1.15;font-size:15px}#qzPace small{display:block;font:700 11.5px "Noto Sans SC",sans-serif;color:var(--sub)}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
+#qzPace{padding:0 4px;width:64px;line-height:1.15;font-size:15px}#qzPace small{display:block;font:700 11.5px "Noto Sans SC",sans-serif;color:var(--sub)}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
 .qz-opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 17px/1.35 "Noto Sans SC",sans-serif;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px}
 .qz-opt i{font-style:normal;width:24px;height:24px;flex:none;border-radius:12px;background:var(--line);color:var(--sub);font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 .qz-opt.qz-ok{background:#e3f6e6;border-color:#7cc78a}
@@ -425,6 +427,8 @@ const CSS=`
 .qz-pkh{display:flex;justify-content:space-between;align-items:center;font:800 17px "Noto Sans SC",sans-serif;margin-bottom:10px}.qz-pkh button{border:none;background:none;font-size:18px;color:var(--sub)}
 .qz-pk button[data-sc]{display:block;width:100%;text-align:left;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;margin-bottom:8px}
 .qz-pk button[data-sc] b{font:800 16px "Noto Sans SC",sans-serif;display:block}.qz-pk button[data-sc] small{font-size:12px;opacity:.9}
+.pc-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pc-ch button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans SC",sans-serif}.pc-ch button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.pc-rs{display:block;width:100%;margin-top:8px;min-height:44px;border:none;background:none;color:var(--blue);font:600 14px "Noto Sans SC",sans-serif}.pc-h{margin:14px 2px 6px;font:700 14px "Noto Sans SC",sans-serif;color:var(--sub)}.pc-t{border-radius:14px;background:var(--card);padding:2px 12px}.pc-t p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:9px 0;font:600 15px "Noto Sans SC",sans-serif}.pc-t p+p{border-top:1px solid var(--line)}.pc-t select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Noto Sans SC",sans-serif;padding:0 6px}
 .qz-pk button.big{padding:16px 14px}.qz-pk button.big b{font-size:20px}
 .qz-pk button.on{outline:3px solid #ffd76a;outline-offset:1px}
 .qz-pkg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
@@ -458,10 +462,10 @@ function build(){
   </div>`;
   // before the detail sheet so the detail opens on top of the quiz
   document.body.appendChild(d);
-  $('qz').addEventListener('pointerdown',e=>{if(!e.target.closest('#qzNext'))holdNext()},true);
+  $('qz').addEventListener('pointerdown',e=>{if(!e.target.closest('#qzNext'))holdNext();if(e.target.closest('#qzLq [data-t],#qzLq [data-s],#qzLq [data-r],#qzLq [data-l]'))THINK.tap()},true);
   $('qzBack').onclick=close;
   $('qzNext').onclick=()=>go(1);drawPace();
-  $('qzPace').onclick=()=>{const i=PACES.findIndex(p=>p[0]===pace()),n=PACES[(i+1)%PACES.length];setPace(n[0]);A.toast(n[0]<0?'答对后停住，自己点下一题':n[0]?`答对后 ${n[1]}自动下一题`:'答对马上下一题，右滑可以回看',1600)};
+  $('qzPace').onclick=paceSheet;
   $('qzPrev').onclick=()=>go(-1);
   $('qzKnown').onclick=()=>{const q=hist[pos];if(!q)return;A.markKnown(q.w,!A.known[q.w]);drawKnown();A.toast(A.known[q.w]?'已加入熟练，以后少出':'已移出熟练',1400)};
   $('qzScope').onclick=scopePicker;
@@ -514,19 +518,79 @@ function restart(){hist=[];pos=-1;retry=[];practice=false;go(1,true)}
 const PACES=[[0,'立即'],[1000,'1 秒'],[2000,'2 秒'],[3000,'3 秒'],[-1,'手动']];
 const pace=()=>{const c=A.LS.get('pte-quiz-cfg',{})||{};return c.nextMs!=null?c.nextMs:c.next===0?-1:1000};
 const paceName=()=>(PACES.find(p=>p[0]===pace())||PACES[1])[1];
-function setPace(v){load();S.cfg.nextMs=v;save();drawPace()}
-function drawPace(){const b=$('qzPace');if(b)b.innerHTML='⏩<small>'+paceName()+'</small>'}
+// 3.11.3 自适应: the pause is worked out per answer in pace.js
+const ada=()=>{const c=(A.LS.get('pte-quiz-cfg',{})||{}).ada,D=PACE.DEF;return c?{...D,...c,k:{...D.k,...c.k}}:{...D,on:pace()<0?0:1}};
+function setAda(o){load();S.cfg.ada={...ada(),...o};save();drawPace()}
+function setPace(v){if(v==='auto'){setAda({on:1});return}load();S.cfg.nextMs=v;S.cfg.ada={...ada(),on:0};save();drawPace()}
+const paceLog=()=>{const v=A.LS.get('pte-pace-log',[]);return Array.isArray(v)?v:[]};
+const habits=()=>{const s=A.LS.get('pte-pace-learn',null);return s&&s.v===1?s:PACE.blank()};
+function observe(e){if(ada().auto!==0)A.LS.set('pte-pace-learn',PACE.learn(habits(),{...e,at:Date.now()}))}
+const typeOf=q=>q.lq?q.lq.type:q.mode==='listen'?'listen':'mean';
+// x: {r,hz,hard,recall,text,type,w}. The answer joins the log after its own pause is worked out.
+function paceFor(x){const c=ada(),l=paceLog(),mid=PACE.median(l,x.type),h=habits();A.LS.set('pte-pace-log',[...l,[x.type,Math.round((x.hz||0)/100)/10]].slice(-400));
+  if(!c.on)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type);STAYS=[...STAYS,t.ms].slice(-4);return t}
+// what there is to take in at a glance: meaning and roots (for 配对 the pairs)
+const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(q.w):''].join(' ')};
+let STAYS=[]; // the last few pauses
+let PRE=null; // the word's record and the hesitation, taken just before the answer is saved
+/* What the player does with each answered question, for PACE.learn. VIEW is the one on screen: a right answer being shown for
+   the first time, or one that moved on by itself and was swiped back to. Only time with the app in front counts; a pop-up
+   over it, or more than a minute, says nothing about reading. */
+let VIEW=null;const PASSED=new Map();
+const viewStart=x=>{VIEW={...x,t0:Date.now(),h0:hiddenMs()}};
+setInterval(()=>{if(VIEW&&document.querySelector('.gm-modal,.qz-pick'))VIEW.pop=1},200);
+function viewEnd(d){const v=VIEW;VIEW=null;if(!v)return;const T=Date.now()-v.t0-(hiddenMs()-v.h0);
+  if(v.back){if(T>=700&&T<60000&&!v.pop)observe({...v,kind:'back',T});return}
+  if(autoJump){PASSED.set(v.id,v);if(PASSED.size>20)PASSED.delete(PASSED.keys().next().value);if(!v.pop)observe({...v,kind:'run',T});return}
+  if(d>0&&T<60000&&!v.pop)observe({...v,kind:'next',T})}
+function viewBack(q){const v=q&&q.picked!==null&&PASSED.get(q.id);if(!v)return;PASSED.delete(q.id);viewStart({...v,back:1,pop:0})} // one lesson per question
+function drawPace(t){const b=$('qzPace');if(!b)return;
+  if(t&&!t.fixed){b.innerHTML=`<span><small>${t.why?PACE.NAMES[t.why]:'很熟'}</small><small><b>${t.ms?(t.ms/1000).toFixed(1)+' 秒':'立即'}</b></small></span>`;return}
+  b.innerHTML='<span>⏩<small>'+(ada().on?'自适应':paceName())+'</small></span>'}
+function paceSheet(done){
+  const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=20000;document.body.appendChild(m); // above 研习阁, which opens it too
+  const sel=(id,l,cur)=>`<select data-ad="${id}">${l.map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`).join('')}</select>`,LV=[[0,'不看'],[.6,'低'],[1,'中'],[1.4,'高']],TN={mean:'看词选义',listen:'听音',rev:'中译英',tiles:'拼字母',col:'搭配配对',fib:'例句填空',cz:'搭配填空',form:'词形',vn:'词形转换'};
+  // what has been learnt so far, in words, once it is worth a tenth
+  const learnt=h=>{const o=[],pc=v=>{const p=Math.round((Math.exp(v)-1)*100);return p>0?'多停 '+p+'%':'少停 '+-p+'%'};
+    for(const f in h.th)if(Math.abs(h.th[f])>=.1)o.push([PACE.NAMES[f],pc(h.th[f])]);
+    for(const t in h.ty){const y=h.ty[t],nm=TN[t]||(t.startsWith('h-')?'研习阁':t);if(y.a>=.2)o.push([nm,'答对也停一下']);else if(Math.abs(y.m)>=.1)o.push([nm,pc(y.m)])}
+    const w=Object.values(h.w).filter(v=>v[0]>=.35).length;if(w)o.push(['你回看过的词',w+' 个会多停']);
+    return o.length?o.map(([p,q])=>`<p><span>学到：${p}</span><b>${q}</b></p>`).join(''):'<p><span>还在观察，暂时没有要改的</span></p>'};
+  const draw=()=>{const x=ada(),f=pace(),n=paceLog().length,mid=PACE.median(paceLog(),'mean'),h=habits(),N=h.n,top=m.firstChild?m.firstChild.scrollTop:0;
+    const ex=(t,r,hz,rc)=>{const y=PACE.stay(PACE.signals({r,hz,mid,recall:rc}),3500,x,null,h,'mean');return`<p><span>${t}</span><b>${y.ms?(y.ms/1000).toFixed(1)+' 秒':'立即'}</b></p>`},old={c:12,x:0,b:6},s=v=>Math.round(v*10)/10;
+    m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">答对后多久下一题<button data-x>✕</button></div>
+     <div class="pc-ch"><button data-pc="auto" class="${x.on?'on':''}">自适应</button>${PACES.map(p=>`<button data-pc="${p[0]}" class="${!x.on&&p[0]===f?'on':''}">${p[1]}</button>`).join('')}</div>
+     ${x.on?`<h4 class="pc-h">现在会停多久</h4><div class="pc-t">${ex('熟词，很快选对',old,mid*900)}${ex(`熟词，想了 ${s(mid*2)} 秒`,old,mid*2000)}${ex(`熟词，想了 ${s(mid*3)} 秒`,old,mid*3000)}${ex('第一次见，很快选对',null,mid*900)}${ex('错过很多次，很快选对',{c:5,x:5,b:3},mid*900)}${ex('第一次见，又想了很久',null,mid*3000)}</div>
+     <h4 class="pc-h">各项占多重</h4><div class="pc-t"><p><span>第一次见、还生</span>${sel('fresh',LV,x.k.fresh)}</p><p><span>犹豫</span>${sel('slow',LV,x.k.slow)}</p><p><span>常错</span>${sel('miss',LV,x.k.miss)}</p><p><span>快忘了（遗忘曲线）</span>${sel('fade',LV,x.k.fade)}</p></div>
+     <h4 class="pc-h">时长</h4><div class="pc-t"><p><span>整体快慢</span>${sel('sp',[[.5,'更快'],[1,'标准'],[1.5,'慢一点'],[2,'慢很多']],x.sp)}</p><p><span>最多停</span>${sel('max',[1,2,3,4,5,6,8].map(v=>[v*1000,v+' 秒']),x.max)}</p></div>
+     <h4 class="pc-h">跟着你的习惯调</h4><div class="pc-t"><p><span>自动学习</span>${sel('auto',[[1,'开'],[0,'关']],x.auto===0?0:1)}</p>${x.auto===0?'':`<p><span>停着时你提前划走</span><b>${N.next} 次</b></p><p><span>你按住多看</span><b>${N.hold} 次</b></p><p><span>跳过后你划回来看</span><b>${N.back} 次</b></p>${learnt(h)}`}</div>
+     ${x.auto!==0&&PACE.total(h)?'<button class="pc-rs" data-rs>清掉学到的习惯，重新开始</button>':''}
+     <p class="note2">${n<30&&paceLog().filter(v=>v[0]==='mean').length<12?`先按平时想 ${mid} 秒算，多答一些就换成你自己的速度。`:`看词选义你平时想 ${s(mid)} 秒，在这以内不算犹豫；别的题型各算各的。`}切出去、开着弹窗、读长句和听录音的时间都会扣掉。连着几题都要停时会越停越短，不拖节奏。</p>`:`<p class="note2">每道答对的题都停一样久。</p>`}
+     <p class="note2">等的时候碰一下屏幕就停住。答错不会跳。</p></div>`;m.firstChild.scrollTop=top};
+  draw();
+  m.onclick=e=>{if(e.target.closest('[data-rs]')){A.LS.set('pte-pace-learn',PACE.blank((habits().e||0)+1));draw();A.toast('已清掉，从现在重新学',1400);return}
+    if(e.target===m||e.target.closest('[data-x]')){m.remove();if(typeof done==='function')done();return}
+    const c=e.target.closest('[data-pc]');if(c){setPace(c.dataset.pc==='auto'?'auto':Number(c.dataset.pc));draw()}};
+  m.onchange=e=>{const k=e.target.dataset.ad,v=Number(e.target.value);if(!k)return;setAda(k==='sp'||k==='max'||k==='auto'?{[k]:v}:{k:{...ada().k,[k]:v}});draw()};
+}
+const THINK=PACE.THINK;
+THINK.add(()=>{const e=$('qz');if(!e||!e.classList.contains('open')||$('ws').classList.contains('open')||document.getElementById('studyHall'))return null;const q=hist[pos];
+  if(!q||q.picked!==null||q.saving||q.lq&&q.lq.pv&&!(q.lqs&&q.lqs.seen))return null;const t=q.lq&&q.lq.type;
+  return{key:q.id,host:$('qzBody'),size:t==='col'?q.lq.pairs.length:t==='tiles'?99:1,audio:t==='listen'||!t&&q.mode==='listen'?4000:0}});
 let nextT=0,autoJump=false;
 function holdNext(){if(!nextT)return;clearTimeout(nextT);nextT=0;const b=$('qzNext');if(b)b.classList.remove('qz-auto')}
-function autoNext(q){holdNext();const ms=pace();if(ms<0)return;const b=$('qzNext'),wait=Math.max(450,ms);
+function autoNext(q){holdNext();const pre=PRE&&PRE.id===q.id?PRE:{hz:0},t=paceFor({...pre,w:q.w,type:typeOf(q),hard:q.grade===2,text:cardText(q)}),ms=t.ms;drawPace(t);if(!t.fixed)viewStart({id:q.id,w:q.w,type:typeOf(q),top:t.top,ms,capped:t.capped});if(ms<0)return;const b=$('qzNext'),wait=Math.max(450,ms);
   if(ms){void b.offsetWidth;b.style.setProperty('--w',wait+'ms');b.classList.add('qz-auto')}
   if(q.stage&&q.stage.cleared&&wait<2500)A.toast(`第 ${q.stage.n} 关通过 ${'★'.repeat(q.stage.star)}`,1800);
+  let late=0;
   const fire=()=>{nextT=0;if(hist[pos]!==q||!$('qz').classList.contains('open')||$('ws').classList.contains('open')||document.visibilityState!=='visible'||document.querySelector('#wordTap')){b.classList.remove('qz-auto');return}
     // a level-up or capture pop-up is open: go on once it is closed
     if(document.querySelector('.gm-modal,.qz-pick')){nextT=setTimeout(fire,300);return}
+    // 自适应 lets the collocation just paired be heard to its end, for a second at most
+    if(!t.fixed&&q.lq&&q.lq.type==='col'&&late<1000&&A.sounding()&&!(A.P&&A.P.on)){late+=100;nextT=setTimeout(fire,100);return}
     b.classList.remove('qz-auto');A.slideSwap([$('qzBody')],-1,()=>{if(hist[pos]!==q)return;autoJump=true;try{go(1)}finally{autoJump=false}})};
   nextT=setTimeout(fire,wait)}
-function go(d,noAnim,afterTpl){holdNext();
+function go(d,noAnim,afterTpl){holdNext();drawPace();viewEnd(d);
   // 3.11.0: a spelling being put right is only settled once it is right; moving on before that settles it as wrong
   {const q=hist[pos];if(q&&q.picked===null&&!q.saving&&q.lq&&q.lq.type==='tiles'&&q.lqs&&q.lqs.tries){answer(1);return}}
   // 3.1: now and then a template sentence (背模板) comes between two questions, more often in 大杂烩
@@ -536,7 +600,7 @@ function go(d,noAnim,afterTpl){holdNext();
     else{const q=newQuestion();if(!q){pos=hist.length;draw();return}hist.push(q);if(hist.length>300){hist.shift()}pos=hist.length-1}
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
-  draw();$('qzScroll').scrollTop=0;
+  draw();$('qzScroll').scrollTop=0;if(d<0||pos<hist.length-1)viewBack(hist[pos]);
   const q=hist[pos];if(q&&!q.essayCue&&q.picked===null&&S.cfg.autoSay&&!(q.lq&&q.lq.type==='col'&&q.lq.pv)&&!(A.P&&A.P.on)&&(A.canSay?A.canSay(q.w):A.D.W[q.w])){A.sayOnce('snd',q.w);cue(q)}
 }
 
@@ -610,5 +674,5 @@ function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 // 3.7.0: a word removed from every module (or only in hidden ones) is not reviewed or counted
 function studied(w){return !(window.VOCAB&&VOCAB.ready&&VOCAB.inStudy)||VOCAB.inStudy(w)}
-window.QUIZ={pace,setPace,PACES,open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet(),K=A.known||{};return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)&&studied(w)&&!K[w]}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
+window.QUIZ={pace,setPace,PACES,ada,setAda,paceFor,observe,habits,paceSheet,_pre:()=>PRE,open,_cur:()=>hist[pos],_pool:()=>pool(),dueCount(){const t=Date.now(),RT=retiredSet(),K=A.known||{};return Object.keys(S.rec).filter(w=>{const r=S.rec[w];return r.st!=='new'&&r.due<=t&&!RT.has(w)&&studied(w)&&!K[w]}).length},wrongCount(){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).length},wrongWords(n){const RT=retiredSet();return Object.keys(S.rec).filter(w=>S.rec[w].x>0&&S.rec[w].b<3&&!RT.has(w)&&studied(w)).sort((a,b)=>S.rec[b].t-S.rec[a].t).slice(0,n||12)},day(){return S.day.d===today()?{n:S.day.n,c:S.day.c}:{n:0,c:0}},stage(){return ST()}};
 })();

@@ -156,19 +156,19 @@ function make(type,w){
     let t=shuffle(cand.map(i=>({c:L[i],id:i})));let g=0;while(t.length>1&&t.map(x=>x.c).join('')===cand.map(i=>L[i]).join('')&&g++<10)t=shuffle(t);
     q.tiles=t;q.blank=cand;q.cn=full(w);q.hint=(e[5]||'').replace(/^.*?(拼：|读：)/,'$1')}
   else if(type==='col'){
-    // three pairs, answerable one way only (colClash); the order is shuffled and q.ti marks the word being studied
+    // 3.11.3: two pairs (three made the round slow), answerable one way only (colClash); the order is shuffled and q.ti marks the word being studied
     const own=colOf(w);if(!own)return null;
     const rec=A.LS.get('pte-quiz-rec',{})||{},all=shuffle(colWords()); // 3.11.0: words already met first
-    const pairs=[own];for(const x of all.filter(x=>rec[x]).concat(all.filter(x=>!rec[x]))){if(pairs.length>=3)break;const p=colOf(x);if(!p||x===w)continue;
+    const pairs=[own];for(const x of all.filter(x=>rec[x]).concat(all.filter(x=>!rec[x]))){if(pairs.length>=2)break;const p=colOf(x);if(!p||x===w)continue;
       // at most one pair whose other half is a preposition: many verbs take several (transmitted by / to), and a second
       // one would leave two right answers; a content word (ethnic ↔ minorities) only fits its own head
       if(isPrep(p)&&pairs.some(isPrep))continue;
       if(pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;pairs.push(p)}
-    if(pairs.length<3)return null;
-    const ord=shuffle([0,1,2]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);
-    // never met → shown first (q.pv); all three met twice → one word too many, so the last row is not a gift
+    if(pairs.length<2)return null;
+    const ord=shuffle([0,1]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);
+    // never met → shown first (q.pv); all met → one word too many, so the last row is not a gift
     const sn=colSeen();q.pv=q.pairs.some(p=>!sn[p[3]]);let extra=[];
-    if(q.pairs.every(p=>(sn[p[3]]||0)>=2))for(const x of all){const p=colOf(x);if(!p||isPrep(p)||q.pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;extra=[p[1]];break}
+    if(!q.pv)for(const x of all){const p=colOf(x);if(!p||isPrep(p)||q.pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;extra=[p[1]];break}
     q.right=shuffle(q.pairs.map(p=>p[1]).concat(extra))}
   else if(type==='fib'){const s=e[8];q.sentence=s.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';const o=shuffle([w].concat(fibOthers(w)));if(o.length<3)return null;q.opts=o.map(x=>W(x)[0]);q.ai=o.indexOf(w);q.words=o}
   else if(type==='cz'){const f=fxOf(w);if(!f)return null;const xi=rnd(f.length),x=f[xi];if(!x.b||!x.b.length)return null;
@@ -461,12 +461,15 @@ function render(box,q,st,opts){
     const cards=(full)=>q.pairs.map((p,i)=>{const got=full||matched.includes(i),x=got&&full?colEx(p):null,hw=st.done&&i===ti&&headOf(p[0]);
       return `<div class="cm-c${full?' cm-full':''}${got?missed.includes(i)?' cm-miss':' cm-ok':''}${!got&&i===sel?' cm-on':''}${i===pop?' cm-pop':''}" data-l="${i}">${full?`<button class="cm-say" data-cs="${i}" aria-label="读这个搭配">▶</button>`:''}<p class="cm-zh">${esc(colZh(p))}</p><p class="cm-en">${esc(p[0])} ${got?`<b>${esc(p[1])}</b>`:'<i>　　　　</i>'}</p>${x?`<p class="cm-ex wz" lang="en"><button class="cm-sx" data-cx="${i}" aria-label="读例句">▶</button>${exHtml(p)}</p><p class="cm-ez">${esc(x[1])}</p>`:''}${hw&&rootOf(hw)?`<div class="cm-rt" data-cp="${i}">${rootHtml(hw)}</div>`:''}</div>`}).join('');
     const draw=()=>{const z=box.querySelector('.lq-z');
-      if(st.done){if(z)z.textContent=st.dk?'答案，点句子里的词看意思':missed.length?'橙色的错过，看看例句':'三组全对！';body.innerHTML=`<div class="cm">${cards(true)}</div>`;return}
+      if(st.done){if(z)z.textContent=st.dk?'答案，点句子里的词看意思':missed.length?'橙色的错过，看看例句':'全对！';body.innerHTML=`<div class="cm">${cards(true)}</div>`;return}
       if(q.pv&&!st.seen){if(z)z.textContent='有没见过的搭配，先看一眼，再来配';body.innerHTML=`<div class="cm">${cards(true).replace(/ cm-(ok|miss)(?=[" ])/g,'')}</div><div class="lq-row"><button class="pri" data-start>看好了，开始配</button></div>`;return}
       if(z)z.textContent='看中文，点下面的词，补进亮着的那一行';
       body.innerHTML=`<div class="cm">${cards(false)}</div><div class="cm-t">${q.right.map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${matched.includes(m)?'cm-used':i===bad?'cm-bad':''}">${esc(r)}</button>`}).join('')}</div>${told?`<div class="cm-h">${told}</div>`:''}`};
     const settle=()=>{const wrong=(tries[ti]||0)>=2;st.hard=!wrong&&(missed.length>0||!!st.pv);seenCols(q.pairs);stChanged();finish(!wrong,'pairs');draw()};
-    const take=i=>{matched.push(i);st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;colRead(q,[i]);if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
+    const take=i=>{matched.push(i);const add=[i];
+      // one row and one word left: nothing to choose, so it fills itself (and is not read again after a preview)
+      if(matched.length===n-1&&q.right.length===n){const j=next();matched.push(j);add.push(j)}
+      st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;colRead(q,q.pv?[i]:add);if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
     draw();
     if(!done&&q.pv&&!st.seen&&opts.autoplay!==false&&!st.rd){st.rd=1;setTimeout(()=>{if(!st.seen)colRead(q,q.pairs.map((_,i)=>i))},250)}
     else if(done&&st.dk&&!st.rd2){st.rd2=1;colRead(q,q.pairs.map((_,i)=>i))}

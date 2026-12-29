@@ -15,7 +15,7 @@
 (function(root){
   // kept on each device and never uploaded: a running timer, and the study clock that ticks every few seconds while the
   // app is open (uploading it would make two open devices push and reload each other all the time)
-  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session'];
+  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session','pte-pace-log'];
   const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
   // key-order independent JSON, so two devices agree on "same content"
   function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
@@ -105,6 +105,7 @@
       if(lh===rh){out[k]=clone(L[k]);continue}
       if(k==='pte-special-memory'){out[k]=mergeSpecial(L[k],R[k]);continue}
       if(k==='pte-col-seen'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)o[t]=Math.max(a[t]||0,b[t]);out[k]=o;continue} // 3.11.0 collocations met: the higher count
+      if(k==='pte-pace-learn'){const a=L[k]||{},b=R[k]||{},n=s=>Object.values(s.n||{}).reduce((x,y)=>x+y,0);out[k]=clone((b.e||0)!==(a.e||0)?((b.e||0)>(a.e||0)?b:a):n(b)>n(a)?b:a);continue} // 3.11.3 翻页 habits: the one that has seen more, unless the other was reset later
       if(k==='pte-lesson'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)if(a[t])o[t]=Math.min(a[t],b[t]);out[k]=o;continue} // 3.10.0 topics taught: union, first date
       if(k==='pte-study-time'){out[k]=mergeTime(L[k],R[k]);continue} // always merged: each device adds its own minutes
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device

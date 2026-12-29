@@ -144,7 +144,7 @@ const famLine=zh=>{const f=data[0].families.find(f=>f.zh===zh);return f?f.p1.zh+
 function settings(x){const o=x.opts,k=cfg(),we=o.section==='WE',sel=(label,id,vals,cur)=>'<label>'+label+'<select data-select="'+id+'">'+vals.map(([v,t])=>'<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
  return head('设置')+'<main class="pad">'+(we?'':sel('题库范围','tier',[['extreme','极限 37 题'],['weekly_extra','额外 22 题'],['all','全部 59 题']],o.tier))+
  sel((we?'WE':'SST')+' 每天建议学几课','cap',[1,2,3,4,5,6,8,10].map(n=>[n,n+' 课']),k[o.section])+sel('每轮做几道','limit',[[6,6],[10,10],[15,15],[20,20]],o.limit)+
- sel('答对后多久下一题','pace',QUIZ.PACES.map(p=>[p[0],p[1]]),QUIZ.pace())+
+ btn('答对后多久下一题：'+(QUIZ.ada().on?'自适应':QUIZ.PACES.find(p=>p[0]===QUIZ.pace())[1]),'pace')+
  sel('带我学时自动读中文','zhv',[[0,'不读，点 ▶ 才读'],[1,'先读中文，再读英文']],k.zhv?1:0)+
  sel('只练某一步','layer',[[0,'全部，按顺序来'],...(we?[[1,'认八大家族'],[2,'家族两段锚点'],[3,'话题和立场'],[4,'论点和因果'],[5,'例子'],[6,'整篇']]:[[1,'听词认题'],[2,'认要点'],[3,'听和拼要点句'],[5,'拼关键词'],[4,'整篇摘要']])],o.layer)+
  btn('提前练已学过的','early')+(we?btn('自由写一篇','essay')+btn('旧版 38 题（只查阅）','legacy'):'')+
@@ -221,7 +221,9 @@ function advance(x){
 }
 const wait=ms=>ms<90*60000?Math.max(1,Math.round(ms/60000))+' 分钟后':ms<20*3600000?Math.round(ms/3600000)+' 小时后':Math.max(1,Math.round(ms/86400000))+' 天后';
 function settle(g){
- if(!run||run.done)return;run.done=true;const miss=[...run.miss];let when='';
+ if(!run||run.done)return;run.done=true;
+ // before this answer is recorded: how often this card was right and wrong, for the pause after it
+ const c0=records().cards[(session().q||{}).id],ev=c0?Object.values(c0.events||{}):[],bad=ev.filter(e=>e.grade===1).length,pre={hz:PACE.THINK.value(run.op),r:ev.length?{c:ev.length-bad,x:bad,b:c0.fs&&c0.fs.b||0}:null,recall:c0&&c0.fs&&c0.fs.st==='review'?PLAN.recall(c0.fs,Date.now()):null};const miss=[...run.miss];let when='';
  write(x=>{const q=x.q;if(!q||q.receipt||q.op!==run.op)return;if(run.peeked&&g===3)g=2;q.miss=miss;
   const st=records();q.receipt=C.submit(st,q,g,Date.now(),x.opts.early,PLAN.grade);ls().set(C.key,st);const r=st.cards[q.id];
   if(q.receipt.formal&&r.fs)when=wait(r.fs.due-Date.now())+'再见';run.when=when;
@@ -230,9 +232,11 @@ function settle(g){
  if(e.t==='build')say(e.hear);
  // right answers move on by themselves; a miss waits, so the answer can be read
  // 3.11.1: one pause for every type, the same setting as 闯关
- const ms=QUIZ.pace();if(g===3&&e.t!=='say'&&ms>=0){clearTimeout(timer);timer=setTimeout(()=>{if(run&&run.op===op&&run.done&&page==='card')next()},Math.max(450,ms))}
+ if(g!==3||e.t==='say')return;const pt=QUIZ.paceFor({...pre,w:q.id,type:'h-'+e.t,text:[e.right,e.reveal,e.want&&e.want.join(' '),q.parts&&q.parts.map(p=>p.segs.map(y=>typeof y==='string'?y:y.en).join('')).join(' ')].filter(Boolean).join(' ')}),ms=pt.ms;run.pt=pt.fixed?null:{w:q.id,type:'h-'+e.t,top:pt.top,ms,capped:pt.capped,at:Date.now()};if(ms>=0){clearTimeout(timer);timer=setTimeout(()=>{if(run&&run.op===op&&run.done&&page==='card')next(true)},Math.max(450,ms))}
 }
-function next(){clearTimeout(timer);write(x=>{if(x.q&&x.q.receipt)advance(x)})}
+function next(auto){clearTimeout(timer);
+ const v=run&&run.pt;if(v){run.pt=null;const T=Date.now()-v.at;if(T<60000&&document.visibilityState==='visible')QUIZ.observe({...v,kind:auto===true?'run':'next',T})}
+ write(x=>{if(x.q&&x.q.receipt)advance(x)})}
 function wrongTap(i,n){run.wrong++;if(n!=null)run.miss.add(String(n));run.shake=i;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}render()}
 function tap(i){
  const q=session().q,e=q.ex;if(!run||run.done||busy)return;run.shake=-1;
@@ -272,6 +276,7 @@ function click(ev){
  if(a.startsWith('jump:')){const t=$('#shg'+a.slice(5));if(t)$('main').scrollTop=t.offsetTop-$('main').offsetTop;return}
  if(a.startsWith('tap:')){if(page==='lesson'){choose(Number(a.slice(4)));return}tap(Number(a.slice(4)));return}
  if(a==='next'){hush();next();return}
+ if(a==='pace'){QUIZ.paceSheet(()=>{if(page==='set')render()});return}
  if(a==='menu'){hush();page=page.startsWith('topic:')&&backTo?backTo:'home';backTo='';render();return}
  if(a==='peek'){if(run&&!run.done)run.peeked=true;hush();backTo='card';page='topic:'+session().q.topic;render();return}
  if(a==='resume'){page='card';render();return}
@@ -298,19 +303,23 @@ function click(ev){
   if(a.startsWith('learn:')){const t=a.slice(6),c=deck.find(c=>c.topic===t);if(c.section==='SST'&&x.opts.tier!=='all')x.opts.tier=c.tier;go({topic:t,layer:0})}
  });
 }
-let backTo='';
+// what the hesitation clock looks at (quiz.js THINK)
+function thinking(){if(!screen||page!=='card'||!run||run.done||run.op==null)return null;const q=session().q;if(!q||q.op!==run.op||q.ex.t==='say')return null;
+ return {key:run.op,host:$('main'),size:run.size||1,audio:q.ex.t==='pick'&&q.ex.hear?15000:0}}
+let clocked=false,backTo='';
 // the model answer (its recording sits with the topic's last sentence), or its sentences when it has none
 function sayTopic(topic){const ks=PTE.topicKeys?PTE.topicKeys(topic):[],c=deck.find(c=>c.topic===topic&&(c.dim==='all'||c.dim==='full'));
  if(!c){voice(linesOf(topic).map((l,i)=>['snd',l[0],l[1],i]));return}
  if(ks.length)PTE.sayKey('ssnd',ks[ks.length-1],c.answer);else PTE.speak(c.answer)}
 function speakAgain(){speakStep()}
 async function open(){
- if(screen)return;screen=document.createElement('section');screen.id='studyHall';screen.setAttribute('aria-label','专项背诵');document.body.appendChild(screen);document.body.classList.add('sh-open');WORDTAP.load();
+ if(screen)return;screen=document.createElement('section');screen.id='studyHall';screen.setAttribute('aria-label','专项背诵');document.body.appendChild(screen);document.body.classList.add('sh-open');WORDTAP.load();if(!clocked){clocked=true;PACE.THINK.add(thinking)}
  screen.innerHTML='<div class="sh-in"><p class="pad">正在读取资料…</p></div>';page='home';run=null;
  screen.addEventListener('click',click);
+ // touching the page holds the automatic step, as in 闯关; a tap on a tile ends one wait
+ screen.addEventListener('pointerdown',e=>{if(page!=='card')return;clearTimeout(timer);if(e.target.closest('[data-action^="tap:"]'))PACE.THINK.tap()},true);
  screen.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
  screen.addEventListener('change',e=>{const k=e.target.dataset.select,val=e.target.value;if(!k)return;
-  if(k==='pace'){QUIZ.setPace(Number(val));return}
   if(k==='zhv'){write(()=>{ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{zhv:Number(val)}))});return}
   if(k==='cap'){write(x=>{ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{[x.opts.section]:Number(val)}))});return}
   write(x=>{x.opts[k]=k==='limit'||k==='layer'?Number(val):val;if(k!=='limit'){x.q=null;x.learn='';x.recent=[];tableTop=0}})});
