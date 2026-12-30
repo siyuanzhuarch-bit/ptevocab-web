@@ -436,7 +436,7 @@ function build(){
     if(!['ws','dc'].includes(s.sh))A.closeSheet('vb')});
   document.addEventListener('click',onChipClick,true);
   document.addEventListener('click',onModChip,true);
-  document.addEventListener('click',e=>{const r=e.target.closest('[data-root]');if(r&&window.DICT){e.stopPropagation();DICT.openRoot(r.dataset.root)}},true);
+  document.addEventListener('click',e=>{const r=e.target.closest('[data-root],[data-rw]');if(r&&window.DICT){e.stopPropagation();e.preventDefault();if(r.dataset.rw)DICT.open(r.dataset.rw,'',true);else DICT.openRoot(r.dataset.root)}},true);
 }
 let preview=null;
 function open(id){editing=id&&modById(id)?id:null;editQ='';if(!$('vb').classList.contains('open')){try{history.pushState({sh:'vb'},'')}catch(e){}}A.raise('vb');$('vb').classList.add('open');$('vb').setAttribute('aria-hidden','false');render()}
@@ -527,9 +527,7 @@ window.addEventListener('vocab-mods',()=>{if($('vb')&&$('vb').classList.contains
 // simple card for imported words that are not in the built-in dictionary
 // imported words open here (the built-in page is index.html openWord); both honour the stele's 3-second read gate
 // word-root breakdown as tappable pieces (tap a root → its meaning and other words with it, in the dictionary)
-function rtHtml(rt,ref){if(!rt)return '';if(typeof rt==='string')return `<div class="rt-line">${A.esc(rt)}</div>`;
-  const ps=rt.filter(x=>x[2]!=='n'),note=rt.find(x=>x[2]==='n');
-  return `<div class="rt-line">${ps.map(([p,g,t])=>`<span class="rtk rt-${t}"${t==='r'||t==='p'?` data-root="${A.esc(p.toLowerCase()+(t==='p'?'-':''))}"`:''}><b>${A.esc(t==='p'?p+'-':t==='s'?'-'+p:p)}</b>${g?`<i>${A.esc(g)}</i>`:''}</span>`).join('<em>+</em>')}${note?`<em>→</em><span class="rt-note">${A.esc(note[1])}</span>`:''}${ref?'<small class="rt-ref">参考拆解</small>':''}</div>`}
+function rtHtml(rt,ref,w){if(!rt)return '';return `<div class="rt-line">${LEARN.partsHtml(rt,w||'')}${ref&&ROOTP.parse(rt,w).kind==='root'?'<small class="rt-ref">参考拆解</small>':''}</div>`}
 // which modules hold a word, as toggles (tap to add / remove); + 新模块 creates one and adds the word
 function modChips(w,data){const k=keyOf(w),ms=modules(),has=new Set(inMods(k));
   // the retired 38-essay book is not offered any more (3.7.0)

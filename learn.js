@@ -105,11 +105,16 @@ function rootOf(w){const e=W(w);if(!e)return '';const r=e[4]||(e[12]&&e[12].rt&&
   return e[5]||''}
 /* 3.11.1: the memory aid as something to look at instead of a line of small print: the parts as blocks, each with its
    meaning under it, then how they add up, on one readable line. Texts without parts (同族、联想) are just that line. */
-function rootHtml(w,o){let r=typeof w==='string'?(o&&o.text)||rootOf(w):'';if(!r)return '';let tag='';const m=/^(联想|[A-Za-z][A-Za-z' -]*)：(.+)$/.exec(r);if(m){tag=m[1];r=m[2]}
-  let [l,...x]=r.split(' → '),t=x.join(' → ');const P=/^[A-Za-z'-]+(?:\([^()]*\))?$/,ps=l.split('+').map(v=>v.trim()),cut=ps.length>1&&ps.every(v=>P.test(v));
-  if(!cut){t=r}
-  const say=t?esc(t).replace(/=([^=；，。]+)/g,' ＝ <b>$1</b>'):'';
-  return `<span class="rtb">${tag&&!cut?`<span class="rtb-t">${esc(tag)}</span>`:''}${cut?`<span class="rtb-p">${tag?`<i class="rtb-t">${esc(tag)}</i>`:''}${ps.map(v=>{const k=/^([^(]+)(?:\(([^()]*)\))?$/.exec(v);return `<span><b>${esc(k[1])}</b>${k[2]?`<small>${esc(k[2])}</small>`:''}</span>`}).join('<em>+</em>')}</span>`:''}${say?`<span class="rtb-x">${say}</span>`:''}</span>`}
+// 3.11.5: rootparts.js reads the split; prefix-, root and -suffix have a colour each, a whole word is marked 原词, a piece that
+// only joins or ends the word stays grey. Tapping a block opens the words that share it.
+function partsHtml(rt,w,cn){const r=ROOTP.parse(rt,w),say=t=>esc(t).replace(/=([^=；，。]+)/g,' ＝ <b>$1</b>');
+  if(r.kind==='memo')return `<span class="rtb">${r.tag?`<span class="rtb-t">${esc(r.tag)}</span>`:''}<span class="rtb-x">${say(r.note)}</span></span>`;
+  if(r.kind==='none')return `<span class="rtb rtb-n">${r.note?say(r.note):'拆不出有依据的词根，整词记'}</span>`;
+  // the line that joins the roots to the meaning (hinder: 在后面拖着 ＝ 阻碍): the source's own, else bridge.js
+  const own=r.note,br=!own&&window.BRIDGE&&BRIDGE[w]||'',zh=own&&cn&&!/[A-Za-z=；]/.test(own)&&!own.includes(cn);
+  const m=own?say(own)+(zh?' ＝ <b>'+esc(cn)+'</b>':''):cn?(br&&br!==cn?esc(br):'合起来')+' ＝ <b>'+esc(cn)+'</b>':br?esc(br):'';
+  return `<span class="rtb"><span class="rtb-p">${r.tag?`<i class="rtb-t">${esc(r.tag)}</i>`:''}${r.parts.map(p=>`<span class="rk-${p.k}"${p.key?` data-root="${esc(p.key)}"`:p.k==='w'?` data-rw="${esc(p.t.toLowerCase())}"`:''}><b>${esc(ROOTP.show(p))}</b>${p.m||p.k==='w'?`<small>${esc(p.m||'原词')}</small>`:''}</span>`).join('<em>+</em>')}</span>${m?`<span class="rtb-x">${m}</span>`:''}</span>`}
+function rootHtml(w,o){const r=typeof w==='string'?(o&&o.text)||rootOf(w):'';const e=W(w);if(!r)return '';return partsHtml(r,w,e?short(w).replace(/\s*[\/／ˈˌ].*$/,''):'')}
 const colZh=p=>(window.COLZH&&(COLZH[p[3]]||COLZH[(p[2]||'').toLowerCase()]||COLZH[p[2]]))||(p[2]?short(p[2]):'');
 // a built-in word opens its full page; a module or dictionary word opens its card
 // the dictionary word behind a collocation's first half (transforms → transform), for its meaning and memory notes
@@ -297,7 +302,7 @@ const CSS=`
 .cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
 .rtb{display:block;color:var(--ink);font:500 15.5px/1.5 "Noto Sans SC",sans-serif;text-align:left}.rtb-t{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;background:rgba(138,95,192,.14);color:#6b41ab}
 .rtb-p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.rtb-p>span{background:rgba(138,95,192,.13);border-radius:9px;padding:4px 11px;text-align:center;min-width:34px}.rtb-p b{display:block;font:700 17px/1.3 Inter,sans-serif;color:#6b41ab}.rtb-p small{display:block;margin:0;font:500 13.5px/1.35 "Noto Sans SC",sans-serif;color:var(--ink)}.rtb-p em{font-style:normal;color:var(--sub);line-height:30px}
-.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-x b{font-weight:700}
+.rtb-p .rk-p{background:rgba(47,98,214,.12)}.rtb-p .rk-p b{color:#2a55b8}.rtb-p .rk-s{background:rgba(47,158,71,.13)}.rtb-p .rk-s b{color:#24753a}.rtb-p .rk-w{background:rgba(200,130,30,.15)}.rtb-p .rk-w b{color:#8a5a10}.rtb-p .rk-x{background:none;padding:4px 2px;min-width:0}.rtb-p .rk-x b{color:var(--sub);font-weight:500}.rtb-p [data-root],.rtb-p [data-rw]{cursor:pointer}.rtb-n{color:var(--sub);font-size:14px}.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-x b{font-weight:700}
 .lq-roots{display:grid;gap:8px;margin-top:12px}.lq-roots>div{border-left:4px solid #2f9e47;background:var(--bg);border-radius:4px 12px 12px 4px;padding:9px 12px;cursor:pointer}.lq-roots>.lq-rx{border-color:#e0574a}.lq-roots>div>b{font:700 18px Inter,sans-serif;margin-right:8px}.lq-roots>div>span:not(.rtb){font-size:15px;color:var(--sub)}.lq-roots .rtb{margin-top:6px}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .lq-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
@@ -316,6 +321,7 @@ const CSS=`
 .lq-fb b.lq-w{color:var(--blue);font:800 16px Inter,sans-serif;cursor:pointer;text-decoration:underline dotted}
 .lq-fb .r{font-weight:800}.lq-cz b{color:var(--blue)}.lq-fb .r.lq-ok{color:#2f9e47}.lq-fb .r.lq-bad{color:#c0392b}
 @keyframes lqShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-color-scheme:dark){.rtb-p .rk-p b{color:#9dbcff}.rtb-p .rk-s b{color:#8fd6a0}.rtb-p .rk-w b{color:#f0c27a}}
 @media (prefers-color-scheme:dark){.cm-t button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.rtb-p b,.rtb-t{color:#cbb3f0}.lq-slots button.sel{background:#3a3020}.lq-tiles button{background:#3a3020;color:#ffe2a8;border-color:#6a5530;box-shadow:0 3px 0 #6a5530}.lq-o button.lq-ok,.lq-col button.lq-ans{background:#1d2a40;color:#bcd3ff;border-color:#4a6aa0}.lq-col button.lq-miss,.lq-col button.lq-hint{background:#3d3018;color:#ffd9a0;border-color:#b07a20}.lq-col button.lq-done{background:#1f3d2a;color:#bdf0c9}.lq-o button.lq-bad{background:#4a2420;color:#ffc6bd}.lq-col button.lq-sel{background:#22355a}}
 `;
 const esc=s=>A.esc(String(s==null?'':s));
@@ -489,7 +495,7 @@ function render(box,q,st,opts){
 }
 
 /* ---------- public ---------- */
-window.LEARN={rootOf,rootHtml,spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
+window.LEARN={rootOf,rootHtml,partsHtml,spellOpen,asked,SPELL_GAP,dimension:t=>DIM[t]||'mean',make,makeFor,mixShare,TILT,pick,pickSrc,tickRetry,record,render,supports,readWord,cfg,setCfg,short,TYPE_NAME,DIM,isOk:(q,i)=>i>=0&&(q.ai!=null?i===q.ai:q.opts&&q.opts[i]===q.w)};
 function init(){A=window.PTE;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

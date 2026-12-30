@@ -20,7 +20,7 @@ async function show(hit,phrases){close();const {el,word,text}=hit,low=word.toLow
   lit=el;el.classList.add('on');const b=box=document.createElement('div');b.id='wordTap';b.setAttribute('role','dialog');
   // the longest known phrase of the sentence this word belongs to
   let ph=null;const t=text.toLowerCase();for(const [en,zh] of phrases||[]){if(!zh||!/\s/.test(en)||ph&&en.length<=ph[0].length)continue;for(let i=t.indexOf(en.toLowerCase());i>=0;i=t.indexOf(en.toLowerCase(),i+1))if(hit.at>=i&&hit.at<i+en.length){ph=[en,zh];break}}
-  const hw0=window.VOCAB&&VOCAB.headWord&&VOCAB.headWord(word),root=hw0&&window.LEARN&&LEARN.rootOf?LEARN.rootOf(hw0):'';
+  const hw0=window.VOCAB&&VOCAB.headWord&&VOCAB.headWord(word),root=hw0&&window.LEARN&&LEARN.rootOf?ROOTP.text(LEARN.rootOf(hw0),hw0):'';
   const draw=(g,ipa,full)=>{b.innerHTML='<div class="wt-h"><b lang="en">'+esc(word)+'</b>'+(ipa?'<i>/'+esc(ipa)+'/</i>':'')+'<button data-wt="say" aria-label="读这个词">▶</button><button data-wt="x" aria-label="关闭">✕</button></div>'+
      (g&&g[0].toLowerCase()!==low?'<small>原形 '+esc(g[0])+'</small>':'')+'<p>'+(g?esc(g[1]):'词典里没有这个词')+'</p>'+(ph?'<p class="wt-p"><span lang="en">'+esc(ph[0])+'</span> '+esc(ph[1])+'</p>':'')+(root?'<p class="wt-r">'+esc(root)+'</p>':'')+(full?'<button data-wt="full">完整词条 ›</button>':'')};
   b.onclick=e=>{e.stopPropagation();const a=e.target.closest('[data-wt]');if(!a)return;if(a.dataset.wt==='x')close();else if(a.dataset.wt==='say')say(word,low,b,a);else{const w=b.dataset.w,h=window.VOCAB&&VOCAB.headWord&&VOCAB.headWord(word);close();if(h)PTE.openWord(h,true);else DICT.open(w,'',true)}};

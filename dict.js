@@ -5,7 +5,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let A=null;
-const DATA={},LOW={},PROM={};let ROOTS=null,ROOTP=null,ALL=false;
+const DATA={},LOW={},PROM={};let ROOTS=null,ROOTQ=null,ALL=false;
 const LET='abcdefghijklmnopqrstuvwxyz'.split('');
 const TAGS=[[1,'四级'],[2,'六级'],[4,'考研'],[8,'托福'],[16,'雅思'],[32,'GRE'],[64,'牛津3000']];
 const FORM={p:'过去式',d:'过去分词',i:'现在分词','3':'三单',s:'复数',r:'比较级',t:'最高级'};
@@ -14,7 +14,7 @@ const letterOf=w=>{const c=String(w||'').trim().toLowerCase()[0];return c&&c>='a
 function load(c){if(DATA[c])return Promise.resolve(DATA[c]);if(PROM[c])return PROM[c];
   return PROM[c]=fetch('dict/'+c+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{DATA[c]=j;for(const k in j)LOW[k.toLowerCase()]=k;return j}).catch(e=>{delete PROM[c];throw e})}
 function loadAll(onp){if(ALL)return Promise.resolve();let n=0;return Promise.all(LET.map(c=>load(c).then(()=>{n++;onp&&onp(n)}))).then(()=>{ALL=true})}
-function roots(){if(ROOTS)return Promise.resolve(ROOTS);return ROOTP||(ROOTP=fetch('dict/roots.json').then(r=>r.json()).then(j=>ROOTS=j).catch(()=>{ROOTP=null;return {}}))}
+function roots(){if(ROOTS)return Promise.resolve(ROOTS);return ROOTQ||(ROOTQ=fetch('dict/roots.json').then(r=>r.json()).then(j=>ROOTS=j).catch(()=>{ROOTQ=null;return {}}))}
 function raw(w){const k=LOW[String(w).toLowerCase()];if(!k)return null;return{k,r:DATA[letterOf(k)][k]}}
 // one normalised entry; built-in book words without a dictionary row come from words2.json
 function get(w){const x=raw(w),bk=builtin(w);
@@ -79,6 +79,9 @@ const CSS=`
 .dc-d .fm{font-size:13.5px;color:var(--sub);line-height:1.8}.dc-d .fm a{color:var(--blue);text-decoration:none;font-family:Inter,sans-serif;margin-right:8px}
 .dc-d .sec{margin:14px 2px 4px}.dc-sib{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}.dc-sib a{font:600 13px Inter,sans-serif;color:var(--blue);background:var(--bg,#f6f1ea);border:1px solid var(--line);border-radius:8px;padding:3px 8px;text-decoration:none}
 .dc-sib small{color:var(--sub);font-size:12px;align-self:center}
+.dc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}.dc-tabs button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans SC",sans-serif}.dc-tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.dc-how{margin:0 2px 10px;font-size:14px;line-height:1.6;color:var(--sub)}.dc-n{flex:none;font-size:13px;color:var(--sub)}.dc-gt{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--sub)}.dc-gt button{margin-left:auto;flex:none;height:38px}
+.dc-gs{align-items:center}.dc-gs .rtb{margin:7px 0 5px}.dc-cn{font-size:15px;color:var(--ink);min-height:22px}.dc-cn i{display:none;font-style:normal;color:var(--blue);font-size:14px}.dc-gs.cov .dc-cn span,.dc-gs.cov .rtb-x{display:none}.dc-gs.cov .dc-cn i{display:inline}
 .dc-fz{font-size:12.5px;color:var(--sub);margin:10px 2px 6px}
 .dc-e{color:var(--sub);text-align:center;margin:30px 10px;line-height:1.7}
 @media (prefers-color-scheme:dark){.dc-tg{background:#1d2a40;color:#bcd3ff}.dc-d .tg span{background:#2a313b;color:#cdd}.dc-r .bk{background:#4a2a1a;color:#ffc7a8}}
@@ -112,7 +115,7 @@ function open(q,mod,direct){if(!$('dc'))return;target=mod&&window.VOCAB&&VOCAB.m
   A.raise('dc');$('dc').classList.add('open');$('dc').setAttribute('aria-hidden','false');drawTarget();
   view=[];$('dcQ').value=q||'';
   if(q&&direct){run(q,true);return}
-  if(q)run(q);else{lastQ='';results=[];draw();setTimeout(()=>$('dcQ').focus(),120)}}
+  if(q)run(q);else{lastQ='';results=[];draw();setTimeout(()=>{if(!view.length&&isOpen())$('dcQ').focus()},120)}}
 function close(){const st=history.state||{};if(st.sh==='dc'&&st.o===openId){try{history.go(-((st.v||0)+1));return}catch(e){}}A.closeSheet('dc')}
 function go(v){view.push(v);try{history.pushState({sh:'dc',o:openId,v:view.length},'')}catch(e){}draw()}
 function back(){const st=history.state||{};if(view.length&&st.sh==='dc'&&st.o===openId&&st.v===view.length){try{history.back();return}catch(e){}}if(view.length){view.pop();draw();return}close()}
@@ -127,9 +130,9 @@ async function run(q,direct){const my=++tok;lastQ=q.trim();
 function inMod(k){return target&&window.VOCAB&&VOCAB.inMods(k).includes(target)}
 function rowHtml(k){const e=get(k);if(!e)return '';const key=window.VOCAB?VOCAB.keyOf(e.w):e.w;
   return `<div class="dc-r" data-dw="${esc(e.w)}"><div class="dct"><b>${esc(e.w)}</b>${e.ipa?`<span class="dip">/${esc(e.ipa)}/</span>`:''}${e.bk?'<span class="bk">单词本</span>':''}<div class="dcn">${esc(first(e.cn))}</div></div>${target?`<button class="ad${inMod(key)?' on':''}" data-add="${esc(e.w)}" aria-label="加入">${inMod(key)?'✓':'＋'}</button>`:''}</div>`}
-function draw(){const v=view[view.length-1];$('dcTitle').textContent=v?(v.root?'词根':'词典'):'词典';
-  if(v&&v.root)return drawRoot(v.root);if(v&&v.w)return drawWord(v.w);
-  if(!lastQ){$('dcBody').innerHTML=`<div class="dc-e">📖 收录约 3.4 万个常用词（四六级、考研、托福、雅思、GRE 和常用词频），每个词带释义、词形变化，很多词带词根拆解。<br>查到的词可以一键加入任何模块，之后就会出现在单词表和闯关里。<br><small>词典数据：ECDICT（MIT 许可）</small></div>`;return}
+function draw(){const v=view[view.length-1];$('dcTitle').textContent=v&&v.table?'词根表':v&&v.root?'词根':'词典';
+  if(v&&v.table)return drawRoots();  if(v&&v.root)return drawRoot(v.root);if(v&&v.w)return drawWord(v.w);
+  if(!lastQ){$('dcBody').innerHTML=`<div class="dc-e">📖 收录约 3.4 万个常用词（四六级、考研、托福、雅思、GRE 和常用词频），每个词带释义、词形变化，很多词带词根拆解。<br><button class="ib pri" data-rtable style="height:44px;margin:12px 0">词根表：从你的词里学词根 ›</button><br>查到的词可以一键加入任何模块，之后就会出现在单词表和闯关里。<br><small>词典数据：ECDICT（MIT 许可）</small></div>`;return}
   const fz=results.fuzzyFrom;
   $('dcBody').innerHTML=results.length?results.map((k,i)=>(i===fz?`<div class="dc-fz">${fz?'拼写相近的词':'没有完全匹配的，你是不是要找：'}</div>`:'')+rowHtml(k)).join(''):`<div class="dc-e">没有找到「${esc(lastQ)}」。换个拼写或者用中文试试。</div>`;
   $('dcScroll').scrollTop=0}
@@ -144,25 +147,52 @@ async function drawWord(w){let e=get(w);if(!e){await load(letterOf(w)).catch(()=
   let rt=e.rt,cur=e.cur;if(!rt&&e.forms.startsWith('0:')){const l=e.forms.slice(2);await load(letterOf(l)).catch(()=>{});const le=get(l);if(le&&le.rt){rt=le.rt;cur=le.cur}}
   await roots();
   const tg=TAGS.filter(([b])=>e.tags&b).map(([,n])=>`<span>${n}</span>`).join('')+(e.rank?`<span>词频 ${e.rank<=3000?'前 3000':e.rank<=8000?'前 8000':e.rank<=15000?'前 1.5 万':'较少见'}</span>`:'');
-  let sib='';if(rt&&typeof rt!=='string'){for(const [p,,t] of rt){if(t!=='r'&&t!=='p')continue;const R=ROOTS[p.toLowerCase()+(t==='p'?'-':'')];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
-    if(ws.length)sib+=`<div class="dc-sib"><small>${esc(t==='p'?p+'-':p)}：</small>${ws.map(x=>`<a href="#" data-go="${esc(x)}">${esc(x)}</a>`).join('')}${R[3]>ws.length+1?`<a href="#" data-root2="${esc(p.toLowerCase()+(t==='p'?'-':''))}">全部 ${R[3]} ›</a>`:''}</div>`}}
+  // a built-in word shows the split of its own page; the words beside it share a root or a prefix
+  if(e.bk&&window.LEARN)rt=LEARN.rootOf(e.bk)||rt;
+  let sib='';if(rt)for(const p of ROOTP.parse(rt,e.w).parts){const R=p.key&&ROOTS[p.key];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
+    if(ws.length)sib+=`<div class="dc-sib"><small>${esc(ROOTP.show(p))}：</small>${ws.map(x=>`<a href="#" data-go="${esc(x)}">${esc(x)}</a>`).join('')}${R[3]>ws.length+1?`<a href="#" data-root2="${esc(p.key)}">全部 ${R[3]} ›</a>`:''}</div>`}
   const V=window.VOCAB;
   $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(e.w)}</h3><button class="ib pri" data-say="${esc(e.bk||e.w)}" aria-label="朗读" style="height:38px;flex:none">▶</button></div>
     ${e.ipa?`<div class="dip">/${esc(e.ipa)}/</div>`:''}<div class="tg">${tg}${e.bk?'<span style="background:#fde6d8;color:#b0461d">单词本里有</span>':''}</div>
     <div class="dcn">${esc(e.cn)}</div>${formsHtml(e)}
-    ${rt?`<div class="sec"><h3>词根</h3><span class="m">点词根看同根词</span></div>${V?V.rtHtml(rt,!cur):esc(rt)}${sib}`:''}
+    ${rt?`<div class="sec"><h3>词根</h3><span class="m">点词根看同根词</span></div>${V?V.rtHtml(rt,!cur,e.w):esc(rt)}${sib}`:''}
     <div class="sec"><h3>加入模块</h3><span class="m">点一下加入或移出，可以加到任何板块或你自己的模块</span></div>${V?V.modChips(e.w):''}
     ${e.bk?`<div style="margin-top:10px"><button class="ib" data-book="${esc(e.bk)}">打开单词本详情（例句、同根家族）›</button></div>`:''}
     ${V&&V.inMods(key).length&&V.has(key)?V.profileHtml(key):''}</div>`;
   $('dcScroll').scrollTop=0;
   if(window.VOCAB&&VOCAB.has(key))VOCAB.lookup(key,'dict')}
-async function drawRoot(k){await roots();const R=ROOTS[k];
-  if(!R){$('dcBody').innerHTML=`<div class="dc-e">没有这个词根的资料。</div>`;return}
-  const ws=R[2];await Promise.all([...new Set(ws.map(letterOf))].map(c=>load(c).catch(()=>{})));
-  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(k.endsWith('-')?k:R[1]==='s'?'-'+k:k)}</h3></div><div class="dcn">${esc(R[0]||'')}${R[4]?`<br><small style="color:var(--sub)">同一个词根的几种写法：${esc(R[4])}</small>`:''}</div>
-    <div class="sec"><h3>${R[1]==='p'?'带这个前缀的词':'同根词'}</h3><span class="n">常用的 ${ws.length} 个${R[3]>ws.length?` / 共 ${R[3]} 个`:''}</span></div></div>`+ws.map(rowHtml).join('');
+/* 3.11.5 词根表 and the root page. Everything here is counted from the words of the user's own book and the dictionary's root
+   data; nothing is written for it. A root page lists the player's words first with their meaning covered: read the blocks,
+   guess, tap to check. */
+let FAM=null,cover=true,rtab='r';
+const sfx=t=>{const s=AFFIX.s;return s[t]?t:s[t.slice(1)]?t.slice(1):s[t.slice(2)]?t.slice(2):t};
+// spellings of one root count together (dict / dic)
+const canon=k=>{const R=ROOTS[k];if(!R||!R[4])return k;for(const x of R[4].split('/')){const y=x.trim();if(ROOTS[y]&&ROOTS[y][4]===R[4])return y}return k};
+function family(){if(FAM)return FAM;const m={r:{},p:{},s:{}};
+  for(const w in A.D.W){if(/\s/.test(w))continue;const x=ROOTP.parse(LEARN.rootOf(w),w);if(x.kind!=='root')continue;
+    for(const p of x.parts){if(!p.m||p.k==='x'||p.k==='w')continue;const t=p.t.toLowerCase(),k=p.k==='s'?'-'+sfx(t):p.key?canon(p.key):p.k==='p'?t+'-':t,o=m[p.k][k]||(m[p.k][k]={k,m:p.k==='r'&&p.key?ROOTS[p.key][0]:p.k==='s'?AFFIX.s[sfx(t)]||p.m:p.m,ws:[]});if(!o.ws.includes(w))o.ws.push(w)}}
+  return FAM=m}
+async function drawRoots(){await roots();const F=family(),l=Object.values(F[rtab]).filter(o=>o.ws.length>1).sort((a,b)=>b.ws.length-a.ws.length||a.k.localeCompare(b.k));
+  $('dcBody').innerHTML=`<div class="dc-d"><div class="dc-tabs">${[['r','词根'],['p','前缀'],['s','后缀']].map(([k,n])=>`<button data-rtab="${k}" class="${k===rtab?'on':''}">${n}</button>`).join('')}</div>
+    <p class="dc-how">${{r:'词根管核心意思。排在前面的在你的词库里出现最多，先认这些最划算。',p:'前缀管方向和正反：进、出、再、不。',s:'后缀管词性：看结尾就知道是名词、形容词还是动词。'}[rtab]}</p></div>`+
+    l.map(o=>`<div class="dc-r" data-rk="${esc(o.k)}"><div class="dct"><b>${esc(o.k)}</b><span class="dip">${esc(o.m)}</span><div class="dcn">${o.ws.slice(0,5).map(esc).join(' · ')}</div></div><span class="dc-n">${o.ws.length} 个词</span></div>`).join('');
+  $('dcScroll').scrollTop=0}
+async function drawRoot(k){await roots();const F=family(),key=k.startsWith('-')?k:canon(k),own=(F.r[key]||F.p[key]||F.s[key]||{ws:[]}),R=ROOTS[k]||ROOTS[key];
+  if(!R&&!own.ws.length){$('dcBody').innerHTML=`<div class="dc-e">没有这个词根的资料。</div>`;return}
+  const lo=new Set(own.ws.map(w=>w.toLowerCase())),more=(R?R[2]:[]).filter(w=>!lo.has(w.toLowerCase())),all=[...own.ws,...more];
+  await Promise.all([...new Set(all.map(letterOf))].map(c=>load(c).catch(()=>{})));
+  const kind=k.startsWith('-')?'s':k.endsWith('-')?'p':'r',row=w=>{const bk=builtin(w),e=get(w);if(!e)return '';const rt=bk?LEARN.rootOf(bk):e.rt,cn=bk?LEARN.short(bk):first(e.cn).replace(/^(?:[a-z]+\.\s*)+/,'').split(/[,，;；]/).slice(0,2).join('，');
+    return `<div class="dc-r dc-gs${cover?' cov':''}" data-gs="${esc(e.w)}"><div class="dct"><b>${esc(e.w)}</b>${bk?'<span class="bk">单词本</span>':''}${rt?LEARN.partsHtml(rt,e.w,'').replace(/ data-(root|rw)="[^"]*"/g,''):''}<div class="dc-cn"><span>${esc(cn)}</span><i>猜一下，点开看</i></div></div><button class="ad" data-go="${esc(e.w)}" aria-label="看词条">›</button></div>`};
+  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(kind==='r'?k:key)}</h3><button class="ib" data-rtable style="margin-left:auto;flex:none">词根表</button></div><div class="dcn">${esc((R&&R[0])||own.m||'')}${R&&R[4]?`<br><small style="color:var(--sub)">同一个词根的几种写法：${esc(R[4])}</small>`:''}</div>
+    <div class="dc-gt"><span>看词块，先猜意思，再点开对一下</span><button class="ib" data-cover>${cover?'全部显示':'全部盖住'}</button></div>
+    ${own.ws.length?`<div class="sec"><h3>你词库里的</h3><span class="n">${own.ws.length} 个</span></div>`:''}</div>${own.ws.map(row).join('')}${more.length?`<div class="dc-d"><div class="sec"><h3>词典里的</h3><span class="n">常用的 ${more.length} 个</span></div></div>${more.map(row).join('')}`:''}`;
   $('dcScroll').scrollTop=0}
 function onClick(e){const t=e.target;
+  const tb=t.closest('[data-rtab]');if(tb){rtab=tb.dataset.rtab;drawRoots();return}
+  if(t.closest('[data-rtable]')){go({table:1});return}
+  const rk=t.closest('[data-rk]');if(rk){go({root:rk.dataset.rk});return}
+  if(t.closest('[data-cover]')){cover=!cover;$('dcBody').querySelectorAll('.dc-gs').forEach(x=>x.classList.toggle('cov',cover));t.closest('[data-cover]').textContent=cover?'全部显示':'全部盖住';return}
+  const gs=t.closest('[data-gs]');if(gs&&!t.closest('[data-go]')){gs.classList.toggle('cov');if(!gs.classList.contains('cov'))A.sayOnce('snd',builtin(gs.dataset.gs)||gs.dataset.gs);return}
   const ad=t.closest('[data-add]');if(ad&&target){e.stopPropagation();const w=ad.dataset.add,key=VOCAB.keyOf(w);
     if(VOCAB.inMods(key).includes(target)){VOCAB.removeWord(target,key);ad.classList.remove('on');ad.textContent='＋'}
     else if(VOCAB.addWord(target,key,dataOf(w))){ad.classList.add('on');ad.textContent='✓';A.toast(`已加入「${VOCAB.modName(target)}」：${w}`,1300)}return}
@@ -189,6 +219,6 @@ async function lemma(w){w=String(w||'').trim();if(!w)return null;const c=letterO
 async function brief(w){const k=await lemma(w);if(!k)return null;await load(letterOf(k)).catch(()=>{});const e=get(k);if(!e)return null;
   const cn=String(e.cn||'').split('\n')[0].replace(/^[a-z]+\.\s*/,'').split(/[,，;；]/).slice(0,3).join('，');
   return{w:e.w,cn,rt:e.rt||null}}
-window.DICT={open,close,search,get,dataOf,load,loadAll,roots,openRoot,lemma,brief,get ready(){return !!A}};
+window.DICT={openRoots:()=>{if(!isOpen())open('',target);go({table:1})},family:async()=>{await roots();return family()},open,close,search,get,dataOf,load,loadAll,roots,openRoot,lemma,brief,get ready(){return !!A}};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

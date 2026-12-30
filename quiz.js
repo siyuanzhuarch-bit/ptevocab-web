@@ -530,7 +530,7 @@ const typeOf=q=>q.lq?q.lq.type:q.mode==='listen'?'listen':'mean';
 function paceFor(x){const c=ada(),l=paceLog(),mid=PACE.median(l,x.type),h=habits();A.LS.set('pte-pace-log',[...l,[x.type,Math.round((x.hz||0)/100)/10]].slice(-400));
   if(!c.on)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type,/\S\s+\S/.test(x.type.startsWith('h-')?'':x.w||''));STAYS=[...STAYS,t.glance?0:t.ms].slice(-4);return t}
 // what there is to take in at a glance: meaning and roots (for 配对 the pairs)
-const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],typeOf(q)!=='cz'&&!/\s/.test(q.w)&&window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(q.w):''].join(' ')};
+const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],typeOf(q)!=='cz'&&!/\s/.test(q.w)&&window.LEARN&&LEARN.rootOf?LEARN.rootOf(q.w):''].join(' ')};
 let STAYS=[]; // the last few pauses
 let PRE=null; // the word's record and the hesitation, taken just before the answer is saved
 /* What the player does with each answered question, for PACE.learn. VIEW is the one on screen: a right answer being shown for
