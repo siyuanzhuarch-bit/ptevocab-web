@@ -25,7 +25,7 @@ function validate(w,s,t){
  const cards=s.cards,ids=new Set(cards.map(c=>c.id)),ext=cards.filter(c=>c.tier==='extreme');
  if(cards.length!==59||ids.size!==59||ext.length!==37||cards.filter(c=>c.tier==='weekly_extra').length!==22)throw Error('SST 题库数量不符');
  for(const c of cards){if(c.id!=='sst:'+c.sourceId||!c.source||!c.storyZh||!c.cue||!c.titleZh||!/^ABCD?$/.test(c.facts.map(f=>f.id).join(''))||c.facts.some(f=>!f.en))throw Error(c.id);
-  if(c.tier==='extreme'?(words(c.answer)!==c.wordCount||c.wordCount<50||c.wordCount>70):c.answer!=null)throw Error('全文 '+c.id);
+  if(c.answer==null?c.tier==='extreme':(words(c.answer)!==c.wordCount||c.wordCount<50||c.wordCount>70))throw Error('全文 '+c.id);
   if(c.answerParts&&c.answerParts.map(p=>plain(p[1])).join(' ')!==c.answer)throw Error('分句 '+c.id)}
  if(w.families.length!==8||new Set(w.families.map(f=>f.id)).size!==8)throw Error('WE 内容状态不符');
  if(t)for(const x of t.topics.filter(usable)){if(x.essay.length!==10||x.body.length!==2||!w.families.some(f=>f.id===x.familyId)||x.essay.some(r=>(r[1].match(/\{/g)||[]).length!==r[2].length))throw Error('WE '+x.id)}
@@ -36,6 +36,9 @@ function sentence(role,text,zh,no,note,kinds,skip){
  let n=0;const segs=text.split(/(\{[^}]*\})/).filter(x=>x!=='').map(x=>x[0]==='{'?{n:no+'.'+(++n),en:x.slice(1,-1),zh:zh&&zh[n-1]?zh[n-1]:'',free:!!(kinds&&(/^(固定|类型词)$/.test(kinds[n-1])||(skip||[]).includes(kinds[n-1])))}:x);
  return {role,segs,note:note||''};
 }
+const cards0=s=>s.cards.filter(c=>c.tier==='extreme').map(c=>c.sourceId);
+// is a card in the chosen range? week: on this week's list, hot: its 极限预测 part
+const inRange=(c,tier)=>!tier||tier==='all'||(tier==='week'?c.band!=='gone':tier==='hot'?c.band==='hot':tier===c.tier);
 function makeDeck(w,s,t){
  validate(w,s,t);const deck=[];let order=0;
  function add(topic,dim,layer,prompt,answer,extra){
@@ -61,10 +64,13 @@ function makeDeck(w,s,t){
   // the closing sentence repeats both anchors; they are asked with the stance, not again in the whole essay
   const last=deck[deck.length-1];last.parts=last.parts.map((p,i)=>i!==8?p:Object.assign({},p,{segs:p.segs.map((g,j)=>g.n&&g.n!=='9.1'?Object.assign({},g,{free:true}):g)}));
  }
- const rank=c=>{const i=sstFirst.indexOf(c.sourceId);return c.tier==='extreme'?(i<0?100:i):1000};
+ // 3.11.10: this week's list decides the range and the order: the user's own first ones, then 极限预测 in list order, the other
+ // 极高频, 降频区, and last what the list no longer has
+ const K=s.week||{ids:cards0(s),hot:cards0(s),low:[]},at=id=>K.ids.indexOf(id),band=id=>at(id)<0?'gone':K.hot.includes(id)?'hot':K.low.includes(id)?'low':'high';
+ const rank=c=>{const i=sstFirst.indexOf(c.sourceId),b=band(c.sourceId);return i>=0&&b!=='gone'?i:{hot:100,high:300,low:500,gone:700}[b]+Math.max(0,at(c.sourceId))};
  for(const c of s.cards.slice().sort((a,b)=>rank(a)-rank(b))){
   order++;
-  const meta={cue:c.cue,story:c.storyZh,source:c.source,similar:c.similar||[],theme:themeOf(c.sourceId)};
+  const meta={cue:c.cue,story:c.storyZh,source:c.source,similar:c.similar||[],band:band(c.sourceId),theme:themeOf(c.sourceId)};
   add(c,'recognise',1,'根据识别词选择讲座题目',c.titleZh,meta);
   add(c,'zh',2,c.titleZh+' · 回忆中文事实链',c.storyZh,meta);
   for(const f of c.facts)add(c,'en'+f.id,3,c.titleZh+' · 回忆英文信息 '+f.id,f.en,Object.assign({zh:f.zh||''},meta));
@@ -164,7 +170,7 @@ const mark=(wrong,size)=>!wrong?3:wrong<=Math.max(1,Math.floor(size/3))?2:1;
 const WEDIMS=['stance','p1','ex1','p2','ex2'];
 function schedule(deck,records,opts,session,now){
  const has=c=>{const r=records[c.id];return !!(r&&r.fs)},rec=id=>records[id];
- const available=deck.filter(c=>c.section===opts.section&&(!opts.tier||opts.tier==='all'||opts.tier===c.tier)&&(!opts.topic||opts.topic===c.topic)&&(!opts.layer||opts.layer===c.layer));
+ const available=deck.filter(c=>c.section===opts.section&&inRange(c,opts.tier)&&(!opts.topic||opts.topic===c.topic)&&(!opts.layer||opts.layer===c.layer));
  const recent=session.recent||[],started=new Set(deck.filter(has).map(c=>c.topic));
  const left=opts.cap==null||opts.topic?Infinity:Math.max(0,opts.cap-newToday(deck,records,opts.section,now));
  function open(c){
@@ -225,6 +231,6 @@ function submit(state,q,grade,now,early,gradeFn){
  else if(grade===1)rec.weak=true;
  rec.updated=now;return e;
 }
-const api={key,sessionKey,cfgKey,CAPS,DAY,words,plain,makeDeck,validate,issue,schedule,submit,shuffle,levelOf,weakSlots,known,begun,stats,newToday,dayOf,themes,themeOf,pieces,tested,mark};
+const api={key,sessionKey,cfgKey,CAPS,DAY,words,plain,makeDeck,inRange,validate,issue,schedule,submit,shuffle,levelOf,weakSlots,known,begun,stats,newToday,dayOf,themes,themeOf,pieces,tested,mark};
 if(typeof module!=='undefined')module.exports=api;else root.StudyCore=api;
 })(typeof window!=='undefined'?window:globalThis);
