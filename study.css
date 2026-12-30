@@ -101,3 +101,16 @@
 #studyHall .tight .sh-stk li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#studyHall .tight .sh-stk li{padding:3px 10px}#studyHall .tight{gap:6px!important}#studyHall .tight .sh-opts{gap:7px}#studyHall .tight>.sh-hint{display:none}
 #studyHall .tighter .sh-stk li{display:flex;gap:8px;align-items:baseline;font-size:14.5px}#studyHall .tighter .sh-stk li>b{flex:none;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#studyHall .tighter .sh-stk li>span{min-width:0}#studyHall .tighter .sh-gq small[lang=en]{display:none!important}#studyHall .tighter .opt{font-size:15.5px;min-height:44px;padding:5px 11px}#studyHall .tighter .opt small{font-size:13px;margin-top:1px}#studyHall .tighter .sh-gt{font-size:17px!important}#studyHall .tighter .sh-gt small{font-size:14px!important}
 #studyHall .rec li:not(.shut){padding-right:78px!important}
+
+/* 3.12.1 rounds, ears on the choices, small movements */
+#studyHall .sh-bar3 i:nth-child(3){background:#f0cf7d}#studyHall .sh-bar3 i:nth-child(4){background:#7fb6cb}
+#studyHall .sh-map .st-k,#studyHall .sh-key .st-k{background:#fdf1cf;border-color:#ecd593;color:#7a5a10}#studyHall em.st-k{color:#8a6a1c}
+#studyHall .sh-pips{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}#studyHall .sh-pips u{width:9px;height:9px;border-radius:5px;background:#e6d9c6;text-decoration:none}#studyHall .sh-pips u.on{background:#2c7a43}#studyHall .sh-pips u.new{animation:shPip .55s .15s both cubic-bezier(.3,1.6,.6,1)}@keyframes shPip{0%{transform:scale(0)}60%{transform:scale(1.9)}100%{transform:none}}
+#studyHall .sh-ow{position:relative;display:grid}#studyHall .sh-ow .opt.has{padding-right:58px}#studyHall .sh-ow .ear{position:absolute;right:9px;top:50%;transform:translateY(-50%);margin:0;width:40px;height:40px}#studyHall .sh-ow .opt.on{border-color:#d98b2b;background:#fff6e6}#studyHall .sh-ow .opt.yes{animation:shYes .3s ease-out}@keyframes shYes{40%{transform:scale(1.02)}}
+#studyHall .sh-stk li.in{animation:shIn .32s cubic-bezier(.2,1.2,.5,1)}@keyframes shIn{0%{transform:translateY(16px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
+#studyHall .sh-dots .new{animation:shFill .35s ease-out;transform-origin:left}@keyframes shFill{0%{transform:scaleX(0)}100%{transform:none}}
+#studyHall .sh-ok{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:13px;background:#2c7a43;color:#fff;font-style:normal;font-size:16px;margin-right:7px;animation:shPip .45s both}
+#studyHall .sh-stk small{display:block;font-size:14px;line-height:1.4;color:#6d6254}#studyHall .sh-from small{display:block;font-size:14px;font-weight:400;color:#6d6254}
+#studyHall .rec .shut.zh>b{font-size:13px;flex:1}#studyHall .rec .shut.zh>b span{display:block;font-size:16.5px;color:#2b2620;font-weight:500;line-height:1.45}#studyHall .rec .shut.zh i{flex:none;margin-left:10px}
+#studyHall .tight .sh-stk small{display:none}
+@media(prefers-reduced-motion:reduce){#studyHall .in,#studyHall .new,#studyHall .sh-ok,#studyHall .opt.yes{animation:none!important}}

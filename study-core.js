@@ -136,13 +136,14 @@ function exercise(q,card,deck,rec){
  if(card.parts){
   if(lv===3&&(card.dim==='all'||card.dim==='full')||lv===2&&card.dim==='all')return {t:'say'};
   if(lv===3)return {t:'tiles',sets:Object.fromEntries(tested(card).map(g=>[g.n,tiles(g.en,deck,card)]))};
-  return {t:'bank',zh:lv===1,banks:card.parts.map(p=>bank(card,deck,p,lv===1?2:3))};
+  return {t:'bank',zh:true,banks:card.parts.map(p=>bank(card,deck,p,lv===1?2:3))};
  }
  if(card.dim==='recognise'&&card.section==='SST')return {t:'pick',ask:'听关键词，是哪一题？',hear:['snd','1sstc-'+id,card.cue],reveal:card.cue,opts:options(card.answer,[...near(card,deck).map(t=>deck.find(c=>c.topic===t).title)],4),right:card.answer};
  if(card.family===true&&card.layer===2)return {t:'pick',ask:card.prompt,opts:options(card.answer,shuffle(deck.filter(c=>c.family===true&&c.dim===card.dim).map(c=>c.answer)),4),right:card.answer};
  if(card.layer===1)return {t:'pick',ask:card.prompt,opts:options(card.answer,shuffle(deck.filter(c=>c.section===card.section&&c.layer===1).map(c=>c.answer)),4),right:card.answer};
  if(card.dim==='zh'){const own=deck.filter(c=>c.topic===card.topic&&c.layer===3).map(c=>c.zh),o=near(card,deck).slice(0,3).map(t=>shuffle(deck.filter(c=>c.topic===t&&c.layer===3))[0].zh);
-  return {t:'belong',ask:'哪几条是这道题讲的？',need:own.length,items:shuffle([...own.map((s,i)=>[s,1,i]),...uniq(o).filter(s=>!own.includes(s)).map(s=>[s,0])])}}
+  // 3.12.1: the order is asked for by rounds: 0 any order (each gets its number), 1 in order but a wrong turn is free, 2 in order
+  return {t:'belong',ord:Math.min(2,events(rec).filter(e=>e.grade>=3).length),ask:'哪几条是这道题讲的？',need:own.length,items:shuffle([...own.map((s,i)=>[s,1,i]),...uniq(o).filter(s=>!own.includes(s)).map(s=>[s,0])])}}
  if(card.layer===3){const key='1sstf-'+id+'-'+card.dim.slice(2).toLowerCase(),hear=['snd',key,card.answer],o=near(card,deck).flatMap(t=>shuffle(deck.filter(c=>c.topic===t&&c.layer===3)).slice(0,1));
   if(lv===1)return {t:'pick',ask:'听这一句，选意思',hear,reveal:card.answer,opts:options(card.zh,[...shuffle(deck.filter(same('en'))).slice(0,1),...o].map(c=>c.zh),4),right:card.zh};
   let t;const keys=(deck.find(c=>c.id===card.topic+'/kw')||{words:[]}).words.map(k=>k.en),p3=pieces(card.answer,keys),ws=card.answer.replace(/[.]$/,'').split(/\s+/);
@@ -223,11 +224,11 @@ function submit(state,q,grade,now,early,gradeFn){
  const formal=!early&&!q.hinted&&(!rec.fs||revised||rec.fs.due<=now);
  const e={at:now,grade,formal,kind:q.method||(q.dim==='go'?'go':q.ex?q.ex.t:q.layer===1?'choice':'self'),version:q.version},levelled=!!(q.dim==='go'||q.parts||q.layer===3&&q.section==='SST'||q.dim==='kw');
  if(levelled&&q.lv)e.lv=q.lv;
- if(q.parts)e.asked=tested(q).map(x=>x.n);else if(q.dim==='kw'&&q.ex)e.asked=q.ex.ix;else if(q.dim==='go')e.asked=q.asked;
+ if(q.parts)e.asked=tested(q).map(x=>x.n);else if(q.dim==='kw'&&q.ex)e.asked=q.ex.ix;else if(q.dim==='go'){e.asked=q.asked;e.sc=q.sc}
  if(e.asked&&q.miss&&q.miss.length)e.miss=q.miss.slice();
  rec.events[q.op]=e;
  // done with support still showing (a word bank, Chinese, pieces): moves through the steps but earns less stability
- if(formal){rec.fs=gradeFn(revised?null:rec.fs,grade,now,levelled&&q.lv<3?{easy:true}:undefined).card;rec.semantic=q.semantic;rec.formalOp=q.op;rec.weak=grade===1}
+ if(formal){rec.fs=gradeFn(revised?null:rec.fs,grade,now,levelled&&q.lv<(q.dim==='go'?4:3)?{easy:true}:undefined).card;rec.semantic=q.semantic;rec.formalOp=q.op;rec.weak=grade===1}
  else if(grade===1)rec.weak=true;
  rec.updated=now;return e;
 }
