@@ -76,7 +76,7 @@ const deal=(x,o)=>C.schedule(deck,records().cards,Object.assign({},x.opts,{taugh
 function today(x){
  const o=x.opts,we=o.section==='WE',done=taught(),all=topics(o),n=all.filter(t=>done.has(t)).length,rows=records().cards,now=Date.now(),s=C.stats(own(o.section,we?'':o.tier),rows,now),id=nextLesson(x,done),t=lessonsToday(o.section),k=cfg()[o.section],open=x.q&&!x.q.receipt&&!x.les,can=n&&deal({opts:Object.assign({},o,{topic:'',layer:0,wrong:false,early:false}),recent:[]}),[a,b]=we?chains(done):[0,0],by={};
  for(const c of own(o.section,we?'':o.tier))(by[c.topic]=by[c.topic]||[]).push(c);
- const card=id?'<section class="sh-next"><p>'+(x.les&&x.les.id===id?'接着上次':'下一课')+' · 约 2 分钟<span>今天学了 '+t+' 课'+(t<k?'，建议 '+k+' 课':'，够了')+'</span></p><h2>'+esc(titleOf(id))+'</h2><p class="q">'+esc(hookOf(id,done))+'</p><div>'+btn(x.les&&x.les.id===id?'接着学':'带我学','lesson:'+id,'pri')+btn('换一题','skip','q')+'</div></section>':
+ const card=id?'<section class="sh-next"><p>'+(x.les&&x.les.id===id?'接着上次':'下一课')+' · 约 2 分钟<span>今天学了 '+t+' 课'+(t<k?'，建议 '+k+' 课':'，够了')+'</span></p><h2>'+esc(titleOf(id))+titleEn(id)+'</h2><p class="q">'+(id.startsWith('sst:')?duo(hookOf(id,done),true,data[3].sst[id.slice(4)].e[0]):esc(hookOf(id,done)))+'</p><div>'+btn(x.les&&x.les.id===id?'接着学':'带我学','lesson:'+id,'pri')+btn('换一题','skip','q')+'</div></section>':
   '<section class="sh-next"><h2>'+(we?'37 题':'这个范围')+'都学过一遍了</h2><p class="q">接下来靠练习和听，把它们变熟。'+(we||o.tier!=='extreme'?'':'想多学，可以在设置里把范围换成全部 59 题。')+'</p></section>';
  const row=(h,p,b)=>'<div class="sh-row"><div><b>'+h+'</b><small>'+p+'</small></div>'+b+'</div>';
  return top(x,we)+'<main class="sh-today">'+card+
@@ -89,8 +89,20 @@ function today(x){
 }
 const playing=()=>!!(window.PTE&&PTE.P&&PTE.P.on&&PTE.P.scope==='MY');
 
+/* 3.11.8: English on every page. Questions and records keep the Chinese text they always had; its English is looked up here,
+   from the same material (points, key words, cause chains, essay topics), so a question dealt earlier shows it too. */
+let EN=null;
+function enOf(zh){if(!EN){EN={};const m=(z,e)=>{if(z&&e&&!EN[z])EN[z]=e};
+  for(const c of data[1].cards){m(c.titleZh,c.cue);for(const f of c.facts)m(f.zh,f.en);for(const f of data[3].sst[c.sourceId].f)m(f.zh,f.en)}
+  for(const t of data[2].topics){m(t.titleZh,(/\{([^}]*)\}/.exec(t.essay[0][1])||[])[1]);m(t.body[0].anchorZh+' ＋ '+t.body[1].anchorZh,t.body[0].anchorEn+' + '+t.body[1].anchorEn);for(const b of t.body)for(const k of 'ABC')m(b.abc[k].zh,b.abc[k].en)}}
+ return EN[zh]||''}
+// English first, its Chinese under it; zh=false leaves the Chinese out, e names the English when it is not in the material
+const duo=(zh,withZh,e)=>{const x=e||enOf(zh);return x?'<span lang="en">'+esc(x)+'</span>'+(withZh===false?'':'<small>'+esc(zh)+'</small>'):esc(zh)};
+const WEASK=['写这题，从哪两个方面说最顺？','Which two sides suit this topic best?'],ASK={'听关键词，是哪一题？':'Which lecture do these key words belong to?','听这一句，选意思':'Choose what the sentence means.','哪几条是这道题讲的？':'Which points are made in this lecture?'};
+const askEn=t=>ASK[t]?'<small lang="en">'+esc(ASK[t])+'</small>':'';
+const titleEn=id=>{const t=enOf(titleOf(id));return t?'<small lang="en">'+esc(t)+'</small>':''};
+
 /* ---------- 带我学 ---------- */
-const partsOf=s=>s.split('→').map(v=>v.trim()).filter(Boolean);
 const two=(right,others)=>{const o=C.shuffle([...new Set(others)].filter(v=>v&&v.toLowerCase()!==right.toLowerCase()));const n=right.split(' ').length;o.sort((a,b)=>Math.abs(a.split(' ').length-n)-Math.abs(b.split(' ').length-n));return C.shuffle([right,C.shuffle(o.slice(0,6))[0]])};
 // the sentences of a topic: [key, English, Chinese, phrases to highlight, phrase asked, its Chinese]
 function linesOf(id){
@@ -99,12 +111,12 @@ function linesOf(id){
  return [[ks[0],t.stanceEn,t.stanceZh,[],'',''],...[0,1].map(m=>{const r=t.essay[m?6:3],sl=(r[1].match(/\{[^}]*\}/g)||[]).map(v=>v.slice(1,-1)),i=r[2].findIndex(v=>v[0]==='B'+(m+1));return [ks[m+1],l[m].en,l[m].zh,sl,sl[i],t.body[m].abc.B.zh]})]}
 function lesson(id,at){
  const st=[],ln=linesOf(id);
- if(id.startsWith('sst:')){const k=id.slice(4),l=data[3].sst[k],ps=partsOf(sstOf(id).storyZh),other=Object.keys(data[3].sst).filter(v=>v!==k).flatMap(v=>data[3].sst[v].f.map(f=>f.k)).filter(v=>!ln.some(r=>r[1].toLowerCase().includes(v.toLowerCase())));
-  st.push({t:'hook',ask:l.q,right:l.ok,opts:C.shuffle([l.ok,l.no])});
+ if(id.startsWith('sst:')){const k=id.slice(4),l=data[3].sst[k],ps=ln.map(r=>r[1]),other=Object.keys(data[3].sst).filter(v=>v!==k).flatMap(v=>data[3].sst[v].f.map(f=>f.k)).filter(v=>!ln.some(r=>r[1].toLowerCase().includes(v.toLowerCase())));
+  st.push({t:'hook',ask:l.q,right:l.ok,opts:C.shuffle([l.ok,l.no]),en:{[l.q]:l.e[0],[l.ok]:l.e[1],[l.no]:l.e[2]}});
   ln.forEach((r,i)=>st.push({t:'see',i},{t:'gap',i,right:r[4],opts:two(r[4],other)}));
   if(ps.length>2&&ps.length<7&&new Set(ps).size===ps.length)st.push({t:'order',parts:ps,pool:C.shuffle(ps)})}
  else{const t=weOf(id),pair=v=>v.body[0].anchorZh+' ＋ '+v.body[1].anchorZh,rest=data[2].topics.filter(v=>v.familyId!==t.familyId&&deck.some(c=>c.topic==='we:'+v.id)),mine=[0,1].map(m=>t.body[m].abc.B.zh);
-  st.push({t:'hook',ask:'写这题，从哪两个方面说最顺？',right:pair(t),opts:C.shuffle([pair(t),C.shuffle([...new Set(rest.map(pair))].filter(v=>v!==pair(t)))[0]])});
+  st.push({t:'hook',ask:WEASK[0],en:{[WEASK[0]]:WEASK[1]},right:pair(t),opts:C.shuffle([pair(t),C.shuffle([...new Set(rest.map(pair))].filter(v=>v!==pair(t)))[0]])});
   for(const m of [0,1]){const B=t.body[m].abc.B.zh;st.push({t:'mid',m,i:m+1,right:B,opts:C.shuffle([B,C.shuffle(rest.flatMap(v=>v.body.map(b=>b.abc.B.zh)).filter(v=>!mine.includes(v)))[0]])},{t:'gap',i:m+1,right:ln[m+1][4],opts:two(ln[m+1][4],rest.flatMap(v=>[3,6].map(n=>{const r=v.essay[n],i=r[2].findIndex(y=>y[0][0]==='B');return (r[1].match(/\{[^}]*\}/g)||[])[i].slice(1,-1)})).filter(v=>!ln.some(r=>r[1].toLowerCase().includes(v.toLowerCase()))))})}}
  st.push({t:'read'});
  L={id,ln,st,i:Math.min(at||0,st.length-1),pick:'',n:0,shake:-1};
@@ -130,16 +142,17 @@ function moveOn(ok){const nx=nextOf();if(!ok||nx===-1||page!=='lesson'||!L)retur
 const ear=(i,k)=>'<button class="ear" data-action="say:'+i+k+'" aria-label="'+(k==='e'?'读这句英文':'读这句中文')+'">▶</button>';
 const zhLine=(i,mark)=>{const r=L.ln[i];return '<p class="sh-zh" data-ln="'+i+'z">'+ear(i,'z')+bold(r[2],mark===false?[]:[r[5]])+'</p>'};
 const enLine=(i,h)=>'<p class="sh-line" lang="en" data-ln="'+i+'e">'+ear(i,'e')+h+'</p>';
-function choice(s){const d=L.pick;return '<div class="sh-opts">'+s.opts.map((t,i)=>opt(esc(t),i,d?(t===s.right?'yes':t===d?'not':'dim'):'')).join('')+'</div>'}
+function choice(s){const d=L.pick;return '<div class="sh-opts">'+s.opts.map((t,i)=>opt(s.t==='gap'?'<span lang="en">'+esc(t)+'</span>':duo(t,true,s.en&&s.en[t]),i,d?(t===s.right?'yes':t===d?'not':'dim'):'')).join('')+'</div>'}
+const pointOf=e=>{const r=L.ln.find(r=>r[1]===e);return '<span lang="en">'+esc(e)+'</span>'+(r?'<small>'+esc(r[2])+'</small>':'')};
 function lessonPage(){
  const s=step(),d=L.pick,sst=L.id.startsWith('sst:'),r=s.i!=null?L.ln[s.i]:null,go=(label='继续')=>'<footer>'+btn('▶ 再听','again')+btn(label,'fwd','pri')+'</footer>';let b='',f='';
- if(s.t==='hook'){b='<h2 class="ask">'+esc(s.ask)+'</h2>'+(d?'<p class="sh-hint">'+(d===s.right?'猜对了。':'其实是另一个，正好记住。')+(sst?'听到这几个词，就是这道题：'+en(sstOf(L.id).cue):'')+'</p>'+(sst?'':zhLine(0,false)+enLine(0,esc(L.ln[0][1]))):'<p class="sh-hint">先猜一个，猜错没关系，不算分。</p>')+choice(s);f=d?go('往下看'):''}
+ if(s.t==='hook'){b='<h2 class="ask">'+duo(s.ask,true,s.en&&s.en[s.ask])+'</h2>'+(d?'<p class="sh-hint">'+(d===s.right?'猜对了。':'其实是另一个，正好记住。')+(sst?'听到这几个词，就是这道题：'+en(sstOf(L.id).cue):'')+'</p>'+(sst?'':zhLine(0,false)+enLine(0,esc(L.ln[0][1]))):'<p class="sh-hint">先猜一个，猜错没关系，不算分。</p>')+choice(s);f=d?go('往下看'):''}
  if(s.t==='see'){b='<p class="sh-hint">第 '+(s.i+1)+' 点，共 '+L.ln.length+' 点。点英文单词看意思</p>'+zhLine(s.i)+enLine(s.i,bold(r[1],r[3]));f=go('懂了')}
- if(s.t==='mid'){const a=weOf(L.id).body[s.m].abc,old=lessonBefore(L.id,s.m);b='<p class="sh-hint">第 '+(s.m+1)+' 段：'+esc(weOf(L.id).body[s.m].anchorZh)+(old?'。这条链在「'+esc(old)+'」里学过，直接拿来用':'')+'</p><div class="sh-chain"><span>'+esc(a.A.zh)+'</span><i>→</i><span class="'+(d?'got':'cur')+'">'+(d?esc(a.B.zh):'？')+'</span><i>→</i><span>'+esc(a.C.zh)+'</span></div>'+(d?zhLine(s.i,false)+enLine(s.i,bold(r[1],r[3])):'<h2>中间是哪一步？</h2>'+choice(s));f=d?go('懂了'):''}
- if(s.t==='gap'){const at=r[1].toLowerCase().indexOf(s.right.toLowerCase());b='<h2>补上这个词组</h2>'+zhLine(s.i)+'<p class="sh-line" lang="en" data-ln="'+s.i+'e">'+(d?ear(s.i,'e'):'')+esc(r[1].slice(0,at))+(d?'<mark>'+esc(r[1].slice(at,at+s.right.length))+'</mark>':'<mark class="gap cur">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</mark>')+esc(r[1].slice(at+s.right.length))+'</p>'+choice(s);f=d?go():''}
- if(s.t==='order'){const got=s.parts.slice(0,L.n);b='<h2>把这道题讲的事排好<small>按先后点</small></h2><ol class="sh-got">'+got.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+(L.n<s.parts.length?'<div class="sh-opts">'+s.pool.map((t,i)=>got.includes(t)?'':opt(esc(t),i,L.shake===i?'shake':'')).join('')+'</div>':'');f=L.n>=s.parts.length?'<footer>'+btn('继续','fwd','pri')+'</footer>':''}
+ if(s.t==='mid'){const a=weOf(L.id).body[s.m].abc,old=lessonBefore(L.id,s.m);b='<p class="sh-hint">第 '+(s.m+1)+' 段：'+esc(weOf(L.id).body[s.m].anchorZh)+' <span lang="en">'+esc(weOf(L.id).body[s.m].anchorEn)+'</span>'+(old?'。这条链在「'+esc(old)+'」里学过，直接拿来用':'')+'</p><div class="sh-chain"><span>'+duo(a.A.zh)+'</span><i>→</i><span class="'+(d?'got':'cur')+'">'+(d?duo(a.B.zh):'？')+'</span><i>→</i><span>'+duo(a.C.zh)+'</span></div>'+(d?zhLine(s.i,false)+enLine(s.i,bold(r[1],r[3])):'<h2>中间是哪一步？<small lang="en">What is the step in between?</small></h2>'+choice(s));f=d?go('懂了'):''}
+ if(s.t==='gap'){const at=r[1].toLowerCase().indexOf(s.right.toLowerCase());b='<h2>补上这个词组<small lang="en">Fill in the missing phrase.</small></h2>'+zhLine(s.i)+'<p class="sh-line" lang="en" data-ln="'+s.i+'e">'+(d?ear(s.i,'e'):'')+esc(r[1].slice(0,at))+(d?'<mark>'+esc(r[1].slice(at,at+s.right.length))+'</mark>':'<mark class="gap cur">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</mark>')+esc(r[1].slice(at+s.right.length))+'</p>'+choice(s);f=d?go():''}
+ if(s.t==='order'){const got=s.parts.slice(0,L.n);b='<h2>按讲座的顺序点<small lang="en">Tap the points in the order of the lecture.</small></h2><ol class="sh-got">'+got.map(t=>'<li>'+pointOf(t)+'</li>').join('')+'</ol>'+(L.n<s.parts.length?'<div class="sh-opts">'+s.pool.map((t,i)=>got.includes(t)?'':opt(pointOf(t),i,L.shake===i?'shake':'')).join('')+'</div>':'');f=L.n>=s.parts.length?'<footer>'+btn('继续','fwd','pri')+'</footer>':''}
  if(s.t==='read'){b='<p class="sh-hint">整题连起来听一遍。点 ▶ 读那一句，点单词看意思。</p><div class="sh-all">'+L.ln.map((r,i)=>'<div><p lang="en" data-ln="'+i+'e">'+ear(i,'e')+bold(r[1],r[3])+'</p><p data-ln="'+i+'z">'+ear(i,'z')+esc(r[2])+'</p></div>').join('')+'</div>';f='<footer>'+btn('▶ 再听','again')+btn('趁热练 '+warm(L.id)+' 道','warm','pri')+'</footer>'}
- return '<header>'+btn('‹','menu','q')+'<div class="sh-prog"><i style="width:'+Math.round(L.i/(L.st.length-1)*100)+'%"></i></div>'+(L.i?btn('上一步','back','q'):'')+'</header><main class="sh-ex sh-les"><p class="sh-what"><b>'+esc(titleOf(L.id))+'</b>'+btn('读中文 '+(zhOn()?'开':'关'),'zhv',zhOn()?'on':'')+nextBtn()+'</p>'+b+'</main>'+(f||'<footer class="ghost"></footer>');
+ return '<header>'+btn('‹','menu','q')+'<div class="sh-prog"><i style="width:'+Math.round(L.i/(L.st.length-1)*100)+'%"></i></div>'+(L.i?btn('上一步','back','q'):'')+'</header><main class="sh-ex sh-les"><p class="sh-what"><span><b>'+esc(titleOf(L.id))+'</b>'+titleEn(L.id)+'</span>'+btn('读中文 '+(zhOn()?'开':'关'),'zhv',zhOn()?'on':'')+nextBtn()+'</p>'+b+'</main>'+(f||'<footer class="ghost"></footer>');
 }
 const warm=id=>id.startsWith('sst:')?6:5;
 function lessonBefore(id,m){const k=chainOf(weOf(id),m),d=taught();for(const c of own('WE'))if(c.dim==='stance'&&c.topic!==id&&d.has(c.topic)&&[0,1].some(n=>chainOf(weOf(c.topic),n)===k))return c.title;return ''}
@@ -172,7 +185,7 @@ function points(id){
 function fullText(id){const c=deck.find(c=>c.topic===id&&(c.dim==='all'||c.dim==='full')),r=records().cards,weak=new Set(deck.filter(c=>c.topic===id&&c.parts).flatMap(c=>C.weakSlots(r[c.id])));
  return c&&c.parts?'<h3>范文'+btn('▶ 听','hear:'+id,'sm')+'</h3>'+passage(c.parts,weak):''}
 function topicPage(id){const cs=deck.filter(c=>c.topic===id&&c.family!==true),rows=records().cards,list=groupsOf(session().opts).flatMap(e=>e[1].map(c=>c.topic)),i=list.indexOf(id),s=id.startsWith('sst:')?sstOf(id):null;
- return head(cs[0].title)+'<main class="pad"><div class="sh-steps">'+cs.map(c=>{const r=rows[c.id];return '<span class="'+(C.known(r)?'st-g':r&&r.weak?'st-w':C.begun(r)?'st-s':'')+'">'+DIM[c.dim]+'</span>'}).join('')+'</div>'+points(id)+fullText(id)+
+ return head(cs[0].title)+'<main class="pad"><p class="sh-ten">'+titleEn(id)+'</p><div class="sh-steps">'+cs.map(c=>{const r=rows[c.id];return '<span class="'+(C.known(r)?'st-g':r&&r.weak?'st-w':C.begun(r)?'st-s':'')+'">'+DIM[c.dim]+'</span>'}).join('')+'</div>'+points(id)+fullText(id)+
  (s&&s.keywords&&s.keywords.length?'<h3>要拼对的词</h3><p class="sh-kw">'+s.keywords.map(k=>'<span>'+en(k.en)+esc(k.zh)+'</span>').join('')+'</p>':'')+(s&&s.similar.length?'<p class="sh-note">容易混：'+s.similar.map(v=>(data[1].cards.find(c=>c.sourceId===v)||{}).titleZh).join('、')+'</p>':'')+(s?'<p class="sh-note">'+esc(s.source)+' 未核验录音</p>':'')+
  '</main><footer>'+(i>0?btn('‹','topic:'+list[i-1],'sh-ar'):'')+(taught().has(id)?btn('再学一遍','lesson:'+id)+btn('练这道题','learn:'+id,'pri'):btn('带我学这道题','lesson:'+id,'pri'))+(i>=0&&i<list.length-1?btn('›','topic:'+list[i+1],'sh-ar'):'')+'</footer>'}
 
@@ -214,14 +227,15 @@ function begin(q){const e=q.ex,tested=q.parts?C.tested(q):[];
 function card(x){const q=x.q,e=q.ex;if(!run||run.op!==q.op){begin(q);if(q.receipt)run.done=true;if(e.hear&&e.t==='pick'&&!q.receipt)setTimeout(()=>{if(run&&run.op===q.op&&!run.done)say(e.hear)},250)}
  const body={pick:pickEx,belong:belongEx,build:buildEx,bank:bankEx,tiles:bankEx,spell:spellEx,say:sayEx}[e.t](q,e);
  const fb=run.done?feedback(x,q):'';
- return '<header>'+btn('‹','menu','q')+progress(x)+btn('看要点','peek','q')+'</header><main class="sh-ex'+(run.done?' done':'')+'"><p class="sh-what"><span>'+(e.t==='pick'&&q.dim==='recognise'?'':'<b>'+esc(q.title)+'</b> · ')+esc(DIM[q.dim]||'')+(x.opts.early?' · 提前练':'')+'</span>'+nextBtn()+'</p>'+body+'</main>'+(fb||footOf(q,e));
+ return '<header>'+btn('‹','menu','q')+progress(x)+btn('看要点','peek','q')+'</header><main class="sh-ex'+(run.done?' done':'')+'"><p class="sh-what"><span>'+(e.t==='pick'&&q.dim==='recognise'?'':'<b>'+esc(q.title)+'</b> · ')+esc(DIM[q.dim]||'')+(x.opts.early?' · 提前练':'')+(run.done?titleEn(q.topic):'')+'</span>'+nextBtn()+'</p>'+body+'</main>'+(fb||footOf(q,e));
 }
 const footOf=(q,e)=>e.t==='say'?'<footer>'+(run.open?btn('▶ 听','listen')+(q.intro&&!run.tried?btn('遮住，自己说一遍','cover','pri'):btn('没说出来','g1','bad')+btn(run.miss.size?'漏了 '+run.miss.size+' 处':'都说出来了',run.miss.size?'g2':'g3','pri')):btn('看答案','flip','pri'))+'</footer>':
  '<footer class="thin">'+(e.hear&&e.t==='pick'?btn('▶ 再听','listen'):e.hear?btn('▶ 听提示','hearhint'):'')+btn('不会，看答案','giveup')+'</footer>';
 function feedback(x,q){const r=q.receipt,ok=r&&r.grade===3;return '<footer class="fb '+(ok?'fb-ok':r&&r.grade===2?'fb-mid':'fb-no')+'"><p>'+(ok?'对了':r&&r.grade===2?'差一点':'再记一次')+(run.when?'<small>'+run.when+'</small>':'')+'</p>'+btn(x.n>=(x.max||x.opts.limit)?'完成':'下一题','next','pri')+'</footer>'}
 function opt(html,i,cls){return btn(html,'tap:'+i,'opt '+cls)}
-function pickEx(q,e){const d=run.done;return '<h2>'+esc(e.ask)+'</h2>'+(e.hear?'<button class="sh-hear" data-action="listen" aria-label="再听一遍">▶</button>':'')+'<p class="sh-reveal" lang="en">'+(e.hear&&d?esc(e.reveal):'&nbsp;')+'</p><div class="sh-opts">'+e.opts.map((t,i)=>opt(esc(t),i,d?(t===e.right?'yes':run.used.includes(i)?'not':'dim'):'')).join('')+'</div>'}
-function belongEx(q,e){const d=run.done;return '<h2>'+esc(e.ask)+'<small>选 '+e.need+' 条</small></h2><div class="sh-opts">'+e.items.map((t,i)=>opt(esc(t[0]),i,run.used.includes(i)?(t[1]?'yes':'not'):d?(t[1]?'yes':'dim'):'')).join('')+'</div>'}
+// the first time a sentence or a set of key words comes up it can be read as well as heard; later it is heard first
+function pickEx(q,e){const d=run.done,see=d||(q.lv||1)===1;return '<h2>'+esc(e.ask)+askEn(e.ask)+'</h2>'+(e.hear?'<button class="sh-hear" data-action="listen" aria-label="再听一遍">▶</button>':'')+'<p class="sh-reveal" lang="en">'+(e.hear&&see?esc(e.reveal):'&nbsp;')+'</p><div class="sh-opts">'+e.opts.map((t,i)=>opt(d&&e.hear?esc(t)+(enOf(t)?'<small lang="en">'+esc(enOf(t))+'</small>':''):esc(t),i,d?(t===e.right?'yes':run.used.includes(i)?'not':'dim'):'')).join('')+'</div>'}
+function belongEx(q,e){const d=run.done;return '<h2>'+esc(e.ask)+'选 '+e.need+' 条'+askEn(e.ask)+'</h2><div class="sh-opts">'+e.items.map((t,i)=>opt(duo(t[0],d||run.used.includes(i)||(q.lv||1)===1),i,run.used.includes(i)?(t[1]?'yes':'not'):d?(t[1]?'yes':'dim'):'')).join('')+'</div>'}
 function buildEx(q,e){const d=run.done,got=d?e.want:e.want.slice(0,run.at);return '<h2>'+esc(e.ask)+'<small>按顺序点成一句英文</small></h2><p class="sh-line" lang="en">'+got.map(esc).join(' ')+(d?'.':' <u></u>')+'</p>'+(d?'':'<div class="sh-tiles">'+e.pool.map((t,i)=>run.used.includes(i)?'<button class="tile gone" disabled>'+esc(t)+'</button>':btn(esc(t),'tap:'+i,'tile'+(run.shake===i?' shake':''))).join('')+'</div>')}
 function bankEx(q,e){const d=run.done;if(d)return passage(q.parts,run.miss);
  const cur=run.slots[run.at],si=cur.s,p=q.parts[si],ns=[...new Set(run.slots.map(s=>s.s))];
