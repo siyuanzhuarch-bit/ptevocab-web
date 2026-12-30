@@ -196,8 +196,8 @@ function render(){
       ${P.by?`<div class="lv3">${[[3,'拼写'],[2,'听读'],[1,'看懂']].filter(([l])=>P.by[l].n).map(([l,nm])=>`<span><b>${nm}</b> 熟 ${P.by[l].ok}/${P.by[l].n} · ${Math.round(P.by[l].ok/P.by[l].n*100)}%</span>`).join('')}</div>`:''}</button>`})()}
   ${window.TPL&&TPL.ready?(()=>{const c=TPL.counts();return `<button class="hm-plan" data-h="tpl">🗣 背模板：${c.due?`待复习 ${c.due} 句 · `:''}今天还可新学 ${c.newLeft} 句 · 已背到 ${c.done}/${c.total}<span>›</span></button>`})():''}
   ${T?`<button class="hm-plan" data-h="plan">📅 计划：每天 ${T.goal} 词 · 到期 ${T.due+T.learn} · 新词 ${T.nw}/${T.quota}${T.streak?` · 连续 ${T.streak} 天`:''}<span>›</span></button>`:''}
-  ${(()=>{const S=window.StudyHall&&StudyHall.summary?StudyHall.summary():null,p=(a,b)=>Math.round(a/b*1000)/10,row=(n,s,l,all)=>s?`<div style="display:block">${n}　学过 <b>${l}/${all}</b> · 已熟 <b>${p(s.known,s.n)}%</b>${s.due?` · 到期 ${s.due}`:''}</div>`:'';
-    return `<button class="hm-plan" data-h="study"><div>研习阁 · 带你一步步学 SST 和 WE${S?`<small style="display:block;font-weight:500;line-height:1.6">${S.next?`<div style="display:block">下一课：${A.esc(S.next)}，约 2 分钟</div>`:''}${row('SST',S.SST,S.learnt.SST,37)}${row('WE',S.WE,S.learnt.WE,37)}</small>`:''}</div><span>›</span></button>`})()}
+  ${(()=>{const S=window.StudyHall&&StudyHall.summary?StudyHall.summary():null,p=(a,b)=>Math.round(a/b*1000)/10,row=(n,g,l)=>g?`<div style="display:block">${n}　说得出 <b>${g.say+g.ok}/${g.n}</b> · 学过 ${l}${g.due?` · 该复习 ${g.due}`:''}</div>`:'';
+    return `<button class="hm-plan" data-h="study"><div>研习阁 · 点开就刷 SST 和 WE${S?`<small style="display:block;font-weight:500;line-height:1.6">${row('SST',S.go.SST,S.learnt.SST)}${row('WE',S.go.WE,S.learnt.WE)}</small>`:''}</div><span>›</span></button>`})()}
   <button class="hm-plan" data-h="check">能力自测 · 单词听写与新语境填空<span>›</span></button>
   <button class="hm-plan" data-h="dict">📖 词典：查任何单词，看词根，一键加入模块<span>›</span></button>
   ${window.PTEApp&&PTEApp.vpInfo?`<button class="hm-plan" data-h="voice">🔊 离线语音包：${(()=>{try{const i=JSON.parse(PTEApp.vpInfo());return i.installed?'已安装 · 新词书自动配音':'下载后，新词书和词典都能离线朗读'}catch(e){return ''}})()}<span>›</span></button>`:''}
