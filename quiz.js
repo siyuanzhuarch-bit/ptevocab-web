@@ -528,9 +528,9 @@ function observe(e){if(ada().auto!==0)A.LS.set('pte-pace-learn',PACE.learn(habit
 const typeOf=q=>q.lq?q.lq.type:q.mode==='listen'?'listen':'mean';
 // x: {r,hz,hard,recall,text,type,w}. The answer joins the log after its own pause is worked out.
 function paceFor(x){const c=ada(),l=paceLog(),mid=PACE.median(l,x.type),h=habits();A.LS.set('pte-pace-log',[...l,[x.type,Math.round((x.hz||0)/100)/10]].slice(-400));
-  if(!c.on)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type);STAYS=[...STAYS,t.ms].slice(-4);return t}
+  if(!c.on)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type,/\S\s+\S/.test(x.type.startsWith('h-')?'':x.w||''));STAYS=[...STAYS,t.glance?0:t.ms].slice(-4);return t}
 // what there is to take in at a glance: meaning and roots (for 配对 the pairs)
-const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(q.w):''].join(' ')};
+const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],typeOf(q)!=='cz'&&!/\s/.test(q.w)&&window.LEARN&&LEARN.rootHtml?LEARN.rootHtml(q.w):''].join(' ')};
 let STAYS=[]; // the last few pauses
 let PRE=null; // the word's record and the hesitation, taken just before the answer is saved
 /* What the player does with each answered question, for PACE.learn. VIEW is the one on screen: a right answer being shown for
@@ -545,7 +545,7 @@ function viewEnd(d){const v=VIEW;VIEW=null;if(!v)return;const T=Date.now()-v.t0-
   if(d>0&&T<60000&&!v.pop)observe({...v,kind:'next',T})}
 function viewBack(q){const v=q&&q.picked!==null&&PASSED.get(q.id);if(!v)return;PASSED.delete(q.id);viewStart({...v,back:1,pop:0})} // one lesson per question
 function drawPace(t){const b=$('qzPace');if(!b)return;
-  if(t&&!t.fixed){b.innerHTML=`<span><small>${t.why?PACE.NAMES[t.why]:'很熟'}</small><small><b>${t.ms?(t.ms/1000).toFixed(1)+' 秒':'立即'}</b></small></span>`;return}
+  if(t&&!t.fixed){b.innerHTML=`<span><small>${t.why?PACE.NAMES[t.why]:t.ms?'看一眼':'很熟'}</small><small><b>${t.ms?(t.ms/1000).toFixed(1)+' 秒':'立即'}</b></small></span>`;return}
   b.innerHTML='<span>⏩<small>'+(ada().on?'自适应':paceName())+'</small></span>'}
 function paceSheet(done){
   const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=20000;document.body.appendChild(m); // above 研习阁, which opens it too
@@ -557,15 +557,15 @@ function paceSheet(done){
     const w=Object.values(h.w).filter(v=>v[0]>=.35).length;if(w)o.push(['你回看过的词',w+' 个会多停']);
     return o.length?o.map(([p,q])=>`<p><span>学到：${p}</span><b>${q}</b></p>`).join(''):'<p><span>还在观察，暂时没有要改的</span></p>'};
   const draw=()=>{const x=ada(),f=pace(),n=paceLog().length,mid=PACE.median(paceLog(),'mean'),h=habits(),N=h.n,top=m.firstChild?m.firstChild.scrollTop:0;
-    const ex=(t,r,hz,rc)=>{const y=PACE.stay(PACE.signals({r,hz,mid,recall:rc}),3500,x,null,h,'mean');return`<p><span>${t}</span><b>${y.ms?(y.ms/1000).toFixed(1)+' 秒':'立即'}</b></p>`},old={c:12,x:0,b:6},s=v=>Math.round(v*10)/10;
+    const ex=(t,r,hz,rc,ty)=>{const y=PACE.stay(PACE.signals({r,hz,mid,recall:rc}),3500,x,null,h,ty||'mean');return`<p><span>${t}</span><b>${y.ms?(y.ms/1000).toFixed(1)+' 秒':'立即'}</b></p>`},old={c:12,x:0,b:6},s=v=>Math.round(v*10)/10;
     m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">答对后多久下一题<button data-x>✕</button></div>
      <div class="pc-ch"><button data-pc="auto" class="${x.on?'on':''}">自适应</button>${PACES.map(p=>`<button data-pc="${p[0]}" class="${!x.on&&p[0]===f?'on':''}">${p[1]}</button>`).join('')}</div>
-     ${x.on?`<h4 class="pc-h">现在会停多久</h4><div class="pc-t">${ex('熟词，很快选对',old,mid*900)}${ex(`熟词，想了 ${s(mid*2)} 秒`,old,mid*2000)}${ex(`熟词，想了 ${s(mid*3)} 秒`,old,mid*3000)}${ex('第一次见，很快选对',null,mid*900)}${ex('错过很多次，很快选对',{c:5,x:5,b:3},mid*900)}${ex('第一次见，又想了很久',null,mid*3000)}</div>
+     ${x.on?`<h4 class="pc-h">现在会停多久</h4><div class="pc-t">${ex('熟词，很快选对',old,mid*900)}${ex('熟词，拼字母一次拼对',old,300,null,'tiles')}${ex('搭配配对，很快配完',old,300,null,'col')}${ex(`熟词，想了 ${s(mid*2)} 秒`,old,mid*2000)}${ex(`熟词，想了 ${s(mid*3)} 秒`,old,mid*3000)}${ex('第一次见，很快选对',null,mid*900)}${ex('错过很多次，很快选对',{c:5,x:5,b:3},mid*900)}${ex('第一次见，又想了很久',null,mid*3000)}</div>
      <h4 class="pc-h">各项占多重</h4><div class="pc-t"><p><span>第一次见、还生</span>${sel('fresh',LV,x.k.fresh)}</p><p><span>犹豫</span>${sel('slow',LV,x.k.slow)}</p><p><span>常错</span>${sel('miss',LV,x.k.miss)}</p><p><span>快忘了（遗忘曲线）</span>${sel('fade',LV,x.k.fade)}</p></div>
      <h4 class="pc-h">时长</h4><div class="pc-t"><p><span>整体快慢</span>${sel('sp',[[.5,'更快'],[1,'标准'],[1.5,'慢一点'],[2,'慢很多']],x.sp)}</p><p><span>最多停</span>${sel('max',[1,2,3,4,5,6,8].map(v=>[v*1000,v+' 秒']),x.max)}</p></div>
      <h4 class="pc-h">跟着你的习惯调</h4><div class="pc-t"><p><span>自动学习</span>${sel('auto',[[1,'开'],[0,'关']],x.auto===0?0:1)}</p>${x.auto===0?'':`<p><span>停着时你提前划走</span><b>${N.next} 次</b></p><p><span>你按住多看</span><b>${N.hold} 次</b></p><p><span>跳过后你划回来看</span><b>${N.back} 次</b></p>${learnt(h)}`}</div>
      ${x.auto!==0&&PACE.total(h)?'<button class="pc-rs" data-rs>清掉学到的习惯，重新开始</button>':''}
-     <p class="note2">${n<30&&paceLog().filter(v=>v[0]==='mean').length<12?`先按平时想 ${mid} 秒算，多答一些就换成你自己的速度。`:`看词选义你平时想 ${s(mid)} 秒，在这以内不算犹豫；别的题型各算各的。`}切出去、开着弹窗、读长句和听录音的时间都会扣掉。连着几题都要停时会越停越短，不拖节奏。</p>`:`<p class="note2">每道答对的题都停一样久。</p>`}
+     <p class="note2">${n<30&&paceLog().filter(v=>v[0]==='mean').length<12?`先按平时想 ${mid} 秒算，多答一些就换成你自己的速度。`:`看词选义你平时想 ${s(mid)} 秒，在这以内不算犹豫；别的题型各算各的。`}切出去、开着弹窗、读长句和听录音的时间都会扣掉。连着几题都要停时会越停越短，不拖节奏。词组题要读的多，最多能停到上限的 1.5 倍。</p>`:`<p class="note2">每道答对的题都停一样久。</p>`}
      <p class="note2">等的时候碰一下屏幕就停住。答错不会跳。</p></div>`;m.firstChild.scrollTop=top};
   draw();
   m.onclick=e=>{if(e.target.closest('[data-rs]')){A.LS.set('pte-pace-learn',PACE.blank((habits().e||0)+1));draw();A.toast('已清掉，从现在重新学',1400);return}
@@ -582,10 +582,12 @@ function holdNext(){if(!nextT)return;clearTimeout(nextT);nextT=0;const b=$('qzNe
 function autoNext(q){holdNext();const pre=PRE&&PRE.id===q.id?PRE:{hz:0},t=paceFor({...pre,w:q.w,type:typeOf(q),hard:q.grade===2,text:cardText(q)}),ms=t.ms;drawPace(t);if(!t.fixed)viewStart({id:q.id,w:q.w,type:typeOf(q),top:t.top,ms,capped:t.capped});if(ms<0)return;const b=$('qzNext'),wait=Math.max(450,ms);
   if(ms){void b.offsetWidth;b.style.setProperty('--w',wait+'ms');b.classList.add('qz-auto')}
   if(q.stage&&q.stage.cleared&&wait<2500)A.toast(`第 ${q.stage.n} 关通过 ${'★'.repeat(q.stage.star)}`,1800);
-  let late=0;
+  let late=0,popped=false;
   const fire=()=>{nextT=0;if(hist[pos]!==q||!$('qz').classList.contains('open')||$('ws').classList.contains('open')||document.visibilityState!=='visible'||document.querySelector('#wordTap')){b.classList.remove('qz-auto');return}
     // a level-up or capture pop-up is open: go on once it is closed
-    if(document.querySelector('.gm-modal,.qz-pick')){nextT=setTimeout(fire,300);return}
+    if(document.querySelector('.gm-modal,.qz-pick')){popped=true;b.classList.remove('qz-auto');nextT=setTimeout(fire,150);return}
+    // it covered the answer the whole time, so the pause starts over once it is gone, a second at least
+    if(popped){popped=false;const w=Math.max(1000,ms);void b.offsetWidth;b.style.setProperty('--w',w+'ms');b.classList.add('qz-auto');nextT=setTimeout(fire,w);return}
     // 自适应 lets the collocation just paired be heard to its end, for a second at most
     if(!t.fixed&&q.lq&&q.lq.type==='col'&&late<1000&&A.sounding()&&!(A.P&&A.P.on)){late+=100;nextT=setTimeout(fire,100);return}
     b.classList.remove('qz-auto');A.slideSwap([$('qzBody')],-1,()=>{if(hist[pos]!==q)return;autoJump=true;try{go(1)}finally{autoJump=false}})};

@@ -166,9 +166,9 @@ function make(type,w){
       if(pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;pairs.push(p)}
     if(pairs.length<2)return null;
     const ord=shuffle([0,1]);q.pairs=ord.map(i=>pairs[i]);q.ti=ord.indexOf(0);q.left=q.pairs.map(p=>p[0]);
-    // never met → shown first (q.pv); all met → one word too many, so the last row is not a gift
+    // never met → shown first (q.pv); one word too many, so the last row is not a gift
     const sn=colSeen();q.pv=q.pairs.some(p=>!sn[p[3]]);let extra=[];
-    if(!q.pv)for(const x of all){const p=colOf(x);if(!p||isPrep(p)||q.pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;extra=[p[1]];break}
+    for(const x of all){const p=colOf(x);if(!p||isPrep(p)||q.pairs.some(y=>y[0].toLowerCase()===p[0].toLowerCase()||y[1].toLowerCase()===p[1].toLowerCase()||colClash(y,p)))continue;extra=[p[1]];break}
     q.right=shuffle(q.pairs.map(p=>p[1]).concat(extra))}
   else if(type==='fib'){const s=e[8];q.sentence=s.replace(/\*([^*]+)\*/,'_____').replace(/\*/g,'');q.zh=e[9]||'';const o=shuffle([w].concat(fibOthers(w)));if(o.length<3)return null;q.opts=o.map(x=>W(x)[0]);q.ai=o.indexOf(w);q.words=o}
   else if(type==='cz'){const f=fxOf(w);if(!f)return null;const xi=rnd(f.length),x=f[xi];if(!x.b||!x.b.length)return null;
@@ -466,10 +466,8 @@ function render(box,q,st,opts){
       if(z)z.textContent='看中文，点下面的词，补进亮着的那一行';
       body.innerHTML=`<div class="cm">${cards(false)}</div><div class="cm-t">${q.right.map((r,i)=>{const m=q.pairs.findIndex(p=>p[1]===r);return `<button data-r="${i}" class="${matched.includes(m)?'cm-used':i===bad?'cm-bad':''}">${esc(r)}</button>`}).join('')}</div>${told?`<div class="cm-h">${told}</div>`:''}`};
     const settle=()=>{const wrong=(tries[ti]||0)>=2;st.hard=!wrong&&(missed.length>0||!!st.pv);seenCols(q.pairs);stChanged();finish(!wrong,'pairs');draw()};
-    const take=i=>{matched.push(i);const add=[i];
-      // one row and one word left: nothing to choose, so it fills itself (and is not read again after a preview)
-      if(matched.length===n-1&&q.right.length===n){const j=next();matched.push(j);add.push(j)}
-      st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;colRead(q,q.pv?[i]:add);if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
+    const take=i=>{matched.push(i);// every row is the player's own tap (3.11.4: 3.11.3 filled the last one in, which read as being cut off)
+      st.matched=matched;pop=i;bad=-1;sel=next();st.sel=sel;colRead(q,[i]);if(matched.length>=n){settle();return}draw();pop=-1;stChanged()};
     draw();
     if(!done&&q.pv&&!st.seen&&opts.autoplay!==false&&!st.rd){st.rd=1;setTimeout(()=>{if(!st.seen)colRead(q,q.pairs.map((_,i)=>i))},250)}
     else if(done&&st.dk&&!st.rd2){st.rd2=1;colRead(q,q.pairs.map((_,i)=>i))}

@@ -832,6 +832,12 @@ const CSS=`
 .gm-cell{position:relative}.gm-evb{position:absolute;top:4px;right:5px;font:700 11px "Noto Sans SC",sans-serif;font-style:normal;color:#fff;background:#c4621d;border-radius:6px;padding:0 4px;line-height:16px}
 .gm-chain{display:flex;align-items:center;justify-content:center;gap:2px;margin:8px 0 4px}.gm-chain span{display:flex;flex-direction:column;align-items:center;padding:4px 4px 2px;border-radius:10px;border:1.5px solid transparent;min-width:0}.gm-chain span.on{border-color:#e3a06a;background:rgba(227,160,106,.14)}.gm-chain span.nx img{opacity:.55;filter:saturate(.6)}.gm-chain img{width:56px;height:56px}.gm-chain small{font-size:11px;color:var(--sub);white-space:nowrap}.gm-chain b{color:var(--sub);font-weight:400}
 .gm-evn{display:inline-block;color:#c4621d;border:1px solid #e3a06a;border-radius:6px;padding:0 4px;font:700 11px "Noto Sans SC",sans-serif;margin-left:2px;vertical-align:1px}.gm-skpop{position:fixed;inset:0;z-index:9500;background:rgba(10,8,20,.45);display:flex;align-items:center;justify-content:center;padding:24px}.gm-skpop .in{background:var(--card,#fff);color:var(--ink,#222);border-radius:16px;padding:16px;width:min(340px,100%);box-shadow:0 10px 30px rgba(0,0,0,.3)}.gm-skpop .hd{display:flex;gap:12px;align-items:center}.gm-skpop .hd img{width:64px;height:64px}.gm-skpop .hd small{display:block;color:var(--sub);margin-top:4px;line-height:1.5}.gm-skpop .sk{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(127,127,160,.12)}.gm-skpop .sk p{margin:6px 0 0;line-height:1.55}.gm-skpop .ft{margin-top:10px;color:var(--sub);font-size:12px;text-align:center}.gm-slot,.gm-pick button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gm-fx{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:8900;pointer-events:none;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:26px;background:var(--card);color:var(--ink);border:2px solid var(--glow);box-shadow:0 4px 14px rgba(0,0,0,.18);animation:gmfx 1.3s ease both;white-space:nowrap}
+.gm-fx.up{animation-duration:1.9s;box-shadow:0 0 18px var(--glow)}.gm-fx img{width:40px;height:40px}.gm-fx b{display:block;font:700 14px "Noto Sans SC",sans-serif}.gm-fx small{font-size:12.5px;color:var(--sub)}.gm-fx.up small{color:#b7791f;font-weight:700}
+.gm-fx i{position:absolute;left:26px;top:26px;width:6px;height:6px;border-radius:50%;background:#ffc93c;animation:gmfxs .8s .15s ease-out both}.gm-fx i:nth-of-type(1){--x:-26px;--y:-14px}.gm-fx i:nth-of-type(2){--x:-20px;--y:24px}.gm-fx i:nth-of-type(3){--x:14px;--y:30px}.gm-fx i:nth-of-type(4){--x:60px;--y:28px}.gm-fx i:nth-of-type(5){--x:96px;--y:24px}
+@keyframes gmfx{0%{opacity:0;transform:translate(-50%,-24px) scale(.9)}14%{opacity:1;transform:translate(-50%,0) scale(1.05)}22%,82%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-16px)}}
+@keyframes gmfxs{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@media (prefers-reduced-motion:reduce){.gm-fx,.gm-fx i{animation:none}.gm-fx i{display:none}}
 .gm-modal{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:9000;background:rgba(10,8,20,.66);display:flex;align-items:center;justify-content:center;padding:20px}
 .gm-reveal{background:var(--card);border-radius:22px;padding:20px 18px 16px;width:min(340px,100%);text-align:center;animation:gmPop .35s ease;max-height:88vh;overflow-y:auto}
 .gm-reveal img.big{width:150px;height:150px;filter:drop-shadow(0 6px 18px var(--glow,#0003))}
@@ -1271,7 +1277,14 @@ function showCreature(id){
 }
 function favorite(id){const fav=A.LS.get('pte-favorites',{});if(fav[id])delete fav[id];else fav[id]=1;A.LS.set('pte-favorites',fav);return !!fav[id]}
 let revQ=[],revOn=false;
-function showReveal(r){revQ.push(r);if(!revOn)nextReveal()}
+// 3.11.4: only a creature that is new opens a card. A repeat, a new star or a full one shows a small badge at the top that
+// takes no touches and leaves by itself.
+let fxQ=[],fxOn=false;
+function showReveal(r){if(!r.isNew&&!r.starter){fxQ.push(r);if(!fxOn)nextFx();return}revQ.push(r);if(!revOn)nextReveal()}
+function nextFx(){const r=fxQ.shift();if(!r){fxOn=false;return}fxOn=true;const c=BYID[r.id],d=document.createElement('div');playSfx(c.rarity>=3?'capture_rare':'capture_common');
+  d.className='gm-fx'+(r.up?' up':'');d.setAttribute('role','status');d.style.setProperty('--glow',RAR_COLOR[c.rarity]);
+  d.innerHTML=`<img src="${ROOT+imgOf(r.id)}" alt=""><span><b>${A.esc(c.name)}</b><small>${r.maxed?'已满星，换成灵石':r.up?'升星 '+'★'.repeat(r.star):'重复 +1'}</small></span>${r.up?'<i></i><i></i><i></i><i></i><i></i>':''}`;
+  document.body.appendChild(d);setTimeout(()=>{d.remove();nextFx()},r.up?1900:1300)}
 function nextReveal(){const r=revQ.shift();if(!r){revOn=false;return}revOn=true;const c=BYID[r.id];
   if(!r.starter)playSfx(c.rarity>=3?'capture_rare':'capture_common');
   const reveal=modal(`<div class="gm-reveal" style="--glow:${RAR_COLOR[c.rarity]}"><div class="rr" style="color:var(--sub)">${r.starter?'初始词灵':'捕灵球揭晓'}</div><img class="big" src="${ROOT+imgOf(r.id)}" alt="">

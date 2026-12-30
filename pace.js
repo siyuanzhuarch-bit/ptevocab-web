@@ -24,6 +24,13 @@
 (function(root){
 const BASE={fresh:.7,slow:.8,miss:.7,look:.65,fade:.4},NAMES={fresh:'第一次见',slow:'犹豫了',miss:'常错',look:'回看过',fade:'快忘了',type:'这类题'};
 const DEF={on:1,auto:1,k:{fresh:1,slow:1,miss:1,fade:1},sp:1,max:2000},FLOOR=.2,GLANCE=.65,MID=3;
+// Put together piece by piece (letters, pairs, sentence parts): the finished answer appears only with the last tap, and the
+// player's eyes are still on the pieces, so even a fluent one stays this long (ms). ty.m moves it like any other pause.
+const GLIMPSE={tiles:1000},
+// Collocations and sentence parts: several words belong together, so they are read, not glanced at. The least is half the
+// reading time of what is on the card, a pause that is needed uses the whole of it, and the longest is half as long again.
+PHRASE=new Set(['col','cz','h-build','h-bank','h-belong']);
+Object.assign(GLIMPSE,{'h-tiles':1000,'h-spell':1000,'h-build':900,'h-bank':900,'h-belong':900});
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 // r: the memory record before this answer {c right, x wrong, b box}; recall: 0–1 or null; hard: right only after a swap or a hint
 function signals({r,hz,mid,hard,recall,look}){const c=r&&r.c||0,x=r&&r.x||0,n=c+x;
@@ -32,18 +39,20 @@ function need(sig,k){let p=1,top='',best=0;for(const f in BASE){const v=lim(BASE
 const readMs=(text,cap=4500)=>{const s=String(text||'').replace(/<[^>]+>/g,' ');return lim(600+(s.match(/[A-Za-z][A-Za-z'’-]*/g)||[]).length*60000/238+(s.match(/[\u4e00-\u9fff]/g)||[]).length*60000/260,2000,cap)};
 // recent: the last few stays in ms
 const brake=recent=>{const l=(recent||[]).slice(-4);return l.length?1/(1+l.reduce((a,b)=>a+b,0)/l.length/2500):1};
-function stay(sig,read,cfg,recent,st,type){const c=cfg||DEF,h=st&&c.auto!==0?st:null,ty=h&&h.ty[type]||{m:0,a:0},n=need(sig,c.k),v=1-(1-n.v)*(1-ty.a),top=ty.a>n.v?'type':n.top;
-  if(v<FLOOR)return{ms:0,why:'',top,need:v};
+function stay(sig,read,cfg,recent,st,type,multi){const c=cfg||DEF,ph=multi||PHRASE.has(type),top0=c.max*(ph?1.5:1),look=ph?1:GLANCE,h=st&&c.auto!==0?st:null,ty=h&&h.ty[type]||{m:0,a:0},n=need(sig,c.k),v=1-(1-n.v)*(1-ty.a),top=ty.a>n.v?'type':n.top;
+  const g0=GLIMPSE[type]||ph?Math.round(lim(Math.max(GLIMPSE[type]||0,ph?read/2:0)*c.sp*Math.exp(ty.m),450,top0)/100)*100:0;
+  if(v<FLOOR)return{ms:g0,why:'',top:g0?'':top,need:v,glance:1};
   // learnt factors are averaged by how much each signal adds, so a new word that was also slow uses both
   let g=0,w=0;if(h)for(const f in BASE){const x=BASE[f]*(sig[f]||0);g+=x*(h.th[f]||0);w+=x}
   const f=Math.exp(lim((w?g/w:0)+ty.m,-.95,.95));
-  return{ms:Math.round(lim(v*read*GLANCE*c.sp*f*brake(recent),500,c.max)/100)*100,why:top,top,need:v,capped:v*read*GLANCE*c.sp*f*brake(recent)>=c.max}}
+  return{ms:Math.max(g0,Math.round(lim(v*read*look*c.sp*f*brake(recent),500,top0)/100)*100),why:top,top,need:v,capped:v*read*look*c.sp*f*brake(recent)>=top0}}
 // how long this player usually thinks, from right answers [type, seconds]: per question type once there are 12 of it, before
 // that over all types once there are 30, before that 3 s. When the last 12 answers are slower than usual (tired, busy),
 // the line moves half-way with them, so a slow evening is not one long row of stops.
 const med=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};
 function median(log,type){const l=(Array.isArray(log)?log:[]).filter(Array.isArray),of=t=>{const v=l.filter(x=>x[0]===t).slice(-40).map(x=>x[1]);return v.length>=12?med(v):0},all=l.length>=30?med(l.slice(-200).map(x=>x[1])):MID;
-  const m=lim(of(type)||all,1.5,8);if(l.length<30)return m;
+  const m=lim(of(type)||all,of(type)&&GLIMPSE[type]||type==='col'?.7:1.5,8); // a gap between two taps is shorter than a whole question
+  if(l.length<30)return m;
   const now=med(l.slice(-12).map(x=>x[1]/Math.max(.5,of(x[0])||all)));return m*Math.sqrt(lim(now,.8,1.8))}
 
 const blank=e=>({v:1,e:e||0,n:{run:0,next:0,hold:0,back:0,lost:0},th:{},ty:{},w:{}});
@@ -80,6 +89,6 @@ const THINK=typeof document==='undefined'?null:(()=>{const SRC=[],T={key:null,ga
     T.gap+=dt}
   setInterval(tick,100);
   return{T,add:f=>SRC.unshift(f),tap(){tick();T.max=Math.max(T.max,net());T.gap=0;T.n++},value(key){tick();return key===T.key?Math.round(Math.max(T.max,net())):0}}})();
-const api={BASE,NAMES,DEF,signals,need,readMs,brake,stay,median,med,blank,total,learn,THINK};
+const api={GLIMPSE,BASE,NAMES,DEF,signals,need,readMs,brake,stay,median,med,blank,total,learn,THINK};
 if(typeof module!=='undefined')module.exports=api;else root.PACE=api;
 })(typeof window!=='undefined'?window:globalThis);
