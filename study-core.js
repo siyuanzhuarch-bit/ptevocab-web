@@ -121,8 +121,10 @@ function bank(card,deck,p,extra){const own=p.segs.filter(g=>g.n&&!g.free).map(g=
 function tiles(en,deck,card){const w=en.split(/\s+/),step=w.length>6?2:1,t=[];for(let i=0;i<w.length;i+=step)t.push(w.slice(i,i+step).join(' '));
  const have=new Set(w.map(x=>x.toLowerCase())),more=uniq(shuffle(deck.filter(c=>c.section==='WE'&&c.parts&&c.dim===card.dim&&c.topic!==card.topic)).slice(0,12).flatMap(c=>tested(c)).flatMap(g=>g.en.split(/\s+/)).filter(x=>x.length>3&&!have.has(x.toLowerCase())));
  return {t,pool:shuffle([...t,...shuffle(more).slice(0,t.length<3?3:2)])}}
-function spelling(k,lv){const w=k.en.split(/\s+/).sort((a,b)=>b.length-a.length)[0],letters=w.split('');const extra=lv>1?shuffle('aeioustrnl'.split('').filter(c=>!w.toLowerCase().includes(c))).slice(0,2):[];
- return {en:k.en,zh:k.zh,w,pool:shuffle([...letters,...extra])}}
+// 3.11.6: most of the word is given and a few letters are missing, 2 to 5 as in 闯关 (learn.js tiles); spelling all of it was slow
+function spelling(k,lv){const w=k.en.split(/\s+/).sort((a,b)=>b.length-a.length)[0],n=w.length,m=n<=4?Math.max(1,n-2):Math.min(5,Math.max(2,Math.round(n*0.4)));
+ const blank=shuffle(w.split('').map((_,i)=>i).filter(i=>(n<=3||i>0)&&/[a-z]/i.test(w[i]))).slice(0,m).sort((a,b)=>a-b),letters=blank.map(i=>w[i]);const extra=lv>1?shuffle('aeioustrnl'.split('').filter(c=>!w.toLowerCase().includes(c))).slice(0,2):[];
+ return {en:k.en,zh:k.zh,w,blank,pool:shuffle([...letters,...extra])}}
 function exercise(q,card,deck,rec){
  const id=card.topic.split(':')[1],lv=q.lv,same=d=>c=>c.topic===card.topic&&c.dim.startsWith(d)&&c.id!==card.id;
  if(card.parts){

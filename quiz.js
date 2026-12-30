@@ -526,9 +526,9 @@ const paceLog=()=>{const v=A.LS.get('pte-pace-log',[]);return Array.isArray(v)?v
 const habits=()=>{const s=A.LS.get('pte-pace-learn',null);return s&&s.v===1?s:PACE.blank()};
 function observe(e){if(ada().auto!==0)A.LS.set('pte-pace-learn',PACE.learn(habits(),{...e,at:Date.now()}))}
 const typeOf=q=>q.lq?q.lq.type:q.mode==='listen'?'listen':'mean';
-// x: {r,hz,hard,recall,text,type,w}. The answer joins the log after its own pause is worked out.
+// x: {r,hz,hard,recall,text,type,w,auto: 自适应 even while 闯关 uses a fixed time}. The answer joins the log after its own pause is worked out.
 function paceFor(x){const c=ada(),l=paceLog(),mid=PACE.median(l,x.type),h=habits();A.LS.set('pte-pace-log',[...l,[x.type,Math.round((x.hz||0)/100)/10]].slice(-400));
-  if(!c.on)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type,/\S\s+\S/.test(x.type.startsWith('h-')?'':x.w||''));STAYS=[...STAYS,t.glance?0:t.ms].slice(-4);return t}
+  if(!c.on&&!x.auto)return{ms:pace(),fixed:1};const t=PACE.stay(PACE.signals({...x,mid,look:c.auto!==0&&h.w[x.w]?h.w[x.w][0]:0}),PACE.readMs(x.text),c,STAYS,h,x.type,/\S\s+\S/.test(x.type.startsWith('h-')?'':x.w||''));STAYS=[...STAYS,t.glance?0:t.ms].slice(-4);return t}
 // what there is to take in at a glance: meaning and roots (for 配对 the pairs)
 const cardText=q=>{const r=W(q.w);return q.lq&&q.lq.type==='col'?[...$('qzBody').querySelectorAll('.cm-zh,.cm-en')].map(e=>e.innerText).join(' '):[r[0],r[2],typeOf(q)!=='cz'&&!/\s/.test(q.w)&&window.LEARN&&LEARN.rootOf?LEARN.rootOf(q.w):''].join(' ')};
 let STAYS=[]; // the last few pauses
