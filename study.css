@@ -114,3 +114,7 @@
 #studyHall .rec .shut.zh>b{font-size:13px;flex:1}#studyHall .rec .shut.zh>b span{display:block;font-size:16.5px;color:#2b2620;font-weight:500;line-height:1.45}#studyHall .rec .shut.zh i{flex:none;margin-left:10px}
 #studyHall .tight .sh-stk small{display:none}
 @media(prefers-reduced-motion:reduce){#studyHall .in,#studyHall .new,#studyHall .sh-ok,#studyHall .opt.yes{animation:none!important}}
+
+/* 3.12.2 help that comes and goes */
+#studyHall .sh-tag{color:#a35a00;font-size:15px}#studyHall .sh-stk li.hole{background:#fff;border:1.5px dashed #d98b2b}#studyHall .sh-stk li.hole>b{color:#a35a00}#studyHall .sh-dots .ag:not(.on):not(.cur){background:#f2d6a8}
+#studyHall .rec .shut.zh>b span.st{color:#1747b5;font-size:15.5px;margin-top:2px}#studyHall footer.thin .sh-hint{flex:2}

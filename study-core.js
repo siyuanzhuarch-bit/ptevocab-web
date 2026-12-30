@@ -136,7 +136,7 @@ function exercise(q,card,deck,rec){
  if(card.parts){
   if(lv===3&&(card.dim==='all'||card.dim==='full')||lv===2&&card.dim==='all')return {t:'say'};
   if(lv===3)return {t:'tiles',sets:Object.fromEntries(tested(card).map(g=>[g.n,tiles(g.en,deck,card)]))};
-  return {t:'bank',zh:true,banks:card.parts.map(p=>bank(card,deck,p,lv===1?2:3))};
+  return {t:'bank',zh:lv===1,banks:card.parts.map(p=>bank(card,deck,p,lv===1?2:3))};
  }
  if(card.dim==='recognise'&&card.section==='SST')return {t:'pick',ask:'听关键词，是哪一题？',hear:['snd','1sstc-'+id,card.cue],reveal:card.cue,opts:options(card.answer,[...near(card,deck).map(t=>deck.find(c=>c.topic===t).title)],4),right:card.answer};
  if(card.family===true&&card.layer===2)return {t:'pick',ask:card.prompt,opts:options(card.answer,shuffle(deck.filter(c=>c.family===true&&c.dim===card.dim).map(c=>c.answer)),4),right:card.answer};
@@ -224,11 +224,11 @@ function submit(state,q,grade,now,early,gradeFn){
  const formal=!early&&!q.hinted&&(!rec.fs||revised||rec.fs.due<=now);
  const e={at:now,grade,formal,kind:q.method||(q.dim==='go'?'go':q.ex?q.ex.t:q.layer===1?'choice':'self'),version:q.version},levelled=!!(q.dim==='go'||q.parts||q.layer===3&&q.section==='SST'||q.dim==='kw');
  if(levelled&&q.lv)e.lv=q.lv;
- if(q.parts)e.asked=tested(q).map(x=>x.n);else if(q.dim==='kw'&&q.ex)e.asked=q.ex.ix;else if(q.dim==='go'){e.asked=q.asked;e.sc=q.sc}
+ if(q.parts)e.asked=tested(q).map(x=>x.n);else if(q.dim==='kw'&&q.ex)e.asked=q.ex.ix;else if(q.dim==='go'){e.asked=q.asked;e.sc=q.sc;if(q.help&&q.help.length)e.help=q.help.slice();if(q.fast)e.fast=1}
  if(e.asked&&q.miss&&q.miss.length)e.miss=q.miss.slice();
  rec.events[q.op]=e;
  // done with support still showing (a word bank, Chinese, pieces): moves through the steps but earns less stability
- if(formal){rec.fs=gradeFn(revised?null:rec.fs,grade,now,levelled&&q.lv<(q.dim==='go'?4:3)?{easy:true}:undefined).card;rec.semantic=q.semantic;rec.formalOp=q.op;rec.weak=grade===1}
+ if(formal){rec.fs=gradeFn(revised?null:rec.fs,grade,now,levelled&&q.lv<(q.dim==='go'?5:3)?{easy:true}:undefined).card;rec.semantic=q.semantic;rec.formalOp=q.op;rec.weak=grade===1}
  else if(grade===1)rec.weak=true;
  rec.updated=now;return e;
 }

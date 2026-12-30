@@ -1,12 +1,16 @@
 /* 3.12.0 开刷: a question is a whole topic, answered by tapping whole sentences, no lesson needed first and no spelling.
-   3.12.1: five rounds instead of three levels, each a small step up from the last, with Chinese beside the English in all of them:
-     1 认识    two choices, the other one from a far subject; a wrong tap costs nothing
-     2 熟悉    three choices, the others from near subjects; still nothing about order
-     3 排顺序  SST: the first point is given, what comes next is picked from the topic's own points. WE: the examples join in
-     4 看中文说 no choices: the Chinese is there, say the English, open it and mark what was missed
-     5 脱稿说  as 4 without the Chinese, which can be asked for
-   A topic gets no further than round 3 on the day it is met. Records are the study hall's own (StudyCore.key), one card per topic
-   with the id "<topic>/go"; round and state are worked out from the events. No page in here, so it can be tested alone. */
+   Rounds (3.12.2), each with less help than the one before:
+     1 听着选    the right sentence is read out first; two choices, both languages. A wrong tap costs nothing
+     2 看着选    not read out first; two choices, both languages
+     3 排顺序    SST: the first point is given, what comes next is picked from the topic's own points. WE: the examples join in
+     4 只看英文  no Chinese; three choices, the topic's own other sentences among them
+     5 看中文说  no choices: the Chinese is there, say the English, open it and mark what was missed
+     6 脱稿说    no Chinese either
+   A topic gets no further than round 3 on the day it is met. On top of the round, help is kept per sentence (dips): one that was
+   missed gets the help of two rounds earlier, one that needed a hint that of one earlier, and loses it again with clean answers;
+   after a long gap everything gets one step more. Wrong choices are never read out: hearing them is learning them.
+   Records are the study hall's own (StudyCore.key), one card per topic with the id "<topic>/go"; round, help and state are all
+   worked out from the events, so two devices agree. No page in here, so it can be tested alone. */
 (function(root){
 'use strict';
 const C=typeof module!=='undefined'?require('./study-core.js'):root.StudyCore;
@@ -50,14 +54,18 @@ function arrow2(a,b){return a+' + '+b}
 
 /* ---------- level and state, from the answer events ---------- */
 const events=r=>Object.values(r&&r.events||{}).sort((a,b)=>a.at-b.at);
-// the round an answer was given in; 3.12.0 had three levels, of which the third was today's round 5
-const roundOf=e=>e.sc===2?e.lv||1:({1:1,2:2,3:5})[e.lv||1];
-const TOP=5,DAY1=3;
-// up one after a clean answer, down one after a miss; a slip keeps the round. start: 2 for a topic already learnt in a lesson
-function level(r,start,now){const l=events(r);let v=l.length?roundOf(l[0]):start||1;for(const e of l){const k=roundOf(e);v=e.grade>=3?Math.min(TOP,Math.max(v,k)+1):e.grade===1?Math.max(1,Math.min(v,k)-1):v}
+// the round an answer was given in, in today's numbers: 3.12.0 had three levels (no sc), 3.12.1 five rounds (sc 2)
+const roundOf=e=>e.sc===3?e.lv||1:e.sc===2?({1:1,2:2,3:3,4:5,5:6})[e.lv||1]:({1:1,2:2,3:6})[e.lv||1];
+const TOP=6,DAY1=3;
+// up one after a clean answer (two when every tap was quick), down one after a miss or after two slips running.
+// start: 2 for a topic already learnt in a lesson
+function level(r,start,now){const l=events(r);let v=l.length?roundOf(l[0]):start||1,slip=0;
+ for(const e of l){const k=roundOf(e);if(e.grade>=3){v=Math.min(TOP,Math.max(v,k)+(e.fast?2:1));slip=0}else if(e.grade===1||++slip>1&&k>1){v=Math.max(1,Math.min(v,k)-1);slip=0}}
  return now&&v>DAY1&&(!l.length||C.dayOf(l[0].at)===C.dayOf(now))?DAY1:v}
+// extra help per sentence: {key: rounds back}. T, S, P and the points or chains each have their own
+function dips(r){const o={};for(const e of events(r))for(const k of e.asked||[]){const v=(e.miss||[]).includes(k)?2:(e.help||[]).includes(k)?Math.max(1,o[k]||0):Math.max(0,(o[k]||0)-1);if(v)o[k]=v;else delete o[k]}return o}
 // '' never met · go under way · kn through rounds 1 and 2 · say said without choices · ok said with no help on two different days
-function state(r){const l=events(r),days=new Set();let said=false;for(const e of l){const k=roundOf(e);if(e.grade===1){days.clear();said=false}else if(e.grade>=3&&k>=4){said=true;if(k===5)days.add(C.dayOf(e.at))}}
+function state(r){const l=events(r),days=new Set();let said=false;for(const e of l){const k=roundOf(e);if(e.grade===1){days.clear();said=false}else if(e.grade>=3&&k>=5){said=true;if(k===6)days.add(C.dayOf(e.at))}}
  return !l.length?'':days.size>=2?'ok':said?'say':level(r)>=3?'kn':'go'}
 function counts(cards,rows,now){const o={n:cards.length,go:0,kn:0,say:0,ok:0,due:0,today:0},d=C.dayOf(now);
  for(const c of cards){const r=rows[c.id],s=state(r);if(s)o[s]++;if(r&&r.fs&&r.fs.due<=now)o.due++;if(r)for(const e of events(r))if(C.dayOf(e.at)===d)o.today++}
@@ -68,27 +76,40 @@ function near(card,cards){const v=c=>card.similar.includes(c.topic.slice(4))?0:c
  return C.shuffle(cards.filter(c=>c.section===card.section&&c.topic!==card.topic)).sort((a,b)=>v(a)-v(b))}
 // n choices: the right one, then others in the order given, no text twice
 function pickFrom(right,others,n){const seen=new Set([right[0].toLowerCase()]),o=[right];for(const x of others){if(o.length>=n)break;if(!x||seen.has(x[0].toLowerCase()))continue;seen.add(x[0].toLowerCase());o.push(x)}return C.shuffle(o)}
-function steps(card,lv,cards){
- if(lv>=4)return [];
- const nr=near(card,cards),far=nr.slice().reverse(),from=lv===1?far:nr,N=lv===1?2:3,L=card.lines,by=k=>L.find(l=>l.k===k),st=[];
+const ownLine=l=>[l.en,l.zh,'own'],farLine=(c,l)=>[l.en,l.zh,c.title]; // the third entry says where a wrong choice comes from
+/* a step: {k, t, right:[en,zh], opts:[[en,zh,from]], e: the round whose help it gets} */
+function steps(card,lv,cards,eff){
+ if(lv>=5)return [];
+ const nr=near(card,cards),far=nr.slice().reverse(),from=lv===1?far:nr,L=card.lines,by=k=>L.find(l=>l.k===k),st=[],E=k=>eff[k]||lv,N=k=>E(k)<=2?2:3;
+ const add=(k,t,right,others,x)=>st.push(Object.assign({k,t,e:E(k),right,opts:pickFrom(right,others,N(k))},x));
  if(card.section==='SST'){
   // heard first: the key words in round 1, one of its points after that
-  const h=L[Math.floor(Math.random()*L.length)],n=card.topic.slice(4),me=[card.titleEn,card.title],P=l=>[l.en,l.zh,['snd',l.hear,l.en]];
-  st.push({k:'T',t:'title',hear:lv===1?['snd','1sstc-'+n,card.titleEn]:['snd',h.hear,h.en],right:me,opts:pickFrom(me,from.map(c=>[c.titleEn,c.title]),N)});
-  if(lv===3)for(let i=1;i<L.length-1;i++)st.push({k:L[i].k,t:'next',right:P(L[i]),opts:C.shuffle(L.slice(i).map(P))});
-  else L.forEach((l,i)=>st.push({k:l.k,t:'line',right:P(l),opts:pickFrom(P(l),from.slice(0,8).map(c=>P(c.lines[Math.min(i,c.lines.length-1)])),N)}))}
+  const h=L[Math.floor(Math.random()*L.length)],n=card.topic.slice(4);
+  add('T','title',[card.titleEn,card.title],from.map(c=>[c.titleEn,c.title]),{hear:E('T')===1?['snd','1sstc-'+n,card.titleEn]:['snd',h.hear,h.en]});
+  const others=i=>from.slice(0,8).map(c=>farLine(c,c.lines[Math.min(i,c.lines.length-1)]));
+  if(lv===3)for(let i=1;i<L.length-1;i++)st.push({k:L[i].k,t:'next',e:E(L[i].k),right:ownLine(L[i]),opts:C.shuffle(L.slice(i).map(ownLine))});
+  else L.forEach((l,i)=>add(l.k,'line',ownLine(l),[...(lv===4?C.shuffle(L.slice(i+1)).slice(0,1).map(ownLine):[]),...others(i)]))}
  else{
-  const s=by('S');if(lv<3){st.push({k:'S',t:'stance',right:[s.en,s.zh],opts:pickFrom([s.en,s.zh],[card.opp],2)});st.push({k:'P',t:'pair',right:card.pair,opts:pickFrom(card.pair,from.map(c=>c.pair),N)})}
-  for(const n of ['1','2']){const l=by(n),o=by(n==='1'?'2':'1'),e=by('E'+n),e2=by('E'+(n==='1'?'2':'1')),r=[l.rest,l.restZh],line=(c,k)=>c.lines.find(y=>y.k===k);
-   st.push({k:n,t:'chain',right:r,opts:pickFrom(r,[...(lv===3?[[o.rest,o.restZh]]:[]),...from.map(c=>{const x=line(c,n);return [x.rest,x.restZh]})],N)});
-   if(lv===3)st.push({k:'E'+n,t:'example',right:[e.en,e.zh],opts:pickFrom([e.en,e.zh],[[e2.en,e2.zh],...nr.map(c=>{const x=line(c,'E'+n);return [x.en,x.zh]})],3)})}}
+  const s=by('S');if(lv<3){add('S','stance',[s.en,s.zh],[card.opp]);add('P','pair',card.pair,from.map(c=>c.pair))}
+  for(const n of ['1','2']){const l=by(n),m=n==='1'?'2':'1',o=by(m),e=by('E'+n),e2=by('E'+m),line=(c,k)=>c.lines.find(y=>y.k===k);
+   add(n,'chain',[l.rest,l.restZh],[...(lv>=3?[[o.rest,o.restZh,'own']]:[]),...from.map(c=>{const x=line(c,n);return [x.rest,x.restZh,c.title]})]);
+   if(lv>=3)add('E'+n,'example',[e.en,e.zh],[[e2.en,e2.zh,'own'],...nr.map(c=>{const x=line(c,'E'+n);return [x.en,x.zh,c.title]})])}}
  return st}
-function issue(card,rows,cards,known,now){const r=rows[card.id],lv=level(r,known?2:1,now||Date.now());
- return {id:card.id,topic:card.topic,section:card.section,dim:'go',version:card.version,semantic:card.semantic,op:crypto.randomUUID(),lv,sc:2,first:!events(r).length,steps:steps(card,lv,cards),weak:C.weakSlots(r)}}
+// a sentence missed in this question is asked once more at its end, with the help of the round before and other wrong choices
+function again(card,s,cards){const old=new Set(s.opts.map(o=>o[0])),i=card.lines.findIndex(l=>l.k===s.k),nr=near(card,cards),of=c=>{const l=s.t==='line'||s.t==='next'?c.lines[Math.min(i,c.lines.length-1)]:c.lines.find(l=>l.k===s.k);return !l?null:s.t==='chain'?[l.rest,l.restZh,c.title]:farLine(c,l)};
+ return {k:s.k,t:s.t==='next'?'line':s.t,e:Math.max(2,Math.min(3,s.e-1)),right:s.right,again:true,opts:pickFrom(s.right,s.t==='stance'?[card.opp]:nr.map(c=>s.t==='pair'?c.pair:of(c)).filter(o=>o&&!old.has(o[0])),2)}}
+// opts: known (learnt in a lesson), now, faded (likely forgotten since the last time), shift (设置: more or less help)
+function issue(card,rows,cards,o){const r=rows[card.id],lv=level(r,o.known?2:1,o.now||Date.now()),d=dips(r),eff={};
+ for(const k of ['T','S','P',...card.lines.map(l=>l.k)])eff[k]=Math.max(1,Math.min(TOP,lv-(d[k]||0)-(o.faded?1:0)+(o.shift||0)));
+ return {id:card.id,topic:card.topic,section:card.section,dim:'go',version:card.version,semantic:card.semantic,op:crypto.randomUUID(),lv,sc:3,dip:d,faded:!!o.faded,first:!events(r).length,eff,steps:steps(card,lv,cards,eff),weak:C.weakSlots(r)}}
 // what is asked in a question, for the record
-const asked=(card,q)=>q.lv>=4?card.lines.map(l=>l.k):q.steps.map(s=>s.k);
-// round 1: a wrong guess is no failure. After that a slip (up to a third of what was asked) is 2, more is 1
-const gradeOf=(q,missed)=>!missed?3:q.first||q.lv===1||missed<=Math.max(1,Math.floor((q.asked||[]).length/3))?2:1;
+const asked=(card,q)=>q.lv>=5?card.lines.map(l=>l.k):q.steps.map(s=>s.k);
+// round 1: a wrong guess is no failure. After that a slip (up to a third of what was asked) or a hint is 2, more is 1
+const gradeOf=(q,missed,helped)=>!missed?(helped?2:3):q.first||q.lv===1||missed<=Math.max(1,Math.floor((q.asked||[]).length/3))?2:1;
+/* time: r = time taken / what reading the choices should take. Quick: under 1. Stuck: well over the user's own usual r, so a slow
+   reader is not hurried and a fast one is not left waiting. */
+const budget=s=>1500+20*s.opts.reduce((n,o)=>n+o[0].length,0);
+const stuckAfter=(s,tp)=>{const l=(tp||[]).slice().sort((a,b)=>a-b),m=l.length>=8?l[l.length>>1]:1;return Math.round(budget(s)*Math.min(5,Math.max(2,2.6*m)))};
 
 /* ---------- what comes next ---------- 
    s = {n: questions so far, back: [{id, at}], last: [ids]}. A topic comes back after a few others until it has
@@ -107,7 +128,7 @@ function next(cards,rows,s,now,fresh){
  return rest[0]||cards.find(c=>ok(c.id))||cards[0]}
 function after(s,q,grade){ // s is changed: the place where this topic comes back in this sitting
  s.n=(s.n||0)+1;s.last=[...(s.last||[]),q.id].slice(-3);s.back=(s.back||[]).filter(b=>b.id!==q.id);
- const gap=grade===1?3:grade===2?4:q.lv===1?5:q.lv===2?7:0;if(gap)s.back.push({id:q.id,at:s.n+gap});return s}
-const api={TOP,DAY1,roundOf,makeCards,level,state,counts,steps,issue,asked,gradeOf,next,after,OPP,HOLD};
+ const gap=grade===1?3:grade===2?4:q.lv===1?5:q.lv===2?7:q.lv===4?8:0;if(gap)s.back.push({id:q.id,at:s.n+gap});return s}
+const api={TOP,DAY1,roundOf,dips,again,budget,stuckAfter,makeCards,level,state,counts,steps,issue,asked,gradeOf,next,after,OPP,HOLD};
 if(typeof module!=='undefined')module.exports=api;else root.StudyGo=api;
 })(typeof window!=='undefined'?window:globalThis);

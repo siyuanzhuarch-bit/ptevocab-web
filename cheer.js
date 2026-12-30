@@ -10,7 +10,7 @@ function file(n){if(!on())return;try{const a=files[n]||(files[n]=new Audio('game
 const SCALE=[523,587,659,784,880,1047,1175,1319],log=[],did=k=>{log.push(k);if(log.length>60)log.shift()};
 const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 const css=document.createElement('style');css.textContent=`
-.ch-pop{position:fixed;left:50%;top:44%;z-index:10060;transform:translateX(-50%);pointer-events:none;background:#1f6a37;color:#fff;border-radius:999px;padding:10px 20px;font:700 18px "Noto Sans SC",sans-serif;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 20px #1f6a3744;animation:chPop 1.5s ease-out forwards}
+.ch-pop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:10060;transform:translateX(-50%);pointer-events:none;background:#1f6a37;color:#fff;border-radius:999px;padding:10px 20px;font:700 18px "Noto Sans SC",sans-serif;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 20px #1f6a3744;animation:chPop 1.5s ease-out forwards}
 .ch-pop.big{background:#c9771c;box-shadow:0 6px 24px #c9771c55;font-size:20px;animation-duration:2s}
 .ch-dot{position:fixed;width:8px;height:8px;border-radius:4px;z-index:10055;pointer-events:none;animation:chDot .75s ease-out forwards}
 @keyframes chPop{0%{opacity:0;transform:translate(-50%,14px) scale(.8)}14%{opacity:1;transform:translate(-50%,0) scale(1.06)}22%{transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
