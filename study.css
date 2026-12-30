@@ -6,7 +6,7 @@
 #studyHall button,#studyHall select{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid #ddd0bf;background:#fff;color:#2b2620;font:inherit;margin:0;touch-action:manipulation}
 #studyHall button:focus-visible,#studyHall [role=button]:focus-visible{outline:3px solid #d98b2b;outline-offset:2px}
 #studyHall button.pri{background:#1f5266;border-color:#1f5266;color:#fff;font-weight:700}#studyHall button.bad{color:#b3261e;border-color:#e3b5af}#studyHall button.q{border-color:transparent;background:#f3eadd;font-size:15px}#studyHall button.sm{min-height:36px;padding:4px 12px;font-size:15px;margin-left:10px}
-#studyHall main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 14px;display:block}#studyHall main.pad{padding:6px 16px 20px}#studyHall .pad>button{display:block;width:100%;margin-top:10px}
+#studyHall main{flex:1;min-height:0;overflow:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;padding:0 14px;display:block}#studyHall main.pad{padding:6px 16px 20px}#studyHall .pad>button{display:block;width:100%;margin-top:10px}
 #studyHall footer{flex:none;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #eadfcf;background:#fffaf3}
 #studyHall footer button{min-height:52px;flex:0 1 auto}#studyHall footer .pri{flex:1 1 0}#studyHall footer.thin{border:0}#studyHall footer.thin button{flex:1;min-height:44px;border-color:transparent;background:#f3eadd;color:#574c3e;font-size:15px}#studyHall footer .sh-ar{width:52px;font-size:22px;padding:0}
 #studyHall [role=status]{position:absolute;left:14px;right:14px;bottom:88px;background:#2b2620;color:#fff;border-radius:12px;padding:10px 14px;font-size:15px}#studyHall [role=status]:empty{display:none}

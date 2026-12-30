@@ -184,6 +184,26 @@ const mark=i=>screen&&screen.querySelectorAll('[data-pt]').forEach(e=>e.classLis
 function hearPoint(id,i){if(id.startsWith('sst:')){const f=sstOf(id).facts[i];return PTE.sayKey('snd','1sstf-'+id.slice(4)+'-'+f.id.toLowerCase(),f.en)}
  const l=linesOf(id)[i+1];return PTE.sayKey('snd',l[0],l[1])}
 
+/* 3.11.7: pages turn with a finger, as in 闯关. Left: the next question (one not answered yet is put off, nothing recorded), the
+   next lesson step, the next topic. Right: back. Questions answered in this round can be looked at again; `past` keeps them
+   with their marks for as long as the round is open, and pi is the one on screen (-1: the current question). */
+let past=[],pi=-1,live=null,slideIn=0;
+const curQ=()=>pi>=0?past[pi].q:session().q;
+function look(i){hush();if(pi<0&&i>=0)live=run;pi=i;run=i>=0?past[i].run:live;page='card';render()}
+function forget(){past=[];pi=-1;live=null}
+const nowAt=()=>{if(pi>=0)return pi;const q=session().q,i=q?past.findIndex(v=>v.q.op===q.op):-1;return i<0?past.length:i};
+function ahead(){if(pi<0){const q=session().q;if(q&&!q.receipt)putOff();else next();return}
+ const q=session().q,n=past[pi+1];if(n&&!(q&&n.q.op===q.op))look(pi+1);else if(q)look(-1);else{pi=-1;run=null;page='done';render()}}
+function putOff(){let same=false;hush();write(x=>{const q=x.q,n=x.n,p=page,o=Object.assign({},x.opts);x.n--;advance(x);if(!x.q||x.q.id===q.id){x.q=q;x.n=n;x.opts=o;page=p;same=true}});
+ setTimeout(()=>report(same?'只剩这一道了':'先跳过，这道之后还会出'),60)}
+function turn(d){ // d: 1 next, -1 back. Returns what to do, or a line saying why nothing happens
+ if(page==='card'||page==='done'){if(d>0)return page==='card'?ahead:'';const i=nowAt()-1;return i>=0?()=>look(i):page==='card'?'这一轮的第一道':''}
+ if(page==='lesson'&&L){if(d>0)return L.i<L.st.length-1?forward:'这课学完了，点下面开始练';return L.i?()=>{hush();L.i--;enter()}:'已经是第一步'}
+ if(page.startsWith('topic:')){const b=[...screen.querySelectorAll('.sh-ar')].find(b=>b.textContent===(d>0?'›':'‹'));return b?()=>b.click():d>0?'已经是最后一题':'已经是第一题'}
+ return ''}
+function swiped(dx,ok){const m=$('main');if(!m)return;const f=ok&&!busy?turn(dx<0?1:-1):'';if(typeof f!=='function'){PTE.springBack([m]);if(f)report(f);return}
+ const d=dx<0?-1:1;m.classList.add('swipe-anim');m.style.transform='translateX('+d*100+'%)';m.style.opacity='0';const at=page;
+ setTimeout(()=>{if(!screen||page!==at)return;slideIn=-d;f();setTimeout(()=>{slideIn=0;const n=screen&&$('main');if(n===m)PTE.springBack([m])},400)},170)}
 const gaps=k=>k.blank||k.w.split('').map((_,i)=>i); // a question dealt before 3.11.6 has the whole word to spell
 function begin(q){const e=q.ex,tested=q.parts?C.tested(q):[];
  run={op:q.op,wrong:0,miss:new Set(),used:[],at:0,done:false,shake:-1,right:null,start:true};
@@ -217,18 +237,19 @@ function donePage(x){const r=x.round||{n:0,ok:0,miss:[]};return head('这一轮�
 function essayPage(){const v=session().essayDraft||'';return head('自由作文')+'<main class="pad"><textarea id="shEssay" data-essay>'+esc(v)+'</textarea><small data-count>'+C.words(v)+' 词（200–300）</small><p class="sh-note">只统计词数，不评分。</p></main>'}
 
 function render(){
- if(!screen||!deck)return;const x=session();
+ if(!screen||!deck)return;const x=session();if(page==='card'&&pi>=0)x.q=past[pi].q;
  if(page==='card'&&!x.q||page==='lesson'&&!L)page='home';
  screen.className=page==='home'?'home':'';
  screen.innerHTML='<div class="sh-in">'+(page==='card'?card(x):page==='lesson'?lessonPage():page.startsWith('topic:')?topicPage(page.slice(6)):page==='set'?settings(x):page==='essay'?essayPage():page==='done'?donePage(x):board(x))+'<div role="status" aria-live="polite"></div></div>';
  const m=$('main');if(page==='home')m.scrollTop=tableTop;
+ if(slideIn){m.style.transform='translateX('+slideIn*35+'%)';m.style.opacity='0';void m.offsetWidth;m.classList.add('swipe-anim');m.style.transform='';m.style.opacity='';slideIn=0}
 }
 function advance(x){
  const o=x.opts,rows=records().cards;x.learn='';
  if(x.n>=(x.max||o.limit)){x.q=null;o.topic='';page='done';return}
  let c=deal(x);if(!c&&o.topic&&!o.early&&!x.max){o.early=true;c=deal(x)}
  if(!c){const n=x.n,w=o.wrong;x.q=null;o.topic='';o.wrong=false;page=n?'done':'home';if(!n)setTimeout(()=>report(w?'没有薄弱的了。':'现在没有到点的，刚学的过几分钟会再来。'),60);return}
- x.q=C.issue(c,deck,rows[c.id]);x.n++;x.recent=[...x.recent,c.id].slice(-3);page='card';
+ pi=-1;x.q=C.issue(c,deck,rows[c.id]);x.n++;x.recent=[...x.recent,c.id].slice(-3);page='card';
 }
 const wait=ms=>ms<90*60000?Math.max(1,Math.round(ms/60000))+' 分钟后':ms<20*3600000?Math.round(ms/3600000)+' 小时后':Math.max(1,Math.round(ms/86400000))+' 天后';
 function settle(g){
@@ -240,6 +261,7 @@ function settle(g){
   if(q.receipt.formal&&r.fs)when=wait(r.fs.due-Date.now())+'再见';run.when=when;
   x.round=x.round||{n:0,ok:0,miss:[]};x.round.n++;if(g===3)x.round.ok++;else x.round.miss.push(q.id)});
  const q=session().q,op=run.op;if(!q)return;const e=q.ex;
+ past.push({q,run});if(past.length>40)past.shift();
  if(e.t==='build')say(e.hear);
  // right answers move on by themselves; a miss waits, so the answer can be read
  const nx=nextOf();if(g!==3||e.t==='say'||nx===-1)return;const pt=nx!=='auto'?{ms:nx,fixed:1}:QUIZ.paceFor({auto:1,...pre,w:q.id,type:'h-'+e.t,text:[e.right,e.reveal,e.want&&e.want.join(' '),q.parts&&q.parts.map(p=>p.segs.map(y=>typeof y==='string'?y:y.en).join('')).join(' ')].filter(Boolean).join(' ')}),ms=pt.ms;run.pt=pt.fixed?null:{w:q.id,type:'h-'+e.t,top:pt.top,ms,capped:pt.capped,at:Date.now()};if(ms>=0){clearTimeout(timer);timer=setTimeout(()=>{if(run&&run.op===op&&run.done&&page==='card')next(true)},Math.max(450,ms))}
@@ -267,7 +289,7 @@ function phrases(id){if(PHR[id])return PHR[id];const o=[];for(const c of deck)if
  return PHR[id]=o}
 // a word may be looked up in any English sentence; an answer choice only once the question is answered
 function wordHost(t){if(t.closest('.hid,.ear,[data-action^="blank:"],.sh-spell,.sh-tiles,header,footer,textarea'))return null;const o=t.closest('.opt');if(o)return o.matches('.yes,.not,.dim')?o:null;return t.closest('[lang="en"]')}
-function topicAt(t){if(page==='lesson'&&L)return L.id;if(page.startsWith('topic:'))return page.slice(6);if(page==='card')return (session().q||{}).topic||'';const a=t.closest('article'),h=a&&a.querySelector('[data-action^="topic:"]');return h?h.dataset.action.slice(6):''}
+function topicAt(t){if(page==='lesson'&&L)return L.id;if(page.startsWith('topic:'))return page.slice(6);if(page==='card')return (curQ()||{}).topic||'';const a=t.closest('article'),h=a&&a.querySelector('[data-action^="topic:"]');return h?h.dataset.action.slice(6):''}
 function click(ev){
  // looking a word up stops the reading and the automatic step to the next screen
  WORDTAP.close();const hit=WORDTAP.at(ev,wordHost(ev.target));if(hit){hush();const t=topicAt(ev.target);WORDTAP.show(hit,t?phrases(t):[]);return}
@@ -285,18 +307,19 @@ function click(ev){
  if(a==='show'){b.classList.toggle('hid');return}
  if(a.startsWith('jump:')){const t=$('#shg'+a.slice(5));if(t)$('main').scrollTop=t.offsetTop-$('main').offsetTop;return}
  if(a.startsWith('tap:')){if(page==='lesson'){choose(Number(a.slice(4)));return}tap(Number(a.slice(4)));return}
- if(a==='next'){hush();next();return}
+ if(a==='next'){hush();if(pi>=0)ahead();else next();return}
+ if(pi>=0&&page==='card'&&/^(tap:|blank:|g[123]$|flip|cover|giveup)/.test(a))return; // an answered question is only looked at
  if(a==='nx'){const i=NEXT.findIndex(n=>n[0]===nextOf());setNext(NEXT[(i+1)%NEXT.length][0]);const y=$('main').scrollTop;render();$('main').scrollTop=y;report(nextOf()===-1?'答对后停住，自己点下一题':nextOf()==='auto'?'答对后按你的熟练程度停一会儿，再自动下一题':'答对后停 '+nextName()+'，再自动下一题');return}
  if(a==='pace'){QUIZ.paceSheet(()=>{if(page==='set')render()});return}
- if(a==='menu'){hush();page=page.startsWith('topic:')&&backTo?backTo:'home';backTo='';render();return}
- if(a==='peek'){if(run&&!run.done)run.peeked=true;hush();backTo='card';page='topic:'+session().q.topic;render();return}
+ if(a==='menu'){hush();if(page==='card'&&pi>=0){pi=-1;run=live}page=page.startsWith('topic:')&&backTo?backTo:'home';backTo='';render();return}
+ if(a==='peek'){if(run&&!run.done)run.peeked=true;hush();backTo='card';page='topic:'+curQ().topic;render();return}
  if(a==='resume'){page='card';render();return}
  if(a==='set'||a==='essay'){page=a;render();return}
  if(a.startsWith('topic:')){hush();if(page==='home')tableTop=$('main').scrollTop;page=a;render();return}
  if(a.startsWith('hearpt:')){const i=Number(a.slice(7)),id=page.slice(6);mark(i);hearPoint(id,i).then(()=>mark(-1));return}
  if(a.startsWith('hear:')){sayTopic(a.slice(5));return}
  if(a==='legacy'){close();QUIZ.open('book:m-essay-38');return}
- if(a==='listen'){const q=session().q;if(q){if(q.ex.hear)say(q.ex.hear);else sayTopic(q.topic)}return}
+ if(a==='listen'){const q=curQ();if(q){if(q.ex.hear)say(q.ex.hear);else sayTopic(q.topic)}return}
  // hearing the sentence gives it away: allowed, and counted as done with help
  if(a==='hearhint'){if(run&&!run.done)run.peeked=true;say(session().q.ex.hear);return}
  if(a==='giveup'){const q=session().q;if(q.parts)for(const s of run.slots.slice(run.at))run.miss.add(s.g.n);else if(q.ex.t==='spell')for(const i of q.ex.ix.slice(run.k))run.miss.add(i);settle(1);return}
@@ -306,7 +329,7 @@ function click(ev){
  if(/^g[123]$/.test(a)){let g=Number(a[1]);if(g===1&&!run.miss.size)for(const s of C.tested(session().q))run.miss.add(s.n);settle(g===2?C.mark(run.miss.size,run.size||C.tested(session().q).length):g);return}
  if(a.startsWith('view:')){ls().set(C.cfgKey,Object.assign({},ls().get(C.cfgKey,{}),{view:a.slice(5)}));tableTop=0;render();return}
  write(x=>{
-  const go=(o,max)=>{x.max=max||0;Object.assign(x.opts,{wrong:false,early:false,extra:0},o);x.n=0;x.recent=[];x.round=null;x.learn='';x.q=null;run=null;advance(x)};
+  const go=(o,max)=>{x.max=max||0;Object.assign(x.opts,{wrong:false,early:false,extra:0},o);x.n=0;x.recent=[];x.round=null;x.learn='';x.q=null;run=null;forget();advance(x)};
   if(a==='WE'||a==='SST'){if(x.opts.section!==a){x.opts=Object.assign(defaults(),{section:a,tier:a==='WE'?'':'extreme',limit:x.opts.limit});x.q=null;x.learn='';x.les=null;x.skip=0;x.recent=[];tableTop=0}return}
   if(a==='start'){go({topic:''});return}
   if(a==='wrong'||a==='early'){go({topic:'',[a]:true});return}
@@ -325,8 +348,9 @@ function sayTopic(topic){const ks=PTE.topicKeys?PTE.topicKeys(topic):[],c=deck.f
 function speakAgain(){speakStep()}
 async function open(){
  if(screen)return;screen=document.createElement('section');screen.id='studyHall';screen.setAttribute('aria-label','专项背诵');document.body.appendChild(screen);document.body.classList.add('sh-open');WORDTAP.load();if(!clocked){clocked=true;PACE.THINK.add(thinking)}
- screen.innerHTML='<div class="sh-in"><p class="pad">正在读取资料…</p></div>';page='home';run=null;
+ screen.innerHTML='<div class="sh-in"><p class="pad">正在读取资料…</p></div>';page='home';run=null;forget();
  screen.addEventListener('click',click);
+ PTE.hSwipe(screen,{ok:e=>!e.target.closest('textarea,select')&&(page==='card'||page==='done'||page==='lesson'||page.startsWith('topic:')),move:dx=>{clearTimeout(timer);const m=$('main');if(m)PTE.dragTo([m],dx)},end:swiped});
  // touching the page holds the automatic step, as in 闯关; a tap on a tile ends one wait
  screen.addEventListener('pointerdown',e=>{if(page!=='card'&&page!=='lesson')return;clearTimeout(timer);if(e.target.closest('[data-action^="tap:"]'))PACE.THINK.tap()},true);
  screen.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
