@@ -136,7 +136,7 @@ function exercise(q,card,deck,rec){
  if(card.family===true&&card.layer===2)return {t:'pick',ask:card.prompt,opts:options(card.answer,shuffle(deck.filter(c=>c.family===true&&c.dim===card.dim).map(c=>c.answer)),4),right:card.answer};
  if(card.layer===1)return {t:'pick',ask:card.prompt,opts:options(card.answer,shuffle(deck.filter(c=>c.section===card.section&&c.layer===1).map(c=>c.answer)),4),right:card.answer};
  if(card.dim==='zh'){const own=deck.filter(c=>c.topic===card.topic&&c.layer===3).map(c=>c.zh),o=near(card,deck).slice(0,3).map(t=>shuffle(deck.filter(c=>c.topic===t&&c.layer===3))[0].zh);
-  return {t:'belong',ask:'哪几条是这道题讲的？',need:own.length,items:shuffle([...own.map(s=>[s,1]),...uniq(o).filter(s=>!own.includes(s)).map(s=>[s,0])])}}
+  return {t:'belong',ask:'哪几条是这道题讲的？',need:own.length,items:shuffle([...own.map((s,i)=>[s,1,i]),...uniq(o).filter(s=>!own.includes(s)).map(s=>[s,0])])}}
  if(card.layer===3){const key='1sstf-'+id+'-'+card.dim.slice(2).toLowerCase(),hear=['snd',key,card.answer],o=near(card,deck).flatMap(t=>shuffle(deck.filter(c=>c.topic===t&&c.layer===3)).slice(0,1));
   if(lv===1)return {t:'pick',ask:'听这一句，选意思',hear,reveal:card.answer,opts:options(card.zh,[...shuffle(deck.filter(same('en'))).slice(0,1),...o].map(c=>c.zh),4),right:card.zh};
   let t;const keys=(deck.find(c=>c.id===card.topic+'/kw')||{words:[]}).words.map(k=>k.en),p3=pieces(card.answer,keys),ws=card.answer.replace(/[.]$/,'').split(/\s+/);
@@ -182,6 +182,7 @@ function schedule(deck,records,opts,session,now){
  }
  const score=c=>{
   const r=records[c.id];
+  if(opts.skip&&opts.skip.has(c.id))return 99; // 一口气练: this one is finished for the run
   if(opts.early&&!(r&&r.fs))return 99;
   if(opts.wrong&&!(r&&r.weak))return 99;
   if(r&&r.fs&&(r.fs.due<=now||r.semantic&&r.semantic!==c.semantic))return 0;

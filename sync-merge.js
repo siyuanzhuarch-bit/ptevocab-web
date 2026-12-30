@@ -88,9 +88,11 @@
   // 3.6.0 study time: seconds per minute of each study day; a minute counted on two devices counts once (the larger)
   function mergeTime(L,R){if(!L)return clone(R);if(!R)return clone(L);const out={v:1,days:{},tot:Object.assign({},R.tot||{},L.tot||{})};
     for(const d in (L.tot||{}))if(R.tot&&R.tot[d]!=null)out.tot[d]=Math.max(L.tot[d],R.tot[d]);
+    if(L.toth||R.toth){out.toth=Object.assign({},R.toth||{},L.toth||{});for(const d in (L.toth||{}))if(R.toth&&R.toth[d]!=null)out.toth[d]=Math.max(L.toth[d],R.toth[d])}
     const ds=new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})]);
     for(const d of ds){const a=(L.days||{})[d]||{},b=(R.days||{})[d]||{},m=Object.assign({},b.m||{});for(const i in (a.m||{}))m[i]=Math.max(m[i]||0,a.m[i]);
-      out.days[d]={m,base:Math.max(a.base||0,b.base||0)};const z=[a.z,b.z].filter(Boolean).sort((p,q)=>q.at-p.at)[0];if(z)out.days[d].z=z} // z: the day's clock was reset by hand, the later one counts
+      out.days[d]={m,base:Math.max(a.base||0,b.base||0)};if(a.h||b.h){const h=Object.assign({},b.h||{});for(const i in (a.h||{}))h[i]=Math.max(h[i]||0,a.h[i]);out.days[d].h=h} // 3.11.9: the part in 研习阁
+      const z=[a.z,b.z].filter(Boolean).sort((p,q)=>q.at-p.at)[0];if(z)out.days[d].z=z} // z: the day's clock was reset by hand, the later one counts
     return out}
   function mergeData(L,R,base){L=L||{};R=R||{};const lm=L['sync-mt']||{},rm=R['sync-mt']||{},out={},mt={};
     const keys=new Set([...Object.keys(L),...Object.keys(R)]);keys.delete('sync-mt');

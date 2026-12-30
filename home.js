@@ -64,6 +64,7 @@ const CSS=`
 .hm-foot{text-align:center;color:var(--sub);font-size:11.5px;margin:18px 0 6px}
 .hb.hm-btn{padding:0 10px}
 .hm-help{border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25);color:#fff;border-radius:16px;height:32px;padding:0 12px;font:700 13px "Noto Sans SC",sans-serif}
+.hm-tt{margin:12px 2px 0;font:700 14px "Noto Sans SC",sans-serif;color:var(--sub)}.hm-tb{border-radius:14px;background:var(--card);padding:2px 12px}.hm-tr{display:flex;justify-content:space-between;gap:12px;margin:0;padding:9px 0;font:500 15px "Noto Sans SC",sans-serif}.hm-tr+.hm-tr{border-top:1px solid var(--line)}.hm-tr b{text-align:right}
 .hm-greet b{color:#ffe38a}.hm-clk{border:0;background:rgba(0,0,0,.28);color:inherit;font:inherit;border-radius:12px;padding:3px 10px;text-shadow:inherit}
 .hm-step{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:18px;background:var(--card);color:var(--ink);padding:12px;margin-bottom:8px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
 .hm-step.hot{box-shadow:0 0 0 2px #e0a21b,0 4px 12px rgba(224,162,27,.25)}
@@ -89,31 +90,49 @@ function greet(){const h=new Date().getHours();return h<5?'夜深了':h<11?'早�
    - a battle is on screen.
    Nothing counts while the app is in the background or the screen is off. A study day ends at 4 am, like the goal.
    Time is kept as seconds per minute of the day (pte-study-time) and saved once a minute; it syncs, and a minute
-   counted on two devices at once counts once, so the total is phone + web without double counting. */
-const IDLE=120000,IDLE_STUDY=300000,HOUR=3600000;let lastAct=Date.now(),tickAt=Date.now(),PEND={},flushAt=Date.now();
+   counted on two devices at once counts once, so the total is phone + web without double counting.
+   3.11.9: the part spent in 研习阁 (the page itself, or 随身听 reading its sentences) is kept beside it, day.h and toth, in the
+   same form. The day's total is as before; 单词 is what is left. Days before this version were not split. */
+const IDLE=120000,IDLE_STUDY=300000,HOUR=3600000;let lastAct=Date.now(),tickAt=Date.now(),PEND={},PENDH={},flushAt=Date.now();
 const dayOf=t=>{const d=new Date(t-4*HOUR);return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),start:new Date(d.getFullYear(),d.getMonth(),d.getDate(),4).getTime()}};
 const timeGet=()=>A.LS.get('pte-study-time',null)||{v:1,days:{},tot:{}};
 // today's total: saved minutes (all devices, already merged) + what this device has not saved yet
-function studyMs(){const D=dayOf(Date.now()),v=timeGet(),d=v.days[D.k]||{},m=Object.assign({},d.m||{}),p=PEND[D.k]||{};
-  for(const i in p)m[i]=Math.min(60000,(m[i]||0)+p[i]);const z=d.z&&d.z.i>=0?d.z:null;let ms=z?0:d.base||0;
-  for(const i in m)if(!z||+i>z.i)ms+=m[i];else if(+i===z.i)ms+=Math.max(0,m[i]-z.p);return ms}
+const minutes=(m,p)=>{const o=Object.assign({},m||{});for(const i in p||{})o[i]=Math.min(60000,(o[i]||0)+p[i]);return o};
+const sumOf=m=>{let t=0;for(const i in m||{})t+=m[i];return t};
+function dayMs(hall){const D=dayOf(Date.now()),d=timeGet().days[D.k]||{},m=minutes(hall?d.h:d.m,(hall?PENDH:PEND)[D.k]),z=d.z&&d.z.i>=0?d.z:null;let ms=z||hall?0:d.base||0;
+  for(const i in m)if(!z||+i>z.i)ms+=m[i];else if(+i===z.i)ms+=Math.max(0,m[i]-(hall?z.ph||0:z.p));return ms}
+const studyMs=()=>dayMs(false),hallMs=()=>Math.min(dayMs(true),studyMs()),wordMs=()=>Math.max(0,studyMs()-hallMs());
+// since the first day on record, cleared clocks included. A day kept as minutes here may already be a total from the other
+// device, so each day counts once, at its larger figure. Before 3.6.0 only the hand-started timer left a record (pte-tlog).
+function allTime(){const v=timeGet(),T={},H={},put=(o,k,x)=>{if(x>0)o[k]=Math.max(o[k]||0,x)};
+  for(const k in v.tot||{})put(T,k,v.tot[k]);for(const k in v.toth||{})put(H,k,v.toth[k]);
+  const ks=new Set([...Object.keys(v.days),...Object.keys(PEND)]);for(const k of ks){const d=v.days[k]||{};put(T,k,(d.base||0)+sumOf(minutes(d.m,PEND[k])));put(H,k,sumOf(minutes(d.h,PENDH[k])))}
+  const at=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()},first=Math.min(...Object.keys(T).map(at),Infinity),old=A.LS.get('pte-tlog',{})||{};
+  for(const k in old)if(at(k)<first)put(T,k.split('-').map(Number).join('-'),old[k]);
+  const days=Object.keys(T).sort((a,b)=>at(a)-at(b)),hd=Object.keys(H).sort((a,b)=>at(a)-at(b));return{ms:sumOf(T),hall:sumOf(H),days:days.length,since:days[0]||'',hallSince:hd[0]||''}}
 // 3.11.0 reset by hand: minutes up to now no longer count today (they are kept, so it can be undone); z = {i: minute, p: ms of
 // that minute already counted, at}. It syncs: the later reset or undo wins
 const zNow=()=>(timeGet().days[dayOf(Date.now()).k]||{}).z;
 function resetClock(undo){studyTick();flushTime();const now=Date.now(),D=dayOf(now),i=Math.floor((now-D.start)/60000);
-  CilingStore.atomic(()=>{const v=timeGet(),d=v.days[D.k]||(v.days[D.k]={m:{},base:0});d.z=undo?{i:-1,p:0,at:now}:{i,p:d.m[i]||0,at:now};A.LS.set('pte-study-time',v)});drawClock(studyMs())}
-function clockSheet(){const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=9100;
-  const draw=()=>{const z=zNow(),on=z&&z.i>=0,h=new Date().getHours();m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">⏱ 学习时间<button data-x>✕</button></div>
-    <p style="font:900 34px Inter,'Noto Sans SC',sans-serif;margin:8px 0" data-studyclock>${fmtMin(studyMs())}</p>
-    <p class="note2">每天凌晨 4 点自动清零。${h<4?'现在还没到 4 点，算前一天的学习时间。':'4 点以前学的算前一天。'}手动清零只影响这个计时，学习记录和今日目标都不变。</p>
+  CilingStore.atomic(()=>{const v=timeGet(),d=v.days[D.k]||(v.days[D.k]={m:{},base:0});d.z=undo?{i:-1,p:0,at:now}:{i,p:d.m[i]||0,ph:(d.h||{})[i]||0,at:now};A.LS.set('pte-study-time',v)});drawClock()}
+function clockSheet(){const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=20000; // above 研习阁, which opens it too
+  const row=(a,b,k)=>`<p class="hm-tr"><span>${a}</span><b${k?` data-studyclock="${k}"`:''}>${b}</b></p>`,dt=k=>k.split('-').map(Number).join('.');
+  const draw=()=>{const z=zNow(),q=allTime(),on=z&&z.i>=0,h=new Date().getHours();m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">⏱ 学习时间<button data-x>✕</button></div>
+    <h4 class="hm-tt">今天</h4><p style="font:900 34px Inter,'Noto Sans SC',sans-serif;margin:2px 0 8px" data-studyclock>${fmtMin(studyMs())}</p>
+    <div class="hm-tb">${row('单词',fmtMin(wordMs()),'w')}${row('研习阁',fmtMin(hallMs()),'h')}</div>
+    <h4 class="hm-tt">到现在一共</h4><p style="font:900 28px Inter,'Noto Sans SC',sans-serif;margin:2px 0 8px">${fmtMin(q.ms)}</p>
+    <div class="hm-tb">${q.since?row('有记录的日子',`${q.days} 天，从 ${dt(q.since)} 起`):''}${q.days?row('平均每天',fmtMin(q.ms/q.days)):''}${row('其中研习阁',fmtMin(q.hall)+(q.hallSince&&q.hallSince!==q.since?`，从 ${dt(q.hallSince)} 起单独记`:''))}</div>
+    <p class="note2">每天凌晨 4 点自动清零。${h<4?'现在还没到 4 点，算前一天的学习时间。':'4 点以前学的算前一天。'}手动清零只影响“今天”，“到现在一共”、学习记录和今日目标都不变。</p>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="ib pri" data-z>现在清零</button>${on?'<button class="ib" data-u>撤销清零</button>':''}</div></div>`};
   draw();m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}if(e.target.closest('[data-z]')){resetClock();draw()}else if(e.target.closest('[data-u]')){resetClock(true);draw()}};document.body.appendChild(m)}
 function studyGet(){return{ms:studyMs()}}
-function flushTime(){const ks=Object.keys(PEND);if(!ks.length)return;const P0=PEND;PEND={};flushAt=Date.now();
-  try{CilingStore.atomic(()=>{const v=timeGet();for(const k of ks){const d=v.days[k]||(v.days[k]={m:{},base:0});for(const i in P0[k])d.m[i]=Math.min(60000,(d.m[i]||0)+P0[k][i])}
+function flushTime(){const ks=Object.keys(PEND);if(!ks.length)return;const P0=PEND,H0=PENDH;PEND={};PENDH={};flushAt=Date.now();
+  try{CilingStore.atomic(()=>{const v=timeGet();for(const k of ks){const d=v.days[k]||(v.days[k]={m:{},base:0});for(const i in P0[k])d.m[i]=Math.min(60000,(d.m[i]||0)+P0[k][i]);if(H0[k]){d.h=d.h||{};for(const i in H0[k])d.h[i]=Math.min(60000,(d.h[i]||0)+H0[k][i])}}
     // keep the minutes of the last 3 study days; older days keep only their total
-    const dk=Object.keys(v.days).sort((a,b)=>new Date(a)-new Date(b));while(dk.length>3){const k=dk.shift(),d=v.days[k];let t=d.base||0;for(const i in d.m)t+=d.m[i];v.tot[k]=Math.max(v.tot[k]||0,t);delete v.days[k]}
-    A.LS.set('pte-study-time',v)})}catch(e){for(const k of ks){const p=PEND[k]||(PEND[k]={});for(const i in P0[k])p[i]=(p[i]||0)+P0[k][i]}}}
+    const dk=Object.keys(v.days).sort((a,b)=>new Date(a)-new Date(b));while(dk.length>3){const k=dk.shift(),d=v.days[k];let t=d.base||0;for(const i in d.m)t+=d.m[i];v.tot[k]=Math.max(v.tot[k]||0,t);const th=sumOf(d.h);if(th){v.toth=v.toth||{};v.toth[k]=Math.max(v.toth[k]||0,th)}delete v.days[k]}
+    A.LS.set('pte-study-time',v)})}catch(e){for(const k of ks){const p=PEND[k]||(PEND[k]={});for(const i in P0[k])p[i]=(p[i]||0)+P0[k][i]}for(const k in H0){const p=PENDH[k]||(PENDH[k]={});for(const i in H0[k])p[i]=(p[i]||0)+H0[k][i]}}}
+// 研习阁 is open, or 随身听 is reading its sentences while no question of 闯关 is on screen
+const inHall=()=>!!document.getElementById('studyHall')||!!(A.P&&A.P.on&&A.P.cur&&A.listenItem&&A.listenItem(A.P.cur)&&!document.querySelector('#qz.open'));
 function studying(now){if(document.visibilityState!=='visible')return false;
   if(document.querySelector('.gm-combat,.gm-arena'))return true;
   if(A.sounding&&A.sounding())return true;
@@ -122,14 +141,16 @@ function studying(now){if(document.visibilityState!=='visible')return false;
 let clockDay='';
 function studyTick(){const now=Date.now(),dt=now-tickAt;tickAt=now;
   // a new study day: the clock on screen goes back to 0 even if nobody is studying
-  {const k=dayOf(now).k;if(clockDay&&clockDay!==k)drawClock(studyMs());clockDay=k}
-  if(dt>0&&dt<=30000&&studying(now)){const mid=now-dt/2,D=dayOf(mid),i=Math.floor((mid-D.start)/60000),p=PEND[D.k]||(PEND[D.k]={});p[i]=(p[i]||0)+dt;drawClock(studyMs())}
+  {const k=dayOf(now).k;if(clockDay&&clockDay!==k)drawClock();clockDay=k}
+  if(dt>0&&dt<=30000&&studying(now)){const mid=now-dt/2,D=dayOf(mid),i=Math.floor((mid-D.start)/60000),p=PEND[D.k]||(PEND[D.k]={});p[i]=(p[i]||0)+dt;if(inHall()){const h=PENDH[D.k]||(PENDH[D.k]={});h[i]=(h[i]||0)+dt}drawClock()}
   if(now-flushAt>=60000)flushTime()}
 // the timer before 3.6.0 (this device only, calendar day): today's figure is carried over once
 function migrateTime(){const old=A.LS.get('pte-study-auto',null);if(!old||!old.ms)return;const D=dayOf(Date.now()),c=new Date(),cal=c.getFullYear()+'-'+(c.getMonth()+1)+'-'+c.getDate();
   if(old.d!==cal&&old.d!==D.k)return;CilingStore.atomic(()=>{const v=timeGet(),d=v.days[D.k]||(v.days[D.k]={m:{},base:0});if(!d.base&&!Object.keys(d.m).length)d.base=old.ms;A.LS.set('pte-study-time',v);A.LS.set('pte-study-auto',null)})}
 const fmtMin=ms=>{const m=Math.floor(ms/60000);return m<60?`${m} 分钟`:`${Math.floor(m/60)} 小时 ${m%60} 分`};
-function drawClock(ms){const m=Math.floor(ms/60000),sh=m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分';document.querySelectorAll('[data-studyclock]').forEach(e=>e.textContent=e.dataset.studyclock==='s'?sh:fmtMin(ms))}
+const fmtSh=ms=>{const m=Math.floor(ms/60000);return m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分'};
+// '' the day's total · w 单词 · h 研习阁 · ws, hs the same in short form
+function drawClock(){document.querySelectorAll('[data-studyclock]').forEach(e=>{const k=e.dataset.studyclock,ms=k[0]==='w'?wordMs():k[0]==='h'?hallMs():studyMs();e.textContent=k[1]==='s'?fmtSh(ms):fmtMin(ms)})}
 /* ---------- first-run guide ---------- */
 const GUIDE=[
   ['⚔️','闯关 = 做题','每题看英文选中文（偶尔换成听音、拼字母、填空）。答对就攻击词魔，10 题过一关，开宝箱。<br><b>这是主要的学习方式，每天从这里开始。</b>'],
@@ -253,6 +274,6 @@ function init(){
   window.addEventListener('pagehide',()=>{studyTick();flushTime()});
   if(!A.LS.get('pte-home-guide',0))setTimeout(()=>guide(0),600);
 }
-window.HOME={clockSheet,show,render,studyMs,guide};
+window.HOME={clockSheet,show,render,studyMs,wordMs,hallMs,allTime,fmtMin,fmtSh,tick:()=>{studyTick()},guide};
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 })();

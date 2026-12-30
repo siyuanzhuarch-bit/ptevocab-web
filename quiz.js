@@ -608,10 +608,11 @@ function go(d,noAnim,afterTpl){holdNext();drawPace();viewEnd(d);
 
 function drawRow(){$('qzScope').textContent='📚 '+scopeName(S.cfg.scope)+' ▾';$('qzMode').textContent=MODES[S.cfg.mode]+' ▾';drawRes()}
 function drawRes(){
-  const ms=window.HOME&&HOME.studyMs?HOME.studyMs():0,m=Math.floor(ms/60000);
+  const ms=window.HOME&&HOME.wordMs?HOME.wordMs():0,m=Math.floor(ms/60000);
+  // 3.11.9: the time on words; 研习阁 has a clock of its own
   // study time and today's count only; the ball and keys are already shown under each answer
   // 2.7: today's plan (words studied / daily goal; tap for the plan), then study time
-  const clk=`<span class="pl-clk"> · ⏱<span data-studyclock="s">${m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分'}</span></span>`;
+  const clk=`<span class="pl-clk"> · ⏱<span data-studyclock="ws">${m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分'}</span></span>`;
   $('qzRes').innerHTML=window.PLAN?PLAN.chip(clk):clk;
   const pc=$('qzRes').querySelector('[data-plan]');if(pc)pc.onclick=()=>PLAN.openSheet(()=>{drawRes();if(!hist[pos])go(1,true)})}
 function drawKnown(){const q=hist[pos];const k=q&&A.known[q.w];$('qzKnown').textContent=k?'已熟':'熟';$('qzKnown').classList.toggle('pri',!!k)}
