@@ -118,3 +118,18 @@
 /* 3.12.2 help that comes and goes */
 #studyHall .sh-tag{color:#a35a00;font-size:15px}#studyHall .sh-stk li.hole{background:#fff;border:1.5px dashed #d98b2b}#studyHall .sh-stk li.hole>b{color:#a35a00}#studyHall .sh-dots .ag:not(.on):not(.cur){background:#f2d6a8}
 #studyHall .rec .shut.zh>b span.st{color:#1747b5;font-size:15.5px;margin-top:2px}#studyHall footer.thin .sh-hint{flex:2}
+
+/* 3.12.3 the reading bar under the overview table, and its settings */
+#studyHall .sh-play{align-items:center;gap:7px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#studyHall .sh-play .sh-ra{flex:1;margin:0;width:auto;min-height:48px;line-height:1.3}#studyHall .sh-play .sh-ra small{display:block;font-size:12.5px;color:#54707c}
+#studyHall .sh-play p{flex:1;min-width:0}#studyHall .sh-play p b,#studyHall .sh-play p small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#studyHall .sh-play p b{font-size:15px}#studyHall .sh-play p small{font-size:12.5px;color:#6d6254}
+#studyHall .sh-play .q,#studyHall .sh-play .pri{flex:none;min-width:42px;min-height:44px;padding:4px 8px}
+#studyHall .sh-rs{display:block;margin:6px 0 10px;width:100%;min-height:38px;border:0;background:none;color:#1f5266;font-size:14px;text-align:center}
+#shTable .sh-rdl li small{display:block;color:#6d6254;font-size:14px}
+#rdSheet{position:fixed;inset:0;z-index:10058;background:rgba(43,38,32,.4);display:flex;align-items:flex-end;justify-content:center;font-family:"Noto Sans SC",Inter,sans-serif;color:#2b2620}
+#rdSheet>div{background:#fffaf3;width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+#rdSheet h2{position:sticky;top:0;z-index:1;background:#fffaf3;display:flex;align-items:center;justify-content:space-between;font-size:19px;margin:0;padding:14px 0 8px}#rdSheet h3{font-size:14.5px;font-weight:600;color:#6d6254;margin:14px 0 6px}
+#rdSheet button{font:500 15px/1.25 "Noto Sans SC",sans-serif;color:#2b2620;background:#fff;border:1px solid #e2d5c2;border-radius:12px;min-height:44px;padding:4px 8px}#rdSheet [data-x]{background:#1f5266;border-color:#1f5266;color:#fff;padding:4px 18px}
+#rdSheet .rs-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}#rdSheet .rs-seg[data-k=content],#rdSheet .rs-seg[data-k=end],#rdSheet .rs-seg[data-k=order],#rdSheet .rs-seg[data-k=mix]{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}#rdSheet .rs-seg .on{background:#1f5266;border-color:#1f5266;color:#fff}#rdSheet small{display:block;font-size:11.5px;color:#8a7d6b}#rdSheet .on small{color:#cfe2ea}
+#rdSheet label{display:block;margin-top:4px}#rdSheet label span{display:flex;justify-content:space-between;font-size:15px}#rdSheet label b{color:#1f5266}#rdSheet input{width:100%;height:34px;accent-color:#1f5266;margin:0}#rdSheet p{font-size:13.5px;line-height:1.6;color:#6d6254;margin:14px 0 10px}#rdSheet [data-reset]{width:100%}
+#shTable.reading::after{content:'';display:block;height:62vh}/* the last topics can come to the top too */
+#shTable article.rd{scroll-margin-top:8px}

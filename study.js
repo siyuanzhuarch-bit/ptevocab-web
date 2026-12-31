@@ -30,8 +30,8 @@ function write(fn){
  catch(e){busy=false;report(e.message)}
 }
 function report(msg){const e=$('[role=status]');if(e){e.textContent=msg;clearTimeout(report.t);report.t=setTimeout(()=>{e.textContent=''},5000)}}
-function hush(){vk++;clearTimeout(timer);clearTimeout(hintT);if(reading){reading=null;paintReading()}if(window.PTE&&PTE.stopSay)PTE.stopSay()}
-function close(){hush();CHEER.clear();WORDTAP.close();run=null;if(screen){screen.remove();screen=null;document.body.classList.remove('sh-open');window.dispatchEvent(new Event('study-close'))}}
+function hush(){vk++;clearTimeout(timer);clearTimeout(hintT);if(window.PTE&&PTE.stopSay)PTE.stopSay()}
+function close(){hush();rdClose();CHEER.clear();WORDTAP.close();run=null;if(screen){screen.remove();screen=null;document.body.classList.remove('sh-open');window.dispatchEvent(new Event('study-close'))}}
 // 3.12.0: 拼关键词 is left out of practice (and of what counts as done) unless 设置 switches it on
 const spellOn=()=>!!cfg().kw,use=()=>spellOn()?deck:deck.filter(c=>c.dim!=='kw');
 const own=(section,tier)=>use().filter(c=>c.section===section&&c.family!==true&&C.inRange(c,tier));
@@ -39,19 +39,51 @@ const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 const sstOf=id=>data[1].cards.find(c=>c.id===id),weOf=id=>data[2].topics.find(t=>'we:'+t.id===id);
 const BAND={hot:'本期极限预测',high:'本期极高频',low:'本期降频区',gone:'本期预测里没有这题'};
 const DIM={recognise:'听词认题',zh:'认要点',enA:'要点 1',enB:'要点 2',enC:'要点 3',enD:'要点 4',kw:'拼关键词',full:'整篇',stance:'立场',p1:'第 1 段',ex1:'例子 1',p2:'第 2 段',ex2:'例子 2',all:'整篇'};
-// 3.12.0 总表连读: a topic's sentences in English, one after the other (SST its three points; WE the stance and both cause
-// chains). The line being read is lit; in 速览, which has no English, the lines open under the topic while it is read.
-let reading=null;
-function paintReading(){if(!screen)return;const now=reading&&reading.id;
- screen.querySelectorAll('#shTable article').forEach(a=>{const on=a.dataset.id===now,b=a.querySelector('h3 .ear');a.classList.toggle('rd',on);if(b)b.textContent=on?'❚❚':'▶';
-  const x=a.querySelector('.sh-rdl');if(x&&now&&!on)x.remove();
-  if(on&&!a.querySelector('[data-ln]')){const o=document.createElement('ol');o.className='sh-rdl';o.innerHTML=linesOf(now).map((l,i)=>'<li lang="en" data-ln="'+esc(now)+'/'+i+'">'+esc(l[1])+'</li>').join('');a.appendChild(o)}
-  if(on)a.scrollIntoView({block:'nearest'})});
- const r=$('.sh-ra');if(r)r.textContent=reading&&reading.all?'❚❚ 停止连读':'▶ 从这里开始，一题接一题读英文';
- const t=$('[data-action=readpts]');if(t)t.textContent=reading?'❚❚ 停':t.dataset.label}
-async function readTopics(ids,all){hush();const my=reading={id:'',all:!!all};
- for(const id of ids){if(reading!==my||!screen)return;my.id=id;paintReading();if(!await voice(linesOf(id).map((l,i)=>['snd',l[0],l[1],page.startsWith('topic:')?i:id+'/'+i]))){if(reading===my){reading=null;paintReading()}return}}
- if(reading===my){reading=null;paintReading()}}
+// 3.12.3 总表朗读: the 随身听 player reads the table (index.html, PTE.study), with settings of its own. Here: which sentence belongs
+// to which topic, what is lit, the bar at the foot of the table and the sheet with the settings.
+const RD=()=>window.PTE&&PTE.study;let keyAt=null,lit='',led='';
+// the topic being read moves up to the top of the list, so what comes next is in view under it. Only when the topic changes: in
+// between, the list can be scrolled by hand without being pulled back
+function leadTo(e,share){const m=$('main');if(!m||!e)return;const y=m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top-m.clientHeight*(share||0)-6;m.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function whereIs(key){if(!key)return null;if(!keyAt){keyAt={};for(const c of flow)linesOf(c.topic).forEach((l,i)=>{keyAt[l[0]]=[c.topic,i]})}return keyAt[key]||null}
+const rdNow=()=>{const r=RD(),w=r&&r.active()?whereIs(r.cur()):null;return w?{id:w[0],i:w[1],on:r.on()}:null};
+function paintReading(){if(!screen||!deck||!RD())return;const n=rdNow(),pt=page.startsWith('topic:');
+ screen.querySelectorAll('#shTable article').forEach(a=>{const on=!!n&&a.dataset.id===n.id,b=a.querySelector('h3 .ear');a.classList.toggle('rd',on);if(b)b.textContent=on&&n.on?'❚❚':'▶';
+  const x=a.querySelector('.sh-rdl');if(x&&!on)x.remove();
+  // 速览 has no English: the sentences open under the topic while it is read
+  if(on&&!a.querySelector('[data-ln]')){const o=document.createElement('ol'),zh=RD().get().content!=='en';o.className='sh-rdl';o.innerHTML=linesOf(n.id).map((l,i)=>'<li data-ln="'+esc(n.id)+'/'+i+'"><span lang="en">'+esc(l[1])+'</span>'+(zh?'<small>'+esc(l[2])+'</small>':'')+'</li>').join('');a.appendChild(o)}});
+ if(page==='home'&&tab==='table'||pt&&(!n||n.id===page.slice(6)||lit)){const k=n?(pt?n.id===page.slice(6)?String(n.i):'':n.id+'/'+n.i):'';
+  if(!pt||n)screen.querySelectorAll('[data-ln]').forEach(e=>{const on=!!k&&e.dataset.ln===k;e.classList.toggle('on',on);if(on&&n.on&&lit!==k&&pt)leadTo(e,.25)});lit=k}
+ const m=$('#shTable');if(m){m.classList.toggle('reading',!!n);if(n&&n.on&&led!==n.id){led=n.id;const a=[...m.querySelectorAll('article')].find(a=>a.dataset.id===n.id);if(a)leadTo(a)}else if(!n)led=''}else led=''
+ const f=$('.sh-play');if(f)f.innerHTML=playBar();
+ const t=$('[data-action=readpts]');if(t)t.textContent=n&&n.on&&page.slice(6)===n.id?'❚❚ 停':t.dataset.label}
+const RDC={en:'只读英文',enzh:'英 + 中',zhen:'中 + 英',enzhen:'英 + 中 + 英',enzhsen:'英 + 中 + 范文'};
+const rdSum=()=>{const s=RD().get();return [RDC[s.content],s.rate===1?'':'语速 '+s.rate,s.rep>1?'每句 ×'+s.rep:'',s.trep>1?'每题 ×'+s.trep:'','间隔 '+s.gap+' 秒'].filter(Boolean).join(' · ')};
+function playBar(){const n=rdNow(),set='<button class="q" data-action="rdset" aria-label="朗读设置">⚙'+(n?'':' 设置')+'</button>';
+ if(!n)return btn('▶ 从这里往下连读<small>'+esc(rdSum())+'</small>','readall','sh-ra')+set;
+ const c=linesOf(n.id).length;return btn('‹','rdprev','q')+btn(n.on?'❚❚':'▶','rdtoggle','pri')+btn('›','rdnext','q')+'<p><b>'+esc(titleOf(n.id))+'</b><small>第 '+(n.i+1)+' / '+c+' 句 · '+esc(rdSum())+'</small></p>'+set+btn('✕','rdstop','q')}
+// ids: all topics of the list on screen; id: where to begin; one: ▶ on a single topic
+function readTopics(ids,id,one){hush();led='';const s=RD().get(),only=one&&s.end!=='next',k=t=>linesOf(t).map(l=>l[0]).filter(Boolean);RD().play((only?[id]:ids).map(k),k(id)[0],only&&s.end!=='loop')}
+const tableIds=()=>{const o=session().opts;return groupsOf(o).flatMap(e=>e[1].map(c=>c.topic))};
+let sheet=null;
+function rdSheet(){if(sheet)sheet.remove();const s=RD().get(),seg=(k,l,v)=>'<div class="rs-seg" data-k="'+k+'">'+l.map(e=>'<button type="button" data-v="'+e[0]+'" class="'+(String(e[0])===String(v)?'on':'')+'">'+e[1]+(e[2]?'<small>'+e[2]+'</small>':'')+'</button>').join('')+'</div>',
+  rng=(k,h,v,max,st,u,min)=>'<label><span>'+h+'<b data-of="'+k+'">'+u(v)+'</b></span><input type="range" data-r="'+k+'" min="'+(min||0)+'" max="'+max+'" step="'+st+'" value="'+v+'"></label>',N=PTE.NATIVE;
+ sheet=document.createElement('div');sheet.id='rdSheet';sheet.innerHTML='<div role="dialog" aria-label="朗读设置"><h2>朗读设置<button type="button" data-x>完成</button></h2>'+
+  '<h3>读什么</h3>'+seg('content',RD().contents(),s.content)+'<h3>英文语速</h3>'+seg('rate',RD().RATES,s.rate)+
+  '<h3>每句连读几遍</h3>'+seg('rep',[1,2,3,5].map(v=>[v,'×'+v]),s.rep)+'<h3>每题连读几遍</h3>'+seg('trep',[1,2,3].map(v=>[v,'×'+v]),s.trep)+
+  '<h3>间隔</h3>'+rng('gap','两句之间',s.gap,20,.5,v=>v+' 秒')+rng('gapIn','中英文之间',s.gapIn,5,.1,v=>v+' 秒')+
+  '<h3>顺序</h3>'+seg('order',[['list','按总表'],['shuffle','随机','按题打乱'],['one','单句循环']],s.order)+
+  '<h3>点一题的 ▶，读完以后</h3>'+seg('end',[['stop','停下'],['loop','循环这题'],['next','接着下一题']],s.end)+
+  '<h3>音量和定时</h3>'+rng('vol','朗读音量',Math.min(s.vol,N?300:100),N?300:100,5,v=>v+'%',5)+rng('sleep','播放多久后停止',s.sleep,120,5,v=>v?v+' 分钟':'不限')+
+  (N?'<h3>和其他 App 的声音</h3>'+seg('mix',[['mix','一起播放'],['duck','朗读时压低'],['excl','独占']],s.mix):'')+
+  '<p>改了马上生效。语速、内容、遍数和间隔只管研习阁朗读，不影响背单词的随身听；音量和定时两边共用。'+(N?'锁屏、切到别的 App 也会继续读。':'')+'</p><button type="button" data-reset>恢复默认</button></div>';
+ const u={gap:v=>v+' 秒',gapIn:v=>v+' 秒',vol:v=>v+'%',sleep:v=>v?v+' 分钟':'不限'};
+ sheet.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){const k=b.parentNode.dataset.k,v=isNaN(b.dataset.v)?b.dataset.v:Number(b.dataset.v);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));RD().set(k,v);if(k==='content')screen&&screen.querySelectorAll('.sh-rdl').forEach(x=>x.remove());paintReading();return}
+  if(e.target.closest('[data-reset]')){RD().reset();rdSheet();paintReading();return}if(e.target===sheet||e.target.closest('[data-x]'))rdClose()});
+ sheet.addEventListener('input',e=>{const k=e.target.dataset.r;if(!k)return;const v=Number(e.target.value);sheet.querySelector('[data-of='+k+']').textContent=u[k](v);RD().set(k,v);paintReading()});
+ document.body.appendChild(sheet)}
+function rdClose(){if(sheet){sheet.remove();sheet=null}}
+window.addEventListener('pte-now',()=>{if(screen&&(page==='home'&&tab==='table'||page.startsWith('topic:')))paintReading()});
 function say(hear){if(hear&&window.PTE&&PTE.sayKey)PTE.sayKey(hear[0],hear[1],hear[2])}
 
 /* ---------- the overview table ---------- */
@@ -74,9 +106,9 @@ function board(x){
  const k=cfg(),rows=records().cards,now=Date.now(),g=groupsOf(o),by={};
  for(const c of own(o.section,we?'':o.tier))(by[c.topic]=by[c.topic]||[]).push(c);
  return top(x,we)+
-  '<div class="sh-bar1"><div class="sh-seg">'+VIEWS.map(v=>btn(v[1],'view:'+v[0],k.view===v[0]?'on':'')).join('')+'</div><div class="sh-chips">'+g.map((e,i)=>btn(esc(e[0])+' '+e[1].length,'jump:'+i)).join('')+'</div>'+btn(reading&&reading.all?'❚❚ 停止连读':'▶ 从这里开始，一题接一题读英文','readall','sh-ra')+'</div>'+
+  '<div class="sh-bar1"><div class="sh-seg">'+VIEWS.map(v=>btn(v[1],'view:'+v[0],k.view===v[0]?'on':'')).join('')+'</div><div class="sh-chips">'+g.map((e,i)=>btn(esc(e[0])+' '+e[1].length,'jump:'+i)).join('')+'</div>'+'</div>'+
   '<main id="shTable">'+g.map((e,i)=>'<section id="shg'+i+'"><h2>'+esc(e[0])+(we?'<small>'+esc(famLine(e[0]))+'</small>':'')+'</h2>'+e[1].map(c=>{const [cl,t]=topicState(c.topic,by[c.topic],rows,now);return '<article data-id="'+esc(c.topic)+'"><h3 data-action="topic:'+esc(c.topic)+'" role="button" tabindex="0"><button class="ear" data-action="read:'+esc(c.topic)+'" aria-label="连读这题的英文">▶</button><span>'+esc(c.title)+'</span><em class="'+cl+'">'+t+'</em></h3>'+rowText(c,k.view)+'</article>'}).join('')+'</section>').join('')+
-  '<p class="sh-note">'+(we?'每题两段，箭头是主体 → 作用 → 结果。例子里的机构和比例是练习用的虚构内容。':'题目来自预测题库，来源描述未核验录音。')+'题名前的 ▶ 连读这一题的英文。点题目看范文，也可以只学这一题。</p></main>';
+  '<p class="sh-note">'+(we?'每题两段，箭头是主体 → 作用 → 结果。例子里的机构和比例是练习用的虚构内容。':'题目来自预测题库，来源描述未核验录音。')+'题名前的 ▶ 读这一题，最下面可以一题接一题读，⚙ 调语速、遍数、间隔和中英文。点题目看范文，也可以只学这一题。</p></main>'+(RD()?'<footer class="sh-play">'+playBar()+'</footer>':'');
 }
 /* ---------- today ---------- */
 const LKEY='pte-lesson',lessons=()=>ls().get(LKEY,{});
@@ -203,7 +235,7 @@ const head=(t,extra='')=>'<header>'+btn('‹ 返回','menu','q')+'<h1>'+esc(t)+'
 /* ---------- one topic ---------- */
 const bold=(s,ks)=>{let h=esc(s);for(const k of ks||[])h=h.replace(new RegExp('('+esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<b>$1</b>');return h};
 function passage(parts,weak){return '<div class="sh-text">'+parts.map(p=>'<p lang="en">'+p.segs.map(g=>typeof g==='string'?esc(g):'<mark class="'+(weak&&weak.has(g.n)&&!g.free?'mk':'')+'">'+esc(g.en)+'</mark>').join('')+'</p>').join('')+'</div>'}
-const readBtn=(id,t)=>'<button class="sh-ra" data-action="readpts" data-label="'+t+'">'+t+'</button>';
+const readBtn=(id,t)=>'<button class="sh-ra" data-action="readpts" data-label="'+t+'">'+t+'</button>'+btn('⚙ 朗读设置：'+esc(rdSum()),'rdset','sh-rs');
 function points(id){
  if(id.startsWith('sst:')){const s=sstOf(id),ks=(s.keywords||[]).map(k=>k.en);
   return '<p class="sh-cue">听到'+en(s.cue)+'就是这题</p>'+readBtn(id,'▶ 三个要点连着听')+'<ol class="sh-pts">'+s.facts.map((f,i)=>'<li data-ln="'+i+'" data-pt="'+i+'" data-action="hearpt:'+i+'" role="button" tabindex="0"><span lang="en"><button class="ear" data-action="hearpt:'+i+'" aria-label="读这句">▶</button>'+bold(f.en,ks)+'</span>'+esc(f.zh)+'</li>').join('')+'</ol>'}
@@ -398,7 +430,7 @@ function render(){
  const body0=page==='go'?goPage():null; // may fall back to the first page
  screen.className=page==='home'?'home':'';
  screen.innerHTML='<div class="sh-in">'+(body0!=null?body0:page==='card'?card(x):page==='lesson'?lessonPage():page.startsWith('topic:')?topicPage(page.slice(6)):page==='set'?settings(x):page==='essay'?essayPage():page==='done'?donePage(x):board(x))+'<div role="status" aria-live="polite"></div></div>';
- const m=$('main');if(page==='home')m.scrollTop=tableTop;if(reading)paintReading();
+ const m=$('main');if(page==='home')m.scrollTop=tableTop;paintReading();
  // the choices must be on the screen: when they are not, the sentences above shrink to one line each
  if(page==='go'&&m&&$('.sh-go .sh-opts')&&m.scrollHeight>m.clientHeight+1){m.classList.add('tight');if(m.scrollHeight>m.clientHeight+1)m.classList.add('tighter');m.scrollTop=m.scrollHeight}
  if(slideIn){m.style.transform='translateX('+slideIn*35+'%)';m.style.opacity='0';void m.offsetWidth;m.classList.add('swipe-anim');m.style.transform='';m.style.opacity='';slideIn=0}
@@ -462,9 +494,15 @@ function click(ev){
  const b=ev.target.closest('[data-action]');if(!b||busy)return;const a=b.dataset.action;
  if(a==='close'){if(window.HOME&&HOME.tick)HOME.tick();close();return}
  if(a==='clock'){clearTimeout(timer);HOME.clockSheet();return}
- if(a.startsWith('read:')){const t=a.slice(5);if(reading&&reading.id===t)hush();else readTopics([t]);return}
- if(a==='readall'){if(reading&&reading.all){hush();return}const m=$('main'),as=[...m.querySelectorAll('article')],top=m.getBoundingClientRect().top,i=Math.max(0,as.findIndex(e=>e.getBoundingClientRect().bottom>top+40));readTopics(as.slice(i).map(e=>e.dataset.id),true);return}
- if(a==='readpts'){if(reading)hush();else readTopics([page.slice(6)]);return}
+ if(a.startsWith('read:')){const t=a.slice(5),n=rdNow();if(n&&n.id===t){if(n.on)RD().pause();else RD().resume()}else readTopics(tableIds(),t,true);return}
+ if(a==='readall'){const m=$('main'),as=[...m.querySelectorAll('article')],top=m.getBoundingClientRect().top,i=Math.max(0,as.findIndex(e=>e.getBoundingClientRect().bottom>top+40));readTopics(tableIds(),as[i].dataset.id);return}
+ if(a==='readpts'){const t=page.slice(6),n=rdNow();if(n&&n.id===t){if(n.on)RD().pause();else RD().resume()}else readTopics(tableIds().includes(t)?tableIds():[t],t,true);return}
+ if(a==='rdset'){rdSheet();return}
+ if(a==='rdtoggle'){if(RD().on())RD().pause();else RD().resume();return}
+ if(a==='rdprev'||a==='rdnext'){RD().step(a==='rdnext'?1:-1);return}
+ if(a==='rdstop'){RD().stop();paintReading();return}
+ // an exercise or a lesson has its own voice: the reading steps aside
+ if(/^(go$|drill:|lesson:|learn|resume$|start$|allin$|wrong$|early$)/.test(a)&&RD().on())RD().pause();
  if((a==='go'||page==='go'||a.startsWith('drill:'))&&goClick(a))return;
  if(a.startsWith('tab:')){hush();tab=a.slice(4);tableTop=0;render();return}
  if(a.startsWith('lesson:')){hush();const id=a.slice(7),x=session();backTo='';lesson(id,x.les&&x.les.id===id&&!taught().has(id)?x.les.i:0);page='lesson';enter();return}

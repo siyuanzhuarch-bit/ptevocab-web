@@ -15,7 +15,7 @@
 (function(root){
   // kept on each device and never uploaded: a running timer, and the study clock that ticks every few seconds while the
   // app is open (uploading it would make two open devices push and reload each other all the time)
-  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session','pte-pace-log'];
+  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session','pte-pace-log','pte-player-stq'];
   const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
   // key-order independent JSON, so two devices agree on "same content"
   function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
