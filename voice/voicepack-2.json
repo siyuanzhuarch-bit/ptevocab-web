@@ -1,0 +1,33 @@
+{
+ "v": 2,
+ "arm64-v8a": {
+  "size": 17913399,
+  "sha256": "63c5860f10b3e2db7e86934ba3803c7b7a18e4e6d9d32c1173f946164f7ad2f9",
+  "parts": [
+   "voicepack-2-arm64-v8a.part1"
+  ]
+ },
+ "x86_64": {
+  "size": 19169386,
+  "sha256": "b6e9c6100e1f133635a550260059b43573e3d7ea037f061a56060f2cb2571f21",
+  "parts": [
+   "voicepack-2-x86_64.part1"
+  ]
+ },
+ "zh": {
+  "size": 72446956,
+  "sha256": "55a73e0e7be697df0db7ee32dbeff8e54e4fee04cff890270cdbbbc52b5b98ff",
+  "parts": [
+   "voicepack-2-zh.part1",
+   "voicepack-2-zh.part2"
+  ]
+ },
+ "en": {
+  "size": 75464528,
+  "sha256": "a63a7c53f175c511c0771670b0da40a38c05f23462a9e70aa0ee91daf3fc2281",
+  "parts": [
+   "voicepack-2-en.part1",
+   "voicepack-2-en.part2"
+  ]
+ }
+}
