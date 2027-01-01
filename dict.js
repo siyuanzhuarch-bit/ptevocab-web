@@ -73,7 +73,7 @@ const CSS=`
 .dc-r .dct .dcn{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .dc-r .bk{font:600 11px "Noto Sans SC",sans-serif;color:#b0461d;background:#fde6d8;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
 .dc-r .ad{flex:none;width:40px;height:36px;border-radius:10px;border:1.5px solid var(--blue);background:var(--card);color:var(--blue);font-size:18px}.dc-r .ad.on{border-color:#2f9e47;background:#e3f6e6;color:#2f9e47}
-.dc-d .hw{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.dc-d .hw h3{font:800 28px Inter,sans-serif;margin:0;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.dc-d .hw{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.dc-d .hw h3{font:800 28px Inter,sans-serif;margin:0;color:var(--ink);min-width:0}
 .dc-d .dip{font:15px Inter,sans-serif;color:var(--sub)}.dc-d .dcn{font-size:16px;line-height:1.6;white-space:pre-line;margin:8px 0;color:var(--ink)}
 .dc-d .tg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.dc-d .tg span{font-size:11.5px;border-radius:6px;padding:1px 6px;background:#eef2f7;color:#456}
 .dc-d .fm{font-size:13.5px;color:var(--sub);line-height:1.8}.dc-d .fm a{color:var(--blue);text-decoration:none;font-family:Inter,sans-serif;margin-right:8px}
@@ -152,7 +152,7 @@ async function drawWord(w){let e=get(w);if(!e){await load(letterOf(w)).catch(()=
   let sib='';if(rt)for(const p of ROOTP.parse(rt,e.w).parts){const R=p.key&&ROOTS[p.key];if(!R)continue;const ws=R[2].filter(x=>x.toLowerCase()!==e.w.toLowerCase()).slice(0,8);
     if(ws.length)sib+=`<div class="dc-sib"><small>${esc(ROOTP.show(p))}：</small>${ws.map(x=>`<a href="#" data-go="${esc(x)}">${esc(x)}</a>`).join('')}${R[3]>ws.length+1?`<a href="#" data-root2="${esc(p.key)}">全部 ${R[3]} ›</a>`:''}</div>`}
   const V=window.VOCAB;
-  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3>${esc(e.w)}</h3><button class="ib pri" data-say="${esc(e.bk||e.w)}" aria-label="朗读" style="height:38px;flex:none">▶</button></div>
+  $('dcBody').innerHTML=`<div class="dc-d"><div class="hw"><h3 class="fit">${esc(e.w)}</h3><button class="ib pri" data-say="${esc(e.bk||e.w)}" aria-label="朗读" style="height:38px;flex:none">▶</button></div>
     ${e.ipa?`<div class="dip">/${esc(e.ipa)}/</div>`:''}<div class="tg">${tg}${e.bk?'<span style="background:#fde6d8;color:#b0461d">单词本里有</span>':''}</div>
     <div class="dcn">${esc(e.cn)}</div>${formsHtml(e)}
     ${rt?`<div class="sec"><h3>词根</h3><span class="m">点词根看同根词</span></div>${V?V.rtHtml(rt,!cur,e.w):esc(rt)}${sib}`:''}
@@ -176,6 +176,7 @@ async function drawRoots(){await roots();const F=family(),l=Object.values(F[rtab
   $('dcBody').innerHTML=`<div class="dc-d"><div class="dc-tabs">${[['r','词根'],['p','前缀'],['s','后缀']].map(([k,n])=>`<button data-rtab="${k}" class="${k===rtab?'on':''}">${n}</button>`).join('')}</div>
     <p class="dc-how">${{r:'词根管核心意思。排在前面的在你的词库里出现最多，先认这些最划算。',p:'前缀管方向和正反：进、出、再、不。',s:'后缀管词性：看结尾就知道是名词、形容词还是动词。'}[rtab]}</p></div>`+
     l.map(o=>`<div class="dc-r" data-rk="${esc(o.k)}"><div class="dct"><b>${esc(o.k)}</b><span class="dip">${esc(o.m)}</span><div class="dcn">${o.ws.slice(0,5).map(esc).join(' · ')}</div></div><span class="dc-n">${o.ws.length} 个词</span></div>`).join('');
+  if(window.PTE&&PTE.fitAll)PTE.fitAll($('dcBody'));
   $('dcScroll').scrollTop=0}
 async function drawRoot(k){await roots();const F=family(),key=k.startsWith('-')?k:canon(k),own=(F.r[key]||F.p[key]||F.s[key]||{ws:[]}),R=ROOTS[k]||ROOTS[key];
   if(!R&&!own.ws.length){$('dcBody').innerHTML=`<div class="dc-e">没有这个词根的资料。</div>`;return}

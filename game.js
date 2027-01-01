@@ -896,7 +896,7 @@ const CSS=`
 @keyframes gmSpark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 @keyframes gaPop{0%{transform:scale(1.5);opacity:.2}100%{transform:none;opacity:1}}
 @keyframes gaShake{0%,100%{transform:none}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,2px)}}
-.gm-spell .sp-w{font:800 38px/1.15 Inter,sans-serif;color:#6a3fd0;margin-top:8px;word-break:break-word}
+.gm-spell .sp-w{font:800 38px/1.15 Inter,sans-serif;color:#6a3fd0;margin-top:8px}
 .gm-spell.sp-ok{box-shadow:0 0 0 3px #b58cff,0 0 30px #b58cff}
 .gm-nodew{display:flex;flex-direction:column;gap:4px}
 .gm-en{font:500 12px Inter,"Noto Sans SC",sans-serif;color:var(--sub);text-align:center;display:block}.gm-en .vw{font-size:12px}

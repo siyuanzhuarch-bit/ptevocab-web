@@ -113,7 +113,7 @@ function partsHtml(rt,w,cn,head){const r=ROOTP.parse(rt,w),say=t=>esc(t).replace
   // the line that joins the roots to the meaning (hinder: 在后面拖着 ＝ 阻碍): the source's own, else bridge.js
   const own=r.note,br=!own&&window.BRIDGE&&BRIDGE[head||w]||'',zh=own&&cn&&!/[A-Za-z=；]/.test(own)&&!own.includes(cn);
   const m=own?say(own)+(zh?' ＝ <b>'+esc(cn)+'</b>':''):cn?(br&&br!==cn?esc(br):'合起来')+' ＝ <b>'+esc(cn)+'</b>':br?esc(br):'';
-  return `<span class="rtb"><span class="rtb-p">${r.tag?`<i class="rtb-t${head&&head!==w?' rtb-h':''}">${esc(r.tag)}</i>`:''}${r.parts.map(p=>`<span class="rk-${p.k}"${p.key?` data-root="${esc(p.key)}"`:p.k==='w'?` data-rw="${esc(p.t.toLowerCase())}"`:''}><b>${esc(ROOTP.show(p))}</b>${p.m||p.k==='w'?`<small>${esc(p.m||'原词')}</small>`:''}</span>`).join('<em>+</em>')}</span>${m?`<span class="rtb-x">${m}</span>`:''}</span>`}
+  return `<span class="rtb"><span class="rtb-p${r.parts.length>3?' rtb-4':''}">${r.tag?`<i class="rtb-t${head&&head!==w?' rtb-h':''}">${esc(r.tag)}</i>`:''}${r.parts.map(p=>`<span class="rk-${p.k}"${p.key?` data-root="${esc(p.key)}"`:p.k==='w'?` data-rw="${esc(p.t.toLowerCase())}"`:''}><b>${esc(ROOTP.show(p))}</b>${p.m||p.k==='w'?`<small>${esc(p.m||'原词')}</small>`:''}</span>`).join('')}</span>${m?`<span class="rtb-x">${m}</span>`:''}</span>`}
 function rootHtml(w,o){const r=typeof w==='string'?(o&&o.text)||rootOf(w):'';if(!r)return '';
   // 3.13.0: a phrase borrows the roots of one of its words, so they add up to that word's meaning, not to the phrase's
   const own=W(w),h=/\s/.test(w)&&!(own&&own[4])&&(/^([A-Za-z'-]+)：/.exec(r)||[])[1],x=h&&W(h.toLowerCase())?h.toLowerCase():w;return partsHtml(r,w,W(x)?short(x).replace(/\s*[\/／ˈˌ].*$/,''):'',x)}
@@ -269,7 +269,7 @@ function readWord(w){if(!w||!cfg().readOnPick)return;if(A.P&&A.P.on)return;if(A.
 const CSS=`
 .lq{background:var(--card);border-radius:16px;padding:14px 12px;color:var(--ink)}
 .lq-k{font:700 11.5px "Noto Sans SC",sans-serif;color:#9a5fd6;display:flex;justify-content:space-between;gap:6px}
-.lq-p{font:800 28px/1.2 Inter,"Noto Sans SC",sans-serif;color:var(--blue);text-align:center;margin:8px 0 2px;word-break:break-word}
+.lq-p{font:800 28px/1.2 Inter,"Noto Sans SC",sans-serif;color:var(--blue);text-align:center;margin:8px 0 2px;text-wrap:balance}
 .lq-p.zh{font:800 21px/1.4 "Noto Sans SC",sans-serif;color:var(--ink)}
 .lq-s{font:500 17px/1.5 Inter,sans-serif;text-align:center;margin:8px 2px}.lq-s b{color:var(--blue)}
 .lq-gap{display:inline-block;min-width:64px;border-bottom:2.5px solid #9a5fd6;margin:0 2px;text-align:center;line-height:1.2}.lq-gap.f{color:#2f9e47;font-weight:800;border-color:#2f9e47}
@@ -278,8 +278,10 @@ const CSS=`
 .lq-say{display:block;margin:6px auto 0;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font:700 14px "Noto Sans SC",sans-serif;padding:0 18px}
 .lq-say.big{height:64px;width:64px;border-radius:32px;font-size:26px;padding:0}
 .lq-o{display:grid;gap:8px;margin-top:10px}
-.lq-o button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.35 Inter,"Noto Sans SC",sans-serif;padding:6px 12px;text-align:left}
-.lq-o.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lq-o button,.lq-col button{min-width:0;overflow-wrap:anywhere}.lq-tiles{margin-bottom:6px}
+/* 3.13.1: one row per option, the word on the left and, once answered, its other half on the right. Two columns cut long words
+   in the middle (complementar / y), left a hole with three options and made the boxes jump in height at the answer */
+.lq-o button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px/1.35 Inter,"Noto Sans SC",sans-serif;padding:7px 14px;text-align:left}
+.lq-o button>span{flex:0 1 auto;min-width:min-content}.lq-o button>span,.lq-tr{text-wrap:balance}.lq-col button{min-width:0}.lq-tiles{margin-bottom:6px}
 .lq-o button.lq-ok{background:#e3f6e6;border-color:#2f9e47;color:#1d5e33}.lq-o button.lq-bad{background:#fde2e0;border-color:#e0574a;color:#8a2a20}
 .lq-slots,.lq-tiles{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .lq-slots button,.lq-tiles button{width:38px;height:46px;margin:2px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 21px Inter,sans-serif;text-transform:lowercase}
@@ -293,18 +295,23 @@ const CSS=`
 .lq-slots button.ok{border-style:solid;border-color:#2f9e47;color:#1d5e33;background:#e3f6e6}.lq-slots button.x{border-style:solid;border-color:#e0574a;color:#b3261e;background:#fde2e0;text-decoration:line-through}
 .lq-mine{font:800 18px Inter,sans-serif;color:var(--ink);letter-spacing:.5px}.lq-mine i{font-style:normal;color:#b3261e;text-decoration:underline wavy #e0574a}
 .lq-slots button.fx{border:none;background:none;color:var(--ink);width:auto;min-width:16px;padding:0 1px;margin:2px 0}
+/* 3.13.1: a word being spelt stays on one line, however long: --k shrinks boxes and letters together (fitSlots) */
+.lq-slots{flex-wrap:nowrap;align-items:center}.lq-slots button{flex:none;width:calc(38px*var(--k,1));height:calc(46px*max(var(--k,1),.8));font-size:calc(21px*max(var(--k,1),.72));margin:2px calc(2px*var(--k,1));padding:0}.lq-slots button.fx{min-width:calc(16px*var(--k,1));margin:2px 0;padding:0 calc(1px*var(--k,1))}
 .lq-slots button[data-s]{border-color:#9a5fd6;touch-action:none}.lq-tiles button{touch-action:none}
 .lq-slots button.ok[data-s]{border-color:#2f9e47}.lq-slots button.x[data-s]{border-color:#e0574a;text-decoration:none}
 .lq-slots button.sw{position:relative;box-shadow:0 0 0 3px #f2b84b}.lq-slots button.sw::after{content:'⇄';position:absolute;left:0;right:0;bottom:-21px;font:800 15px Inter,sans-serif;color:#c07a10;text-decoration:none}.lq-slots button.sel{transform:translateY(-4px);background:#fff3d6}
 .lq-fix{margin-top:28px;font-size:14px;color:var(--ink)}
 .cm{display:grid;gap:8px;margin-top:10px}.cm-c{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;position:relative}.cm-c p{margin:0}.cm-c .cm-zh{font:600 15px/1.4 "Noto Sans SC",sans-serif;color:var(--sub)}.cm-c .cm-en{font:700 19px/1.5 Inter,sans-serif;color:var(--ink)}.cm-c .cm-en i{font-style:normal;border-bottom:2.5px solid var(--line)}
 .cm-c.cm-on{border-color:var(--blue);background:var(--card)}.cm-c.cm-on .cm-en i{border-color:var(--blue)}.cm-c.cm-ok{border-color:#7cc78a}.cm-c.cm-ok .cm-en b{color:#2f9e47}.cm-c.cm-miss{border-color:#e0a02a}.cm-c.cm-miss .cm-en b{color:#c07a10}.cm-c.cm-pop{animation:lqPop .35s ease}.cm-c.cm-full .cm-en b{color:var(--blue)}.cm-c.cm-full.cm-ok .cm-en b{color:#2f9e47}
-.cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:4px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{margin-top:9px;cursor:pointer}
-.cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing,.cm-sx.playing{opacity:.6}.cm-sx{width:30px;height:30px;border-radius:15px;border:none;background:rgba(47,98,214,.14);color:var(--blue);font-size:11px;padding:0 0 0 2px;margin:0 7px 0 0;vertical-align:middle;position:relative}.cm-sx::after{content:'';position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}.cm-c.cm-read{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.cm-c .cm-ex{font:500 15.5px/1.5 Inter,sans-serif;margin-top:6px;padding-left:40px;position:relative;min-height:30px}.cm-c .cm-ez{padding-left:40px}.cm-c .cm-ex b{color:var(--blue)}.cm-c .cm-ez{font-size:13.5px;color:var(--sub)}.cm-c .cm-rt{margin-top:9px;cursor:pointer}
+.cm-say{float:right;width:40px;height:40px;border-radius:20px;border:none;background:var(--blue);color:#fff;font-size:14px;margin:0 -4px 0 8px}.cm-say.playing,.cm-sx.playing{opacity:.6}.cm-sx{width:30px;height:30px;border-radius:15px;border:none;background:rgba(47,98,214,.14);color:var(--blue);font-size:11px;padding:0 0 0 2px;margin:0;position:absolute;left:0;top:0}.cm-sx::after{content:'';position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}.cm-c.cm-read{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .cm-t{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}.cm-t button{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid #e8c57a;background:#fff3d6;color:#6a4a10;font:700 17px Inter,sans-serif;box-shadow:0 3px 0 #e8c57a}.cm-t .cm-used{visibility:hidden}.cm-t .cm-bad{background:#fde2e0;border-color:#e0574a;color:#8a2a20;box-shadow:none;animation:lqShake .35s}
 .cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
 .rtb{display:block;color:var(--ink);font:500 15.5px/1.5 "Noto Sans SC",sans-serif;text-align:left}.rtb-t{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;background:rgba(138,95,192,.14);color:#6b41ab}
-.rtb-p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.rtb-p>span{background:rgba(138,95,192,.13);border-radius:9px;padding:4px 11px;text-align:center;min-width:34px}.rtb-p b{display:block;font:700 17px/1.3 Inter,sans-serif;color:#6b41ab}.rtb-p small{display:block;margin:0;font:500 13.5px/1.35 "Noto Sans SC",sans-serif;color:var(--ink)}.rtb-p em{font-style:normal;color:var(--sub);line-height:30px}
+.rtb-p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.rtb-p>span{background:rgba(138,95,192,.13);border-radius:9px;padding:4px 11px;text-align:center;min-width:34px}.rtb-p b{display:block;font:700 17px/1.3 Inter,sans-serif;color:#6b41ab}.rtb-p small{display:block;margin:0;font:500 13.5px/1.35 "Noto Sans SC",sans-serif;color:var(--ink)}
+/* 3.13.1: the + is drawn in front of the part it adds, so a line never ends with one; four parts and more sit closer */
+.rtb-p>span{position:relative}.rtb-p>span~span{margin-left:16px}.rtb-p>span~span::before{content:'+';position:absolute;left:-22px;width:22px;top:0;line-height:30px;text-align:center;color:var(--sub);font:500 15.5px/30px Inter,sans-serif}
+.rtb-4>span{padding:4px 5px;min-width:0}.rtb-4{gap:6px 2px}.rtb-4>span~span{margin-left:13px}.rtb-4>span~span::before{left:-14px;width:14px}
 .rtb-p .rk-p{background:rgba(47,98,214,.12)}.rtb-p .rk-p b{color:#2a55b8}.rtb-p .rk-s{background:rgba(47,158,71,.13)}.rtb-p .rk-s b{color:#24753a}.rtb-p .rk-w{background:rgba(200,130,30,.15)}.rtb-p .rk-w b{color:#8a5a10}.rtb-p .rk-x{background:none;padding:4px 2px;min-width:0}.rtb-p .rk-x b{color:var(--sub);font-weight:500}.rtb-p [data-root],.rtb-p [data-rw]{cursor:pointer}.rtb-n{color:var(--sub);font-size:14px}.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-p .rtb-h{flex:0 0 100%;margin:0;padding:0;background:none;font:700 16px/1.2 Inter,sans-serif}.rtb-x b{font-weight:700}
 .lq-roots{display:grid;gap:8px;margin-top:12px}.lq-roots>div{border-left:4px solid #2f9e47;background:var(--bg);border-radius:4px 12px 12px 4px;padding:9px 12px;cursor:pointer}.lq-roots>.lq-rx{border-color:#e0574a}.lq-roots>div>b{font:700 18px Inter,sans-serif;margin-right:8px}.lq-roots>div>span:not(.rtb){font-size:15px;color:var(--sub)}.lq-roots .rtb{margin-top:6px}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
@@ -314,7 +321,7 @@ const CSS=`
 .lq-row button:disabled{opacity:.4}
 .lq-cw .vb-say{float:right;margin:-2px -2px 0 8px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.05);font-size:15px}.lq-cw .vb-say.playing{background:#ffe2b8}
 .lq-hw{display:block;font:normal 500 12px/1.4 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px}
-.lq-tr{display:block;font:500 14px/1.35 'Noto Sans SC',sans-serif;color:var(--sub);margin-top:2px;opacity:.9}
+.lq-tr{flex:0 1 auto;min-width:min-content;max-width:60%;margin-left:auto;text-align:right;font:500 16px/1.35 Inter,'Noto Sans SC',sans-serif;color:var(--sub)}.lq-o .lq-ok .lq-tr,.lq-o .lq-bad .lq-tr{color:inherit}
 .lq-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .lq-col button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:4px 8px}
 .lq-col button.lq-sel{border-color:var(--blue);background:#e5eeff}.lq-col button.lq-done{border-color:#2f9e47;background:#e3f6e6;color:#1d5e33}.lq-col button.lq-bad{border-color:#e0574a;background:#fde2e0}.lq-col button.lq-hint{border-color:#e0a02a;background:#fff3d6;box-shadow:0 0 0 3px rgba(224,160,42,.35)}.lq-cols{display:grid;gap:6px;margin-top:8px}.lq-cw{text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 10px;color:var(--ink);font-size:14px}
@@ -350,16 +357,17 @@ function render(box,q,st,opts){
   const stChanged=()=>{if(opts.onChange)try{opts.onChange(st)}catch(e){console.log(e)}};
   const done=!!st.done,e=W(q.w)||[];
   let h=`<div class="lq"><div class="lq-k"><span>${TYPE_NAME[q.type]||''}${opts.label?' · '+esc(opts.label):''}</span><span>${opts.right||''}</span></div>`;
-  if(q.type==='mean')h+=`<div class="lq-p">${esc(e[0])}</div><div class="lq-ipa">${e[1]?'/'+esc(e[1])+'/':''}</div><button class="lq-say" data-say>▶ 读音</button>`;
+  if(q.type==='mean')h+=`<div class="lq-p fit">${esc(e[0])}</div><div class="lq-ipa">${e[1]?'/'+esc(e[1])+'/':''}</div><button class="lq-say" data-say>▶ 读音</button>`;
   if(q.type==='rev')h+=`<div class="lq-p zh">${esc(q.cn)}</div><div class="lq-z">选出对应的英文</div>`;
   if(q.type==='listen')h+=`<div style="text-align:center;margin-top:8px"><button class="lq-say big" data-say>▶</button></div><div class="lq-z" style="margin-top:6px">听读音，选意思${done?'：<b>'+esc(e[0])+'</b>':''}</div>`;
   if(q.type==='tiles')h+=`<div class="lq-p zh">${esc(q.cn)}</div><button class="lq-say" data-say>▶ 听一遍</button>`;
-  if(q.type==='vn')h+=`<div class="lq-p">${esc(e[0])}</div><div class="lq-z">${esc(q.cn)} · ${q.pos==='n'?'动词':'名词'}　它的${q.pos==='n'?'名词':'动词'}形式是？</div>`;
+  if(q.type==='vn')h+=`<div class="lq-p fit">${esc(e[0])}</div><div class="lq-z">${esc(q.cn)} · ${q.pos==='n'?'动词':'名词'}　它的${q.pos==='n'?'名词':'动词'}形式是？</div>`;
   if(q.type==='fib'||q.type==='form')h+=`<div class="lq-s" lang="en">${esc(q.sentence).replace('_____','<b>_____</b>')}</div><div class="lq-z">${esc(q.zh)}</div>`;
   if(q.type==='cz'){const x=czFx(q);if(x)h+=`<div class="lq-s" lang="en" style="text-align:left">${czSent(x,q.bl,done?q.opts[q.ai]:null)}</div><div class="lq-z">选出空格里的词（加粗的是这组搭配的其他部分）</div>`}
   if(q.type==='col')h+=`<div class="lq-z" style="margin-top:6px"></div>`;
   h+=`<div class="lq-body"></div><div class="lq-after"></div></div>`;
   box.innerHTML=h;
+  if(A.fitAll)A.fitAll(box); // a long word gets smaller instead of being cut in two
   // 3.11.1: moving letters sideways must not turn the page (hSwipe ignores touches that start inside .no-swipe)
   if(q.type==='tiles'&&!done)box.querySelector('.lq-body').classList.add('no-swipe');
   const body=box.querySelector('.lq-body'),after=box.querySelector('.lq-after');
@@ -384,7 +392,7 @@ function render(box,q,st,opts){
   }
   // choice types
   if(q.opts&&q.type!=='col'){
-    body.innerHTML=`<div class="lq-o${q.type==='form'||q.type==='fib'||q.type==='rev'||q.type==='vn'||q.type==='cz'?' two':''}">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    body.innerHTML=`<div class="lq-o">${q.opts.map((o,i)=>`<button data-i="${i}"><span>${esc(o)}</span></button>`).join('')}</div>`;
     const bs=[...body.querySelectorAll('[data-i]')];
     // 3.6.0: once answered, every option also shows its other half (Chinese options their English, English options
     // their Chinese), the wrong ones too, so the distractors teach something as well
@@ -419,15 +427,16 @@ function render(box,q,st,opts){
     let pick2=-1,lock=false;
     const draw=()=>{
       // finished: the whole word as plain text; the first wrong spelling stays underneath to compare (3.9.4)
-      if(st.done){const ty=st.typed;body.innerHTML=`<div class="lq-full">${esc(q.w)}</div>${ty?`<div class="lq-z">你第一次拼的：<b class="lq-mine">${[...ty].map((c,i)=>c===word[i]?esc(c):`<i>${esc(c)}</i>`).join('')}</b></div>`:''}`;return}
+      if(st.done){const ty=st.typed;body.innerHTML=`<div class="lq-full fit">${esc(q.w)}</div>${ty?`<div class="lq-z">你第一次拼的：<b class="lq-mine">${[...ty].map((c,i)=>c===word[i]?esc(c):`<i>${esc(c)}</i>`).join('')}</b></div>`:''}`;if(A.fitAll)A.fitAll(body);return}
       const wrong=isWrong()&&(st.tries||0)>0,sw=wrong?swapHint():[];
       const cls=j=>(fill[j]!==undefined?'f':'')+(wrong?(at(j)===need(j)?' ok':' x'):'')+(sw.includes(j)?' sw':'')+(j===pick2?' sel':'');
       body.innerHTML=`<div class="lq-slots">${Array.from({length:N},(_,i)=>{const j=blank.indexOf(i);return j<0?`<button class="fx" disabled>${esc(word[i])}</button>`:`<button data-s="${j}" class="${cls(j)}">${esc(letterAt(i))}</button>`}).join('')}</div>
        ${wrong?`<div class="lq-z lq-fix">红的放错了。先换标 ⇄ 的两格：拖过去，或者点一格再点另一格</div>`:`<div class="lq-tiles">${q.tiles.map(t=>`<button data-t="${t.id}" class="${fill.includes(t.id)?'used':''}">${esc(t.c)}</button>`).join('')}</div>
        <div class="lq-z">点字母或拖进空格，填满自动判对错；已填的可以拖着换位，轻点撤回</div>`}
        <div class="lq-row"><button data-clear>清空重填</button></div>
-       ${q.hint&&(st.tries||0)>=2?`<div class="lq-z">${esc(q.hint)}</div>`:''}`;
+       ${q.hint&&(st.tries||0)>=2?`<div class="lq-z">${esc(q.hint)}</div>`:''}`;fitSlots();
     };
+    const fitSlots=()=>{const s=body.querySelector('.lq-slots');if(!s||!s.clientWidth)return;let k=1;for(let n=0;n<5;n++){s.style.setProperty('--k',k);let w=0;for(const b of s.children){const c=getComputedStyle(b);w+=b.getBoundingClientRect().width+parseFloat(c.marginLeft)+parseFloat(c.marginRight)}if(w<=s.clientWidth+.5)break;k=Math.max(.35,k*(s.clientWidth-1)/w)}};
     const check=()=>{lock=false;if(st.done||!full())return;const got=Array.from({length:N},(_,i)=>letterAt(i)).join('');st.fill=fill;
       if(got!==word){st.tries=(st.tries||0)+1;if(!st.typed)st.typed=got;if(st.tries>=2)st.firstWrong=true;stChanged();draw();const sl=body.querySelector('.lq-slots');if(sl)sl.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}return}
       const ok=(st.tries||0)<2;if(ok&&st.tries){st.hard=true;stChanged()}finish(ok,got);draw()};

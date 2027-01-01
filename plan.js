@@ -161,7 +161,7 @@ function celebrate(goal,streak,msg){if(!document.body)return;const m=document.cr
   m.innerHTML=`<div class="pl-cb"><div class="pl-big">🎯</div><b>今日目标 ${goal} 词达成！</b><p>${streak>1?`已连续 ${streak} 天达成。`:''}${msg?esc(msg):''}</p><p class="pl-sub">接下来学的词照样记录和安排复习。也可以休息一下，明天到期的词会自动排好。</p><div class="pl-row"><button class="ib" data-x>休息一下</button><button class="ib pri" data-x>继续学</button></div></div>`;
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};document.body.appendChild(m);try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
 function chip(extra){const t=todayInfo(),pct=Math.min(100,Math.round(t.n/t.target*100));
-  return `<button class="pl-chip${t.reached?' pl-done':''}" data-plan><span class="pl-bar"><i style="width:${pct}%"></i></span>🎯 ${t.n}/${t.target}${t.reached?' ✓':''}${extra||''}</button>`}
+  return `<button class="pl-chip${t.reached?' pl-done':''}" data-plan><span class="pl-bar"><i style="width:${pct}%"></i></span><span class="pl-n">🎯 ${t.n}/${t.target}${t.reached?' ✓':''}</span>${extra||''}</button>`}
 function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7),mx=Math.max(1,...fc);
   const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=9000;
   const goalBtns=GOALS.map(g=>`<button class="pl-opt${g===v.cfg.goal?' on':''}" data-goal="${g}">${g}</button>`).join('')+`<button class="pl-opt${GOALS.includes(v.cfg.goal)?'':' on'}" data-goal="custom">${GOALS.includes(v.cfg.goal)?'自定义':v.cfg.goal}</button>`;
@@ -193,6 +193,7 @@ function addExtra(n){const v=state();v.day.extra=(v.day.extra||0)+n;save(v)}
 
 const css=document.createElement('style');css.textContent=`
 .pl-chip{white-space:nowrap;display:inline-flex;align-items:center;border:0;border-radius:12px;background:var(--card,#fff);padding:4px 8px 4px 6px;font:800 12.5px Inter,'Noto Sans SC',sans-serif;color:var(--ink);vertical-align:middle}
+.pl-n,.pl-clk{display:inline-block;line-height:18px;height:18px}.pl-clk{margin-left:7px;padding-left:7px;border-left:1.5px solid var(--line)}
 .pl-chip.pl-done{background:#e3f6e8;color:#1f7a3a}
 .pl-bar{display:inline-block;width:34px;height:6px;border-radius:3px;background:rgba(0,0,0,.1);margin-right:6px;overflow:hidden}.pl-bar i{display:block;height:100%;background:#2fae5a;border-radius:3px}
 .pl-sheet h4{margin:12px 0 6px;font:800 14px 'Noto Sans SC',sans-serif}

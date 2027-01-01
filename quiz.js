@@ -353,6 +353,8 @@ const CSS=`
 .qz-card{background:var(--card);border-radius:18px;padding:18px 14px 14px;text-align:center;position:relative;margin-top:2px}
 .qz-en{font:700 40px/1.15 Inter,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden}
 .qz-en.hide{color:var(--sub);font-size:24px}
+/* 3.13.1: a phrase keeps one readable size and takes two lines when it must (it used to shrink to fit one) */
+.qz-en.ph{font-size:28px;line-height:1.25;white-space:normal;text-wrap:balance}
 .qz-ipa{color:var(--soft);font-size:16px;margin-top:4px;min-height:20px}
 .qz-say{margin-top:10px;height:44px;min-width:110px;border-radius:22px;border:none;background:var(--blue);color:#fff;font:600 15px "Noto Sans SC",sans-serif}
 .qz-tags{display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:-8px 0 4px;min-height:20px}.qz-sec{position:static}
@@ -364,8 +366,8 @@ const CSS=`
 .qz-opt.qz-ok{background:#e3f6e6;border-color:#7cc78a}
 .qz-opt.qz-good{background:#cfeed5;border-color:#2f9e47}
 .qz-opt.qz-bad{background:#fde2e0;border-color:#e0574a}
-.qz-opt .ow{display:none;margin-left:auto;font:600 13px Inter,sans-serif;color:var(--soft)}.qz-opt>span{min-width:0;overflow-wrap:anywhere}.qz-opt .ow{flex:0 1 auto;min-width:0;max-width:48%;overflow-wrap:anywhere;text-align:right}
-.qz-done .qz-opt .ow{display:block}.qz-done .qz-opt{flex-wrap:wrap}.qz-done .qz-opt>span:nth-child(2){flex:1 1 0}.qz-done .qz-opt .ow{max-width:55%;font-size:16px;color:var(--sub)}.qz-done .qz-ok .ow,.qz-done .qz-good .ow,.qz-done .qz-bad .ow{color:var(--ink);font-weight:700}.qz-opt .ort{flex:0 0 100%;border-top:1px dashed rgba(0,0,0,.16);padding-top:9px;margin-top:-1px}
+.qz-opt .ow{display:none;margin-left:auto;font:600 13px Inter,sans-serif;color:var(--soft)}.qz-opt>span{min-width:0;overflow-wrap:break-word;text-wrap:balance}.qz-opt .ow{flex:0 1 auto;min-width:min-content;max-width:48%;text-align:right}
+.qz-done .qz-opt .ow{display:block}.qz-done .qz-opt{flex-wrap:wrap}.qz-done .qz-opt>span:nth-child(2){flex:1 1 0}.qz-done .qz-opt .ow{max-width:60%;font:500 16px/1.35 Inter,'Noto Sans SC',sans-serif;color:var(--sub)}.qz-done .qz-ok .ow,.qz-done .qz-good .ow,.qz-done .qz-bad .ow{color:var(--ink)}.qz-opt .ort{flex:0 0 100%;border-top:1px dashed rgba(0,0,0,.16);padding-top:9px;margin-top:-1px}
 .qz-rev{margin-top:14px;background:var(--card);border-radius:16px;padding:14px}
 .qz-rev .qcn{font-size:19px;font-weight:600;line-height:1.45}
 .qz-rev .br{margin-top:8px;color:var(--sub);font-size:15px}
@@ -619,7 +621,7 @@ function drawRes(){
   // 3.11.9: the time on words; 研习阁 has a clock of its own
   // study time and today's count only; the ball and keys are already shown under each answer
   // 2.7: today's plan (words studied / daily goal; tap for the plan), then study time
-  const clk=`<span class="pl-clk"> · ⏱<span data-studyclock="ws">${m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分'}</span></span>`;
+  const clk=`<span class="pl-clk">⏱️ <span data-studyclock="ws">${m<60?m+'分':Math.floor(m/60)+'时'+m%60+'分'}</span></span>`;
   $('qzRes').innerHTML=window.PLAN?PLAN.chip(clk):clk;
   const pc=$('qzRes').querySelector('[data-plan]');if(pc)pc.onclick=()=>PLAN.openSheet(()=>{drawRes();if(!hist[pos])go(1,true)})}
 function drawKnown(){const q=hist[pos];const k=q&&A.known[q.w];$('qzKnown').textContent=k?'已熟':'熟';$('qzKnown').classList.toggle('pri',!!k)}
@@ -645,7 +647,7 @@ function draw(){
   const r=W(q.w),done=q.picked!==null,ok=done&&isOk(q,q.picked),dk=q.picked===-1;
   const hideEn=q.mode==='listen'&&!done;
   let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.kc?'<span class="qz-spot">熟词抽查</span>':q.spot?'<span class="qz-spot">抽查</span>':q.fill?'<span class="qz-spot">补目标</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
-    <div class="qz-en fit${hideEn?' hide':''}">${q.essayCue?A.esc(q.essayCue):hideEn?'听读音，选意思':A.esc(r[0])}</div>
+    <div class="qz-en fit${hideEn?' hide':/\s/.test(r[0])&&!q.essayCue?' ph':''}">${q.essayCue?A.esc(q.essayCue):hideEn?'听读音，选意思':A.esc(r[0])}</div>
     <div class="qz-ipa">${!hideEn&&r[1]&&r[1].trim()?'/'+A.esc(r[1])+'/':''}</div>
     ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
    <div class="qz-opts${done?' qz-done':''}">`;
