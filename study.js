@@ -98,7 +98,7 @@ function groupsOf(o){const m=new Map(),g=c=>o.section==='WE'?c.family:c.theme;fo
 function rowText(c,view){const e=s=>view==='both'?en(s):view==='hide'?'<span lang="en" class="hid" data-action="show" role="button" tabindex="0">'+esc(s)+'</span>':'';
  if(c.section==='SST'){const s=sstOf(c.topic);return view==='zh'?'<p>'+esc(s.storyZh)+'</p>':'<ol>'+s.facts.map((f,i)=>'<li data-ln="'+c.topic+'/'+i+'">'+esc(f.zh)+e(f.en)+'</li>').join('')+'</ol>'}
  const t=weOf(c.topic);return (view==='zh'?'<p>'+esc(t.stanceZh)+'</p>':'<p data-ln="'+c.topic+'/0">'+esc(t.stanceZh)+e(t.stanceEn)+'</p>')+'<ol>'+t.body.map((p,i)=>'<li data-ln="'+c.topic+'/'+(i+1)+'"><b>'+esc(p.anchorZh)+'</b>'+'ABC'.split('').map(k=>esc(p.abc[k].zh)).join(' → ')+e('ABC'.split('').map(k=>p.abc[k].en).join(' → '))+'</li>').join('')+'</ol>'}
-const clock=()=>window.HOME&&HOME.hallMs?btn('⏱ <span data-studyclock="hs">'+HOME.fmtSh(HOME.hallMs())+'</span>','clock','sh-tm'):'';
+const clock=()=>window.HOME&&HOME.hallMs?btn('⏱ <span data-studyclock="hs">'+HOME.fmtSh(HOME.hallMs())+'</span> · '+TALLY.hall().n+' 题','clock','sh-tm'):'';
 const top=(x,we)=>'<header><nav>'+btn('SST',"SST",we?'':'on')+btn('WE','WE',we?'on':'')+'</nav>'+btn('设置','set','q')+btn('退出','close','q')+'</header>'+
  '<div class="sh-seg two">'+btn('今天','tab:today',tab==='today'?'on':'')+btn('总表','tab:table',tab==='table'?'on':'')+'</div>';
 function board(x){
@@ -135,7 +135,7 @@ function today(x){
  const G=GO.counts(flowOf(o),rows,now),w=v=>'<i style="width:'+pct(v,G.n)+'%"></i>',half=goOf(x).q&&!goOf(x).only&&goOf(x).day===C.dayOf(now);
  const card='<section class="sh-next"><p>不用先学，点开就刷<span>今天 '+G.today+' 题</span></p><h2>开刷 '+(we?'WE':'SST')+'</h2><p class="q">'+(we?'看题目，选立场，推出两条因果链。':'听一句，认出是哪题，接上三个要点。')+'越熟提示越少，卡住了会自己补回来。</p><div class="sh-bar3">'+w(G.ok)+w(G.say)+w(G.kn)+w(G.go)+'</div><p>认得 '+(G.kn+G.say+G.ok)+' · 说得出 '+(G.say+G.ok)+' / '+G.n+'<span>'+(G.due?'该复习 '+G.due:G.go?'在刷 '+G.go:'')+'</span></p><div>'+btn(half?'接着刷':'开刷','go','pri')+'</div></section>';
  const row=(h,p,b)=>'<div class="sh-row"><div><b>'+h+'</b><small>'+p+'</small></div>'+b+'</div>';
- return top(x,we)+'<main class="sh-today">'+card+(window.HOME&&HOME.hallMs?btn('⏱ 今天研习阁 <b data-studyclock="h">'+HOME.fmtMin(HOME.hallMs())+'</b> · 今天一共 <b data-studyclock>'+HOME.fmtMin(HOME.studyMs())+'</b> ›','clock','sh-clk'):'')+
+ return top(x,we)+'<main class="sh-today">'+card+(window.HOME&&HOME.hallMs?(t=>btn('<span>⏱ 今天研习阁 <b data-studyclock="h">'+HOME.fmtMin(HOME.hallMs())+'</b> · <b>'+t.h+' 题</b></span><span>和单词一起 <b data-studyclock>'+HOME.fmtMin(HOME.studyMs())+'</b> · <b>'+t.n+' 题</b> ›</span>','clock','sh-clk'))(TALLY.today()):'')+
   row('听学过的',n?'一句英文，紧跟这一句的中文。锁屏也能听':'刷过、学过的题会放进随身听',n?btn(playing()?'❚❚ 停':'▶ 听','listenmine'):'')+
   '<h3>想慢慢来</h3>'+(id?'<div class="sh-row"><div><b>'+esc(titleOf(id))+'</b>'+titleEn(id)+'<small>'+(x.les&&x.les.id===id?'接着上次':'一屏一句，约 2 分钟')+'</small></div>'+btn('换','skip','q nar')+btn(x.les&&x.les.id===id?'接着学':'带我学','lesson:'+id)+'</div>':'')+
   row('细练：听句子、拼句子、填空',open?'上次有一道没做完':!n?'刷过或学过一题就能练':s.due?'到期 '+s.due+' 道':can?'有刚学的可以练':'没有到点的，也可以提前练',!n?'':open?(o.all?'':btn('一口气练','allin'))+btn('继续','resume','pri'):(can?btn('练 '+o.limit+' 道','start'):'')+btn('一口气练','allin','pri'))+

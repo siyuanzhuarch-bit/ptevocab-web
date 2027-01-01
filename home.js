@@ -117,12 +117,15 @@ function resetClock(undo){studyTick();flushTime();const now=Date.now(),D=dayOf(n
   CilingStore.atomic(()=>{const v=timeGet(),d=v.days[D.k]||(v.days[D.k]={m:{},base:0});d.z=undo?{i:-1,p:0,at:now}:{i,p:d.m[i]||0,ph:(d.h||{})[i]||0,at:now};A.LS.set('pte-study-time',v)});drawClock()}
 function clockSheet(){const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=20000; // above 研习阁, which opens it too
   const row=(a,b,k)=>`<p class="hm-tr"><span>${a}</span><b${k?` data-studyclock="${k}"`:''}>${b}</b></p>`,dt=k=>k.split('-').map(Number).join('.');
-  const draw=()=>{const z=zNow(),q=allTime(),on=z&&z.i>=0,h=new Date().getHours();m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">⏱ 学习时间<button data-x>✕</button></div>
+  const qn=(n,c)=>n?`${n} 题 · 对 ${Math.round(c/n*100)}%`:'0 题';
+  const draw=()=>{const T=TALLY.today(),TT=TALLY.total(),z=zNow(),q=allTime(),on=z&&z.i>=0,h=new Date().getHours();m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">⏱ 学习时间和题数<button data-x>✕</button></div>
     <h4 class="hm-tt">今天</h4><p style="font:900 34px Inter,'Noto Sans SC',sans-serif;margin:2px 0 8px" data-studyclock>${fmtMin(studyMs())}</p>
     <div class="hm-tb">${row('单词',fmtMin(wordMs()),'w')}${row('研习阁',fmtMin(hallMs()),'h')}</div>
+    <h4 class="hm-tt">今天做了多少题</h4><p style="font:900 34px Inter,'Noto Sans SC',sans-serif;margin:2px 0 8px">${T.n} <small style="font:700 16px 'Noto Sans SC',sans-serif">题</small></p>
+    <div class="hm-tb">${row('单词',qn(T.w,T.wc))}${row('研习阁',qn(T.h,T.hc))}</div>
     <h4 class="hm-tt">到现在一共</h4><p style="font:900 28px Inter,'Noto Sans SC',sans-serif;margin:2px 0 8px">${fmtMin(q.ms)}</p>
-    <div class="hm-tb">${q.since?row('有记录的日子',`${q.days} 天，从 ${dt(q.since)} 起`):''}${q.days?row('平均每天',fmtMin(q.ms/q.days)):''}${row('其中研习阁',fmtMin(q.hall)+(q.hallSince&&q.hallSince!==q.since?`，从 ${dt(q.hallSince)} 起单独记`:''))}</div>
-    <p class="note2">每天凌晨 4 点自动清零。${h<4?'现在还没到 4 点，算前一天的学习时间。':'4 点以前学的算前一天。'}手动清零只影响“今天”，“到现在一共”、学习记录和今日目标都不变。</p>
+    <div class="hm-tb">${q.since?row('有记录的日子',`${q.days} 天，从 ${dt(q.since)} 起`):''}${q.days?row('平均每天',fmtMin(q.ms/q.days)):''}${row('做过的题',`${TT.n} 题（单词 ${TT.w}，研习阁 ${TT.h}）`)}${row('其中研习阁',fmtMin(q.hall)+(q.hallSince&&q.hallSince!==q.since?`，从 ${dt(q.hallSince)} 起单独记`:''))}</div>
+    <p class="note2">每天凌晨 4 点自动清零。${h<4?'现在还没到 4 点，算前一天的学习时间。':'4 点以前学的算前一天。'}手动清零只清今天的时间，题数、“到现在一共”、学习记录和今日目标都不变。</p>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="ib pri" data-z>现在清零</button>${on?'<button class="ib" data-u>撤销清零</button>':''}</div></div>`};
   draw();m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();return}if(e.target.closest('[data-z]')){resetClock();draw()}else if(e.target.closest('[data-u]')){resetClock(true);draw()}};document.body.appendChild(m)}
 function studyGet(){return{ms:studyMs()}}
@@ -180,7 +183,7 @@ function render(){
   const step=(n,ic,t,d,state,key,hot)=>`<button class="hm-step${hot?' hot':''}" data-h="${key}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${d}</small>${state?`<em>${state}</em>`:''}</span><span class="ar">›</span></button>`;
   let h=`<div class="hm-hero" style="background-image:${scene}">
     <div class="hm-top"><div class="hm-title">词灵<small>PTE 生词本</small></div><button class="hm-help" data-h="guide">？ 玩法</button></div>
-    <div class="hm-greet">${greet()} · <button data-h="clock" class="hm-clk">今天学了 <b data-studyclock>${fmtMin(studyGet().ms)}</b> ›</button>${day.n?` · 答了 ${day.n} 题`:''}</div>
+    <div class="hm-greet">${greet()} · <button data-h="clock" class="hm-clk">今天学了 <b data-studyclock>${fmtMin(studyGet().ms)}</b> · <b data-tally>${TALLY.today().n}</b> 题 ›</button></div>
     <div class="hm-parade" data-h="team">${team.length?team.map((u,i)=>`<div style="--d:${i*0.25}s"><img src="${u.img}" alt=""><b>Lv${u.lv}</b></div>`).join(''):'<div class="egg">答对第一题，就会有词灵来到这里</div>'}</div>
   </div><div class="hm-wrap">
   <button class="hm-plan" data-h="team">调整阵容 · 换位 / 换队员<span>›</span></button>

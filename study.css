@@ -133,3 +133,5 @@
 #rdSheet label{display:block;margin-top:4px}#rdSheet label span{display:flex;justify-content:space-between;font-size:15px}#rdSheet label b{color:#1f5266}#rdSheet input{width:100%;height:34px;accent-color:#1f5266;margin:0}#rdSheet p{font-size:13.5px;line-height:1.6;color:#6d6254;margin:14px 0 10px}#rdSheet [data-reset]{width:100%}
 #shTable.reading::after{content:'';display:block;height:62vh}/* the last topics can come to the top too */
 #shTable article.rd{scroll-margin-top:8px}
+#studyHall .sh-clk span{display:block;line-height:1.55}
+#studyHall .sh-clk span[data-studyclock],#studyHall .sh-clk b{display:inline}

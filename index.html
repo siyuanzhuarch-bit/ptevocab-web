@@ -253,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.12.4';</script>
+<script>window.APP_VER='3.13.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -285,6 +285,7 @@ let D,cur='ra',grouped=true,hideCn=false,hideEn=false,hideKnown=false,q='',limit
 const LS=CilingStore.ls;
 let known=LS.get('pte-known',{});
 const saveKnown=()=>LS.set('pte-known',known);
+const knownMsg=w=>known[w]?`已标熟，今天完成 +1。${KNOWN.CHECK} 天后抽查一次，答对不再出现`:'已取消标熟，会照常出现';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const where={};
@@ -424,6 +425,12 @@ function ttsSys(text,t){return new Promise(res=>{
  const S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return res(false);
  try{S.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=0.9;u.onend=()=>res(t===tok);u.onerror=()=>res(false);S.speak(u)}catch(e){res(false)}})}
 // 离线语音包: download, choose a voice (with a sample), make the clips for every word book
+// 3.13.0 清晰版: sizes of what an installed first pack still needs, and of everything
+const VP2_MB=141,VP2_ALL=158,VP2_WHY='没有录音的词（你自己加的词书、词典里的词）是手机现场合成的。旧模型压缩过头，读出来沙哑，单词开头还常多出一个“额”。';
+// asked at most three times, a day apart; always there in 随身听设置 › 离线语音包
+function vpAsk(){const i=VP.info||{};if(!i.installed||i.clear!==false||i.pct>=0||document.querySelector('.qz-pick,.gm-modal,#hmGuide'))return;const a=LS.get('pte-vp2-ask',null)||{n:0,at:0};if(a.n>=3||Date.now()-a.at<864e5)return;LS.set('pte-vp2-ask',{n:a.n+1,at:Date.now()});
+  const m=document.createElement('div');m.className='qz-pick';m.style.zIndex=20000;m.innerHTML=`<div class="qz-pk"><div class="qz-pkh">🔊 语音包有清晰版<button data-x>✕</button></div><p style="font-size:15px;line-height:1.7;margin:4px 0 14px">${VP2_WHY}清晰版要再下载约 ${VP2_MB} MB，只需一次，以后更新 App 不用重下。</p><div style="display:flex;gap:8px"><button class="ib pri" data-d>现在下载</button><button class="ib" data-x>以后再说</button></div></div>`;
+  m.onclick=e=>{if(e.target.closest('[data-d]')){m.remove();PTEApp.vpDownload();openVoice();return}if(e.target===m||e.target.closest('[data-x]'))m.remove()};document.body.appendChild(m)}
 const VOICE_ZH='这一点非常重要，我们每天都要认真复习单词。',VOICE_EN='Practice makes perfect, and consistency is the key to success.';
 function openVoice(){let m=document.getElementById('vpSheet');if(m)m.remove();m=document.createElement('div');m.id='vpSheet';
   m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.45);display:flex;align-items:flex-end';
@@ -441,11 +448,11 @@ function drawVoice(){const b=document.getElementById('vpBody');if(!b)return;cons
    ${!app?'<p style="font-weight:700">网页版用不了语音包，请在安卓 App 里使用。</p>':
    !i.abi?'<p style="font-weight:700">这台设备的处理器不支持语音包。</p>':
    i.pct>=0?`<div style="font-weight:700;margin:10px 0">${i.pct<92?'下载中':'安装中'} ${i.pct}%</div><div style="height:8px;background:#eee;border-radius:4px"><div style="height:8px;width:${i.pct}%;background:#9a5fd6;border-radius:4px"></div></div>`:
-   !i.installed?`${i.outdated?'<p style="font-weight:700">已有的语音包和这个版本的 App 不匹配，需要重新下载一次。</p>':''}${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">${i.err&&/保留/.test(i.err)?'继续下载':'下载语音包（约 103 MB，建议连 Wi-Fi）'}</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
+   !i.installed?`${i.outdated?'<p style="font-weight:700">已有的语音包和这个版本的 App 不匹配，需要重新下载一次。</p>':''}${i.err?`<p style="color:#c0392b;font-weight:700">${esc(i.err)}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ib pri" data-vp="dl">${i.err&&/保留/.test(i.err)?'继续下载':`下载语音包（约 ${VP2_ALL} MB，建议连 Wi-Fi）`}</button><button class="ib" data-vp="imp">从文件导入</button></div>`:
    `<div style="font-size:14px;margin-bottom:8px">已安装 · 占用 ${i.mb} MB · 已生成录音 ${i.genMb} MB${i.batchTotal&&i.batchDone<i.batchTotal?` · 正在为词书生成录音 ${i.batchDone}/${i.batchTotal}`:''}</div>
     ${i.err?`<p style="color:#c0392b;font-size:13px">${esc(i.err)}</p>`:''}${i.broken?'<p><button class="ib pri" data-vp="fix">语音包读不出声音：重新下载修复</button></p>':''}
-    ${i.enInstalled===false?`<div style="border:1.5px solid #9a5fd6;border-radius:12px;padding:10px 12px;margin:10px 0"><b>英文高清（推荐）</b><div style="font-size:13px;color:var(--sub);margin:4px 0 8px;line-height:1.5">现在的英文是中文模型附带的声音，读得不如内置录音。英文高清用的是和内置录音同一个声音（Emma），再下载约 88 MB，下载后英文录音会在后台重做。</div><button class="ib pri" data-vp="dl">下载英文高清</button></div>`:''}
-    <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${i.enInstalled?`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#eee)"><span style="flex:1;font:600 14.5px Inter,sans-serif">英文 · Emma（和内置录音同一个声音） <b style="color:#2f9e47">✓ 使用中</b></span><button class="ib" data-vp="try" data-sid="100021" data-lang="en">▶ 试听</button></div>`:vs.filter(v=>v.lang==='en').map(row).join('')}
+    ${i.clear===false?`<div style="border:1.5px solid #9a5fd6;border-radius:12px;padding:10px 12px;margin:10px 0"><b>清晰版（推荐）</b><div style="font-size:13.5px;color:var(--sub);margin:4px 0 8px;line-height:1.5">${VP2_WHY}现在的语音包照常能用，换好之前不受影响。你的录音会在后台用新声音重做。</div><button class="ib pri" data-vp="dl">${i.err&&/保留/.test(i.err)?'继续下载':`下载清晰版（约 ${VP2_MB} MB，建议连 Wi-Fi）`}</button></div>`:''}
+    <div style="font:700 14px Inter,sans-serif;margin:12px 0 2px">选择声音</div>${vs.filter(v=>v.lang==='zh').map(row).join('')}${i.enInstalled?`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#eee)"><span style="flex:1;font:600 14.5px Inter,sans-serif">${i.clear?'英文 · 和内置单词同一个声音':'英文 · Emma'} <b style="color:#2f9e47">✓ 使用中</b></span><button class="ib" data-vp="try" data-sid="100021" data-lang="en">▶ 试听</button></div>`:vs.filter(v=>v.lang==='en').map(row).join('')}
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0">换声音后，已经生成的录音会在后台按新声音重做。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ib" data-vp="regen">为所有词书重新生成录音</button><button class="ib" data-vp="rm" style="color:#c0392b">删除语音包</button></div>`}
    <div style="display:flex;margin-top:14px"><button class="ib" data-vp="x" style="margin-left:auto">关闭</button></div>`}
@@ -632,7 +639,7 @@ $('ws').addEventListener('click',e=>{
  if(sb){sayOnce(sb.dataset.say,w,sb);return}
  if(e.target.closest('[data-dict]')){const s=$('wsBody').querySelector('.sent');s.classList.toggle('dict');const en=s.querySelector('.sent-en');en.style.filter=s.classList.contains('dict')?'blur(7px)':'';if(s.classList.contains('dict'))sayOnce('ssnd',w,null);return}
  if(e.target.closest('.sent-en')&&e.target.closest('.sent').classList.contains('dict')){const s=e.target.closest('.sent');s.classList.remove('dict');s.querySelector('.sent-en').style.filter='';return}
- if(e.target.closest('[data-known]')){if(known[w])delete known[w];else known[w]=1;saveKnown();stat();openWord(w,'rerender');document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]));return}
+ if(e.target.closest('[data-known]')){KNOWN.mark(w,!known[w]);toast(knownMsg(w),2200);stat();openWord(w,'rerender');document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]));return}
  const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){const j=navList.indexOf(w)+(+nv.dataset.nav);if(navList[j])openWord(navList[j],'replace')}
 });
 function closeWS(){const n=stack.length;if(history.state&&history.state.sh==='ws'&&n>0){try{history.go(-n);return}catch(e){}}closeSheet('ws');stack=[]}
@@ -750,7 +757,7 @@ function textFor(kind,w){const e=entryOf(w);if(!e)return kind==='snd'&&/^[a-z][a
 function vpQueueAll(){if(!VP.ok()||!window.VOCAB||!VOCAB.ready)return;const jobs=[];
   for(const w of VOCAB.allWords()){if(D.W[w]||LKEYS.has(w))continue;for(const k of ['snd','zsnd','ssnd']){const t=textFor(k,w);if(t)jobs.push([k,w,t])}}
   if(jobs.length)PTEApp.vpBatch(JSON.stringify(jobs))}
-window.__voice=info=>{const was=!!VP.info.installed,wasEn=!!VP.info.enInstalled;VP.info=info||{};if(VP.info.installed&&(!was||(VP.info.enInstalled&&!wasEn))&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
+window.__voice=info=>{const was=!!VP.info.installed,wasEn=!!VP.info.enInstalled,wasC=!!VP.info.clear;VP.info=info||{};if(VP.info.installed&&(!was||(VP.info.enInstalled&&!wasEn)||(VP.info.clear&&!wasC))&&VP.info.pct<0)setTimeout(vpQueueAll,500);if(VP.info.installed)try{VP.made=new Set(JSON.parse(PTEApp.vpMade('snd')))}catch(e){}if(typeof drawVoice==='function')drawVoice()};
 const tplOn=it=>{const v=LS.get('pte-tpl',{})||{},on=v.on||{};return on[it[4]]!=null?!!on[it[4]]:!!it[5]};
 const lscope=id=>{if(id==='MY')return myKeys();if(id==='ST')return stKeys();const s=LISTEN.scopes.find(x=>x[0]===id);if(!s)return null;return id==='TPL'?s[2].filter(k=>tplOn(LISTEN.items[k])):s[2]};
 const hasAudio=w=>!!D.W[w]||LKEYS.has(w)||VP.made.has(w);
@@ -1159,15 +1166,15 @@ window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{if(P.on)pausePlayer
    if(k==='end'&&STQ&&STQ.t.length===1){STQ.once=v!=='loop';LS.set('pte-player-stq',STQ)}saveP();if(!here){if(NATIVE&&P.on&&!(k in SDEF))PTEApp.update(natSettings());return}
    if(k==='order'||k==='trep'){const c=P.cur;buildQueue();P.idx=Math.max(0,P.queue.indexOf(c));if(P.on)startPlayer(true);else setBar();return}
    if(NATIVE&&P.on)PTEApp.update(natSettings());setBar()},
-  reset(){for(const k in SDEF)this.set(k,SDEF[k])}},playScope:id=>{P.scope=id;P.idx=0;mkScopes();saveP();startPlayer();return P.on},pausePlayer:()=>pausePlayer(),get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>{if(NATIVE||!P.on)stopAll()} /* web: the player shares this audio, leaving a page must not silence it */,toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,
- markKnown(w,on){if(on)known[w]=1;else delete known[w];saveKnown();stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
+  reset(){for(const k in SDEF)this.set(k,SDEF[k])}},playScope:id=>{P.scope=id;P.idx=0;mkScopes();saveP();startPlayer();return P.on},pausePlayer:()=>pausePlayer(),get D(){return D},get P(){return P},get cur(){return cur},TABS,TABNAME,NATIVE,LS,known,saveKnown,stat,openWord,openWordSay,ask,sayOnce,stopSay:()=>{if(NATIVE||!P.on)stopAll()} /* web: the player shares this audio, leaving a page must not silence it */,toast,esc,fitAll,hSwipe,slideSwap,springBack,dragTo,closeSheet,raise,sayFull,listenTotal,setTab,tOpen,openSettings,knownMsg,
+ markKnown(w,on){KNOWN.mark(w,on);stat();document.querySelectorAll(`#list .w[data-w="${CSS.escape(w)}"]`).forEach(c=>c.classList.toggle('known',!!known[w]))}};
 /* ---------- list events ---------- */
 $('list').addEventListener('click',e=>{
  if(e.target.id==='more'){flush();return}
  if(e.target.closest('[data-dictq]')){DICT.open(q);return}
  const c=e.target.closest('[data-w]');if(!c)return;const w=c.dataset.w;
  const sb=e.target.closest('.say');if(sb){if(lpFired){lpFired=false;return}sayOnce('snd',w,sb);return}
- if(e.target.closest('.ok')){if(known[w])delete known[w];else known[w]=1;saveKnown();c.classList.toggle('known',!!known[w]);stat();return}
+ if(e.target.closest('.ok')){KNOWN.mark(w,!known[w]);toast(knownMsg(w),2200);c.classList.toggle('known',!!known[w]);stat();return}
  if((hideCn||hideEn)&&!c.classList.contains('rev')){c.classList.add('rev');return}
  openWord(w,false);
 });
@@ -1208,7 +1215,7 @@ function recomputeWhere(){const V=window.VOCAB;if(!V||!V.L0)return;const sets={}
  for(const s of V.SECS)for(const w of D.L[s])if(!D.W[w]){(where[w]=where[w]||[]).includes(s)||where[w].push(s)}}
 function modsChanged(){buildTabs();recomputeWhere();mkScopes();render();stat();if(typeof setBar==='function')setBar()}
 window.addEventListener('vocab-ready',modsChanged);window.addEventListener('vocab-mods',modsChanged);
-window.addEventListener('vocab-ready',()=>setTimeout(vpQueueAll,4000));window.addEventListener('vocab-mods',()=>setTimeout(vpQueueAll,1500));
+window.addEventListener('vocab-ready',()=>{setTimeout(vpQueueAll,4000);setTimeout(vpAsk,2500)});window.addEventListener('vocab-mods',()=>setTimeout(vpQueueAll,1500));
 window.addEventListener('hashchange',()=>{fromHash();render()});
 function prefetch(){const cs=[...new Set(Object.keys(D.W).map(w=>slugOf(w)[0]))];let i=0;const next=()=>{if(i<cs.length)loadChunk('snd',cs[i++]).catch(()=>{}).then(()=>setTimeout(next,300))};next()}
 setBar();
@@ -1229,6 +1236,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="wordtap.js"></script>
 <script src="tpl.js"></script>
 <script src="plan.js"></script>
+<script src="tally.js"></script>
 <script src="colzh.js"></script>
 <script src="memo.js"></script>
 <script src="affix.js"></script>

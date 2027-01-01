@@ -110,8 +110,8 @@ function todayInfo(){const v=state(),rec=recs(),now=NOW(),live=liveFn();let due=
   const n=done(v),started=Object.keys(v.day.w).length,nw=Object.keys(v.day.nw).length,q=Math.max(nw,quota(v)),tg=target(v);
   return {goal:v.cfg.goal,target:tg,ret:v.cfg.ret,n,started,going:Math.max(0,started-n),nw,quota:q,due,learn,reached:!!v.day.reached,streak:streakNow(v),doneAll:n>=tg,
     rewardPending:!!v.owed[v.day.d],receipt:v.paid[v.day.d]||null,owedDays:Object.keys(v.owed)}}
-function forecast(days){const rec=recs(),out=[],end=dayEnd();for(let i=0;i<days;i++)out.push(0);
-  for(const w in rec){const r=rec[w];if(!r||!r.due||(r.st&&r.st==='new'))continue;const i=Math.max(0,Math.floor((r.due-end)/DAY)+1);if(i<days)out[i]++}return out}
+function forecast(days){const rec=recs(),out=[],end=dayEnd(),live=liveFn();for(let i=0;i<days;i++)out.push(0);
+  for(const w in rec){const r=rec[w];if(!r||!r.due||(r.st&&r.st==='new')||!live(w))continue;const i=Math.max(0,Math.floor((r.due-end)/DAY)+1);if(i<days)out[i]++}return out}
 // check today's goal against the current count and goal; pay the reward once. If the game is not ready or the reward
 // fails, the day keeps `pending` and the next check (next word studied, plan opened, app start) pays it.
 // 2.7.3: reaching the goal writes an owed reward for that study day with the goal frozen at that moment
@@ -138,6 +138,12 @@ function study(w,isNew,complete){const v=state();let dirty=false;
   if(complete&&!v.day.ok[w]){v.day.ok[w]=1;dirty=true}
   if(dirty){v.log[v.day.d]=done(v);const ks=Object.keys(v.log);if(ks.length>90)delete v.log[ks[0]]}
   settle(v,dirty)}
+// 3.13.0: marking a word 熟 is one word done today; taking the mark off again the same day takes it back. kn[w]: 1 the mark
+// completed it, 2 it was not studied today before either
+function markKnown(w,on){const v=state(),kn=v.day.kn||(v.day.kn={});let dirty=false;
+  if(on&&!v.day.ok[w]){kn[w]=v.day.w[w]?1:2;v.day.ok[w]=1;v.day.w[w]=1;dirty=true}
+  else if(!on&&kn[w]){delete v.day.ok[w];if(kn[w]===2)delete v.day.w[w];delete kn[w];dirty=true}
+  if(dirty)v.log[v.day.d]=done(v);settle(v,dirty)}
 function tick(){try{CilingStore.atomic(()=>settle(state()))}catch(e){}}
 // one review from anywhere: updates the card in the shared record and counts the word for today
 // 3.7.0: the retention a word is scheduled for follows its requirement level (VOCAB.levelOf): 拼写 +5 points over the
@@ -164,11 +170,11 @@ function openSheet(onChange){tick();const v=state(),t=todayInfo(),fc=forecast(7)
     <div class="pl-today"><div><b>${t.n}/${t.target}</b><small>今天完成${t.going?` · ${t.going} 进行中`:''}</small></div><div><b>${t.due+t.learn}</b><small>现在到期</small></div><div><b>${t.nw}/${t.quota}</b><small>今日新词</small></div><div><b>${t.streak}</b><small>连续达成</small></div></div>
     ${t.target<t.goal?`<p class="pl-sub" style="margin-top:8px">今天最多能完成 ${t.target} 个不同的词（已学过的词 + 今天的新词配额 ${t.quota}），所以今天按 ${t.target} 算达成。学过的词多了，就能达到 ${t.goal}。</p>`:''}
     ${t.reached?`<p class="pl-sub" style="margin-top:8px">✅ 今天已达成${t.receipt?`：${esc(t.receipt.msg||'')}`:t.rewardPending?'，奖励待发放（下次学习或打开计划时自动补发）':''}</p>`:''}
-    ${window.HOME&&HOME.clockSheet?'<p class="pl-sub" style="margin-top:8px"><button class="ib" data-clock>⏱ 学习时间 · 清零</button></p>':''}
+    ${window.HOME&&HOME.clockSheet?'<p class="pl-sub" style="margin-top:8px"><button class="ib" data-clock>⏱ 今天的时间和题数 ›</button></p>':''}
     <h4>每天学多少个词</h4><div class="pl-opts">${goalBtns}</div>
     <h4>目标记忆率</h4><div class="pl-rets">${rets.map(([r,n,d])=>`<button class="pl-ret${Math.abs(r-v.cfg.ret)<1e-6?' on':''}" data-ret="${r}"><b>${Math.round(r*100)}% ${n}</b><small>${d}</small></button>`).join('')}</div>
     <h4>拼字母的题出多少</h4><div class="pl-rets">${[['less','少一点','最多每 10 题 1 道'],['mid','适中','最多每 5 题 1 道'],['more','多一点','最多每 3 题 1 道']].map(([k,n,d])=>`<button class="pl-ret${(v.cfg.spell||'mid')===k?' on':''}" data-spell="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <p class="pl-sub" style="margin-top:6px">拼写词要拼对两次才算熟。出得少，做题更轻松，这些词变熟会慢一些。今日目标不受影响：答对任何题型都算完成。</p>
+    <p class="pl-sub" style="margin-top:6px">拼写词要拼对两次才算熟。出得少，做题更轻松，这些词变熟会慢一些。今日目标不受影响：答对任何题型都算完成，标熟也算完成一个。</p>
     <h4>未来 7 天要复习的词</h4><div class="pl-fc">${fc.map((n,i)=>`<div><span style="height:${Math.round(n/mx*48)+2}px"></span><b>${n}</b><small>${i===0?'今天':i===1?'明天':'+'+i}</small></div>`).join('')}</div>
     <p class="pl-sub">按模块要求分三档：拼写词按 ${Math.round(Math.min(0.97,v.cfg.ret+0.05)*100)}% 安排复习、优先出、要拼对才算熟；听读词按 ${Math.round(v.cfg.ret*100)}%；看懂词按 ${Math.round(Math.max(0.75,v.cfg.ret-0.05)*100)}%、排在最后。要求在 单词表 › 模块 里改。</p>
     <p class="pl-sub">怎么安排：到期的词会自动穿插在闯关（任何范围）和远征里，不用专门去复习；最快忘掉的排在最前，再学新词。提前复习和远征里再遇到的词只算练习，不会把下次复习推远；答错会马上重新安排。新词配额 = 目标 − 今天到期数，最低为 0，最高为目标的 40%。到期数占满目标时暂停自动新增，仍可手动加 10 个。每个词的下次复习时间按 FSRS 记忆模型计算：在你记住它的概率降到目标记忆率时再出现。答错或需要提示时会更早回来。选择题的速度不决定记忆等级。</p></div>`;
@@ -202,6 +208,6 @@ const css=document.createElement('style');css.textContent=`
 @keyframes plPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}`;
 document.head.appendChild(css);
 
-window.PLAN={grade,review,retFor,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,completedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
+window.PLAN={markKnown,grade,review,retFor,reviewWord,recall,migrate,study,tick,target,todayInfo,forecast,newLeft,fillLeft,countedToday,completedToday,quota,openSheet,chip,setGoal,addExtra,dayKey,cfg,GOALS,
   _fsrs:{W,ret,ivlDays,S0,D0,sRecall,sForget}};
 })();

@@ -20,6 +20,9 @@ function setCfg(c){A.LS.set('pte-vocab-cfg',c)}
 
 /* ---------- entries ---------- */
 const SYN={}; // imported lemma -> W-like row
+// 3.13.0: phonetics inside a Chinese meaning (“摘录 ˈekstrækt”, “/eksept/ 除外”) are not shown or read out with it
+const IPA='a-zɐ-ʯæðŋθβχøœçˈˌː.()’\\-',IPA1='[ɐ-ʯæðŋθˈˌː]',IPA_RE=new RegExp('（[^（）]*读\\s*[/\\[]?['+IPA+' ]*'+IPA1+'['+IPA+' ]*[/\\]]?）|[/\\[]?['+IPA+']*'+IPA1+'['+IPA+']*[/\\]]?|/[a-zə:.]{3,}/','g');
+const noIpa=s=>!/[ɐ-ʯæðŋθˈˌː/]/.test(s)?s:s.replace(IPA_RE,'').replace(/（\s*）|\(\s*\)|\[\s*\]/g,'').replace(/\s{2,}/g,' ').replace(/\s+([，；。、])/g,'$1').trim();
 function entry(w){
   if(A.D.W[w])return A.D.W[w];
   if(SYN[w]){const e=SYN[w];if(!e[4]&&window.MEMO&&MEMO[w])e[4]=MEMO[w];return e} // 3.11.0: roots or a memory aid for every word
@@ -54,7 +57,7 @@ function indexBook(b){
     if(r.vn)VN[r.k]=r.vn;
     if(Array.isArray(r.fx)&&r.fx.length)FX[r.k]=r.fx;
     if(A.D.W[r.k])continue;
-    const cn=(r.senses||[]).join('；');
+    const cn=noIpa((r.senses||[]).join('；'));
     SYN[r.k]=[r.word,r.ipa||'',cn,'',rtText(r.rt),r.colzh?`搭配：${r.col}（${r.colzh}）`:(r.note||''),r.col||'','','','',[],['BOOK'],{book:b.id,rt:r.rt||null,topic:r.topic||''}];
   }
 }
@@ -75,7 +78,7 @@ let FOCUS=new Set();
 function pickWeak(n,exclude,bookId,allowLearned){
   exclude=exclude||new Set();
   const src=bookId&&(bookId===BUILTIN||BOOKS[bookId])?lemmas(bookId):activeLemmas();
-  let pool=src.filter(w=>!exclude.has(w)&&!learned(w));if(!pool.length&&allowLearned)pool=src.filter(w=>!exclude.has(w));
+  const kn=A.known||{};let pool=src.filter(w=>!exclude.has(w)&&!learned(w)&&!kn[w]);if(!pool.length&&allowLearned){pool=src.filter(w=>!exclude.has(w)&&!kn[w]);if(!pool.length)pool=src.filter(w=>!exclude.has(w))}
   pool.sort((a,b)=>weakScore(b)-weakScore(a));
   const top=pool.slice(0,Math.max(30,n*6)),out=[];
   while(out.length<n&&top.length){out.push(top.splice(Math.floor(Math.random()*Math.min(top.length,12)),1)[0])}
@@ -89,7 +92,7 @@ function progress(){const ws=allWords(),r=recs(),kn=A.known||{};let seen=0,ok=0;
   for(const w of ws){const m=M[w],l=levelOf(w),k=mastered(w,r[w],kn);by[l].n++;if(r[w]||(m&&(m.s||m.l))||kn[w])seen++;if(k){ok++;by[l].ok++}}
   return{n:ws.length,seen,ok,by}}
 // a recognition answer outside the quiz (battle spell): memory only, its own commit
-function record(w,ok){if(!has(w))return;try{CilingStore.atomic(()=>answered(w,ok))}catch(e){}}
+function record(w,ok){if(!has(w))return;try{CilingStore.atomic(()=>{answered(w,ok);if(window.TALLY)TALLY.add(ok)})}catch(e){}}
 // evidence per dimension (mean / listen / ortho / col / ctx / form), from game questions; formal quiz boxes stay separate
 // memory changes inside a transaction work on a copy and replace M[w] only when the transaction commits
 const cp=o=>JSON.parse(JSON.stringify(o));

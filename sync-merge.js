@@ -15,7 +15,7 @@
 (function(root){
   // kept on each device and never uploaded: a running timer, and the study clock that ticks every few seconds while the
   // app is open (uploading it would make two open devices push and reload each other all the time)
-  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session','pte-pace-log','pte-player-stq'];
+  const LOCAL_ONLY=['pte-timer','pte-study-auto','pte-special-session','pte-pace-log','pte-player-stq','pte-dev','pte-vp2-ask'];
   const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
   // key-order independent JSON, so two devices agree on "same content"
   function stable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
@@ -50,7 +50,7 @@
   function mergePlan(L,R,lt,rt){if(!L)return clone(R);if(!R)return clone(L);
     const rNew=rt>lt,p=clone(rNew?R:L),o=rNew?L:R;
     if(o.day&&p.day){if(o.day.d===p.day.d){p.day.w=Object.assign({},o.day.w||{},p.day.w||{});p.day.nw=Object.assign({},o.day.nw||{},p.day.nw||{});
-        if(o.day.ok||p.day.ok)p.day.ok=Object.assign({},o.day.ok||{},p.day.ok||{}); // 3.6.0 words completed today
+        if(o.day.ok||p.day.ok)p.day.ok=Object.assign({},o.day.ok||{},p.day.ok||{});if(o.day.kn||p.day.kn)p.day.kn=Object.assign({},o.day.kn||{},p.day.kn||{}); // 3.6.0 words completed today
         p.day.reached=(p.day.reached||o.day.reached)?1:0;p.day.extra=Math.max(p.day.extra||0,o.day.extra||0);
         // the start-of-day snapshot (words already seen, words due) comes from the device that had more words then:
         // a device installed today would otherwise make today's reachable goal tiny
@@ -94,6 +94,11 @@
       out.days[d]={m,base:Math.max(a.base||0,b.base||0)};if(a.h||b.h){const h=Object.assign({},b.h||{});for(const i in (a.h||{}))h[i]=Math.max(h[i]||0,a.h[i]);out.days[d].h=h} // 3.11.9: the part in 研习阁
       const z=[a.z,b.z].filter(Boolean).sort((p,q)=>q.at-p.at)[0];if(z)out.days[d].z=z} // z: the day's clock was reset by hand, the later one counts
     return out}
+  // 3.13.0 questions done: each device has its own number per day, so the larger of two copies of the same number is the newer one
+  function mergeDone(L,R){const o={v:1,days:{}};for(const s of [L,R])for(const d in (s&&s.days)||{}){const t=o.days[d]||(o.days[d]={});for(const i in s.days[d]){const a=t[i]||[0,0],b=s.days[d][i];t[i]=[Math.max(a[0],b[0]||0),Math.max(a[1],b[1]||0)]}}
+    return o}
+  // 3.13.0 marks 熟: per word the later change counts, on, off or checked
+  function mergeCk(L,R){const o=clone(L)||{};for(const w in R||{}){const a=o[w],b=R[w];if(!a||(b.at||0)>(a.at||0)||((b.at||0)===(a.at||0)&&stable(b)>stable(a)))o[w]=clone(b)}return o}
   function mergeData(L,R,base){L=L||{};R=R||{};const lm=L['sync-mt']||{},rm=R['sync-mt']||{},out={},mt={};
     const keys=new Set([...Object.keys(L),...Object.keys(R)]);keys.delete('sync-mt');
     // first sync of two devices: settings and plan come from the device with more study and game progress, so a
@@ -110,6 +115,8 @@
       if(k==='pte-pace-learn'){const a=L[k]||{},b=R[k]||{},n=s=>Object.values(s.n||{}).reduce((x,y)=>x+y,0);out[k]=clone((b.e||0)!==(a.e||0)?((b.e||0)>(a.e||0)?b:a):n(b)>n(a)?b:a);continue} // 3.11.3 翻页 habits: the one that has seen more, unless the other was reset later
       if(k==='pte-lesson'){const a=L[k]||{},b=R[k]||{},o=Object.assign({},b,a);for(const t in b)if(a[t])o[t]=Math.min(a[t],b[t]);out[k]=o;continue} // 3.10.0 topics taught: union, first date
       if(k==='pte-study-time'){out[k]=mergeTime(L[k],R[k]);continue} // always merged: each device adds its own minutes
+      if(k==='pte-done'){out[k]=mergeDone(L[k],R[k]);continue}
+      if(k==='pte-known-ck'){out[k]=mergeCk(L[k],R[k]);continue}
       if(k==='pte-plan'){out[k]=mergePlan(L[k],R[k],first?(rFirst?0:1):lt,first?(rFirst?1:0):rt);continue} // always merged: day snapshots are per device
       if(bh&&bh===lh){out[k]=clone(R[k]);continue}   // only the other device changed it
       if(bh&&bh===rh){out[k]=clone(L[k]);continue}   // only this device changed it
@@ -121,6 +128,8 @@
       else if(k==='pte-quiz-day')out[k]=mergeDay(L[k],R[k]);
       else if(k==='pte-tpl')out[k]=mergeTpl(L[k],R[k],rWins);
       else out[k]=clone(rWins?R[k]:L[k])}
+    // the marks themselves follow their dated changes, so a mark made on one device survives a change made on the other
+    if(out['pte-known-ck']){const c=out['pte-known-ck'],K=Object.assign({},R['pte-known']||{},L['pte-known']||{},out['pte-known']||{});for(const w in K)if(!c[w]&&!(out['pte-known']||{})[w])delete K[w];for(const w in c){if(c[w].on)K[w]=1;else delete K[w]}out['pte-known']=K}
     for(const k in mt)if(!mt[k])delete mt[k];
     out['sync-mt']=mt;return out}
 

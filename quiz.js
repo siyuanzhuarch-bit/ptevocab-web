@@ -64,11 +64,10 @@ function pool(){
   if(refScope())return ws.filter(w=>W(w)); // a reference book is browsed on its own: no reviews join, nothing is recorded
   // 2.7.4: words due for review join every range, so playing any range also clears today's reviews (no separate review trip)
   if(sc!=='DUE'){const t=Date.now(),s=new Set(ws);for(const w in S.rec){const r=S.rec[w];if(r&&r.st!=='new'&&r.due<=t&&!s.has(w)&&live(w)&&(A.D.W[w]||(window.VOCAB&&VOCAB.has(w)))&&studied(w))s.add(w)}ws=[...s]}
-  // A self-rated word with a due formal card remains eligible for a sparse check.
-  const now=Date.now(), allowKnown=Math.random()<0.04;
-  const nk=ws.filter(w=>!A.known[w]||(allowKnown&&S.rec[w]&&S.rec[w].due<=now));
-  return nk.length?nk:ws;
+  // 3.13.0: a word marked 熟 is left out for good; its single check is dealt by KNOWN.take in pickWord
+  KN=ws.filter(w=>A.known[w]);return ws.filter(w=>!A.known[w]);
 }
+let KN=[],lastCheck=false; // the marked words of this range; the word just picked is such a check
 
 // total time the page has been hidden (for foreground answer time)
 let hidAcc=0,hidAt=document.hidden?Date.now():0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt){hidAcc+=Date.now()-hidAt;hidAt=0}});
@@ -76,14 +75,16 @@ const hiddenMs=t=>hidAcc+(hidAt?(t||Date.now())-hidAt:0);
 // practice: the player chose to keep going after everything in the scope was answered and not due yet
 let practice=false,lastPractice=false;
 function pickWord(){
-  lastPractice=false;const recent=hist.slice(-3).map(q=>q.w);
+  lastPractice=false;lastCheck=false;const recent=hist.slice(-3).map(q=>q.w);
   // 1) wrong answers come back after 4 other questions
-  for(const r of retry){if(r.left<=0&&!recent.includes(r.w)){retry.splice(retry.indexOf(r),1);return r.w}}
-  const ws=pool();if(!ws.length)return null;
+  for(const r of retry){if(r.left<=0&&!recent.includes(r.w)&&!A.known[r.w]){retry.splice(retry.indexOf(r),1);return r.w}}
+  const ws=pool(),chk=f=>{const w=!refScope()&&KNOWN.take(KN,recent,f);if(w)lastCheck=true;return w||null};
+  {const w=chk(false);if(w)return w}
+  if(!ws.length)return chk(true);
   if(refScope()){const seen=hist.slice(-Math.min(12,ws.length-1)).map(q=>q.w),c=ws.filter(w=>!seen.includes(w));return c[Math.floor(Math.random()*c.length)]||ws[0]}
   const now=Date.now();
   // 2) new / weak / old in 3:4:3 (P0-B scheduler; weak includes the creatures' inscribed words)
-  if(window.VOCAB&&VOCAB.ready){const w=VOCAB.schedule(ws,recent,S.rec,now,{practice});lastPractice=VOCAB.lastPractice;return w}
+  if(window.VOCAB&&VOCAB.ready){const w=VOCAB.schedule(ws,recent,S.rec,now,{practice});lastPractice=VOCAB.lastPractice;return w||chk(true)}
   // fallback before the vocabulary module is ready: seen and due
   let due=ws.filter(w=>S.rec[w]&&S.rec[w].due<=now&&!recent.includes(w));
   if(due.length){due.sort((a,b)=>S.rec[a].b-S.rec[b].b||S.rec[a].due-S.rec[b].due);return due[0]}
@@ -143,6 +144,7 @@ function newQuestion(){
   // cleanly yet is asked to spell it
   const V=window.VOCAB&&VOCAB.ready&&VOCAB.levelOf?VOCAB:null,LV=V?V.levelOf(w):2,needSpell=!!(V&&LV===3&&S.rec[w]&&(S.rec[w].b||0)>=4&&!V.spellOK(w)&&window.LEARN&&LEARN.supports(w).tiles&&LEARN.spellOpen()); // 3.10.0: only when a spelling question is not too soon
   if(S.cfg.mode==='mix'&&!isColl(w)){if(LV===3)share=Math.max(share,0.55);if(needSpell)share=0.85}
+  if(lastCheck)share=0; // the check of a word marked 熟 is a plain “do you still know it”
   let viaLq=false;
   if(window.LEARN&&Math.random()<share){viaLq=true;
     const lq=LEARN.makeFor(w,{region:fc,base:{rev:2,listen:2,tiles:3,col:8,fib:3,form:3},only:needSpell?['tiles']:undefined,avoid:needSpell?[]:hist.slice(-2).map(x=>x.lq&&x.lq.type).filter(Boolean)});
@@ -174,10 +176,13 @@ function finish(){
     const g=!ok||q.hinted?1:3,easy=g===3&&!!(q.cued||q.easy);
     // 3.3.1: a word of the retired 38-essay book is reference reading only: no memory record, plan count or reward
     if(retiredSet().has(q.w)){q.ref=1;q.grade=g;q.reward=null;q.receipt=null;q.stage=null;return q}
-    if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at,{easy})}
+    // 3.13.0: the one check of a word marked 熟. Right: it never comes back; wrong or helped: the mark is off and it is learnt again
+    const kc=!!q.kc&&!!A.known[q.w],kr=S.rec[q.w];if(kc)KNOWN.checked(q.w,g===3);
+    if(kc&&g===3&&(!kr||kr.st==='new'))PLAN.study(q.w,false,true);
+    else if(window.PLAN){if(ok&&q.hinted&&q.lq&&q.lq.type==='tiles'&&S.rec[q.w])PLAN.study(q.w,false);else PLAN.review(S.rec,q.w,g,op.at,{easy})}
     q.grade=easy?2:g;
     const date=new Date(op.at),td=date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
-    if(S.day.d!==td)S.day={d:td,n:0,c:0};S.day.n++;if(ok)S.day.c++;
+    if(S.day.d!==td)S.day={d:td,n:0,c:0};S.day.n++;if(ok)S.day.c++;TALLY.add(ok);
     save();
     if(window.VOCAB&&VOCAB.ready)VOCAB.answered(q.w,ok,LEARN.dimension(q.lq?q.lq.type:q.mode==='listen'?'listen':'mean'),ok&&!q.hinted&&!easy); // same commit as the reward
     const detail={id:q.id,w:q.w,sec:secOf(q.w),correct:ok,dontKnow:dk,reward:null};
@@ -355,7 +360,7 @@ const CSS=`
 #qzNext.qz-auto{background-image:linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));background-repeat:no-repeat;background-size:0 100%;animation:qzFill var(--w,1s) linear}
 #qzPace{padding:0 4px;width:64px;line-height:1.15;font-size:15px}#qzPace small{display:block;font:700 11.5px "Noto Sans SC",sans-serif;color:var(--sub)}@keyframes qzFill{from{background-size:0 100%}to{background-size:100% 100%}}
 .qz-opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 17px/1.35 "Noto Sans SC",sans-serif;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px}
-.qz-opt i{font-style:normal;width:24px;height:24px;flex:none;border-radius:12px;background:var(--line);color:var(--sub);font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+.qz-opt>i{font-style:normal;width:24px;height:24px;flex:none;border-radius:12px;background:var(--line);color:var(--sub);font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 .qz-opt.qz-ok{background:#e3f6e6;border-color:#7cc78a}
 .qz-opt.qz-good{background:#cfeed5;border-color:#2f9e47}
 .qz-opt.qz-bad{background:#fde2e0;border-color:#e0574a}
@@ -467,7 +472,9 @@ function build(){
   $('qzNext').onclick=()=>go(1);drawPace();
   $('qzPace').onclick=paceSheet;
   $('qzPrev').onclick=()=>go(-1);
-  $('qzKnown').onclick=()=>{const q=hist[pos];if(!q)return;A.markKnown(q.w,!A.known[q.w]);drawKnown();A.toast(A.known[q.w]?'已加入熟练，以后少出':'已移出熟练',1400)};
+  $('qzKnown').onclick=()=>{const q=hist[pos];if(!q||q.saving)return;const on=!A.known[q.w];A.markKnown(q.w,on);drawKnown();drawRes();A.toast(A.knownMsg(q.w),2200);
+    // 3.13.0: an unanswered question about a word just marked 熟 is passed over (swipe back to undo)
+    if(on){retry=retry.filter(r=>r.w!==q.w);if(q.picked===null)A.slideSwap([$('qzBody')],-1,()=>{if(hist[pos]===q)go(1,true)})}};
   $('qzScope').onclick=scopePicker;
   $('qzMode').onclick=()=>{const k=Object.keys(MODES);S.cfg.mode=k[(k.indexOf(S.cfg.mode)+1)%k.length];save();drawRow()};
   $('qzBody').addEventListener('click',e=>{
@@ -594,12 +601,12 @@ function autoNext(q){holdNext();const pre=PRE&&PRE.id===q.id?PRE:{hz:0},t=paceFo
   nextT=setTimeout(fire,wait)}
 function go(d,noAnim,afterTpl){holdNext();drawPace();viewEnd(d);
   // 3.11.0: a spelling being put right is only settled once it is right; moving on before that settles it as wrong
-  {const q=hist[pos];if(q&&q.picked===null&&!q.saving&&q.lq&&q.lq.type==='tiles'&&q.lqs&&q.lqs.tries){answer(1);return}}
+  {const q=hist[pos];if(q&&q.picked===null&&!q.saving&&q.lq&&q.lq.type==='tiles'&&q.lqs&&q.lqs.tries&&!A.known[q.w]){answer(1);return}}
   // 3.1: now and then a template sentence (背模板) comes between two questions, more often in 大杂烩
   if(d>0&&!afterTpl&&pos>=hist.length-1&&hist[pos]&&hist[pos].picked!=null&&window.TPL&&hist[pos].stage&&hist[pos].stage.cleared&&TPL.tick()){TPL.interstitial(()=>go(1,noAnim,true));return}
   if(d>0){
     if(pos<hist.length-1)pos++;
-    else{const q=newQuestion();if(!q){pos=hist.length;draw();return}hist.push(q);if(hist.length>300){hist.shift()}pos=hist.length-1}
+    else{const q=newQuestion();if(!q){pos=hist.length;draw();return}if(lastCheck)q.kc=1;hist.push(q);if(hist.length>300){hist.shift()}pos=hist.length-1}
   }else{if(pos>0)pos--;else{A.toast('已经是第一题',1200);return}}
   openCurrent();
   draw();$('qzScroll').scrollTop=0;if(d<0||pos<hist.length-1)viewBack(hist[pos]);
@@ -620,7 +627,7 @@ function drawKnown(){const q=hist[pos];const k=q&&A.known[q.w];$('qzKnown').text
 function draw(){
   drawRow();drawKnown();
   const q=hist[pos],b=$('qzBody');
-  $('qzTitle').textContent=q?`闯关 · 第 ${pos+1} 题${q.fill?' · 补满今日目标':''}`:'闯关';drawStage(q);
+  {const n=TALLY.words().n;$('qzTitle').innerHTML=(pos<hist.length-1?'回看':'闯关')+` · 今天 ${n} 题`+(q&&q.fill?'<small> · 补目标</small>':'')}drawStage(q);
   if(!q){const ws=pool();
     // new words are left in this scope but today's new-word quota is used up
     const hasNew=ws.some(w=>!S.rec[w]||S.rec[w].st==='new');
@@ -637,7 +644,7 @@ function draw(){
     b.innerHTML=`<div class="qz-empty">${S.cfg.scope==='INS'?'还没有铭刻词。先去词灵那里领到词灵，它们身上会刻上你还不熟的词。':'这个范围里没有可以出的题了。'}<br>换一个范围试试（点上面的“范围”）。</div>`;return}
   const r=W(q.w),done=q.picked!==null,ok=done&&isOk(q,q.picked),dk=q.picked===-1;
   const hideEn=q.mode==='listen'&&!done;
-  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.spot?'<span class="qz-spot">抽查</span>':q.fill?'<span class="qz-spot">补目标</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
+  let h=q.lq?`<div id="qzLq"></div>`:`<div class="qz-card"><div class="qz-tags">${tagOf(q.w)}${q.kc?'<span class="qz-spot">熟词抽查</span>':q.spot?'<span class="qz-spot">抽查</span>':q.fill?'<span class="qz-spot">补目标</span>':q.practice?'<span class="qz-spot">提前练习</span>':q.rv?'<span class="qz-spot">复习</span>':''}</div>
     <div class="qz-en fit${hideEn?' hide':''}">${q.essayCue?A.esc(q.essayCue):hideEn?'听读音，选意思':A.esc(r[0])}</div>
     <div class="qz-ipa">${!hideEn&&r[1]&&r[1].trim()?'/'+A.esc(r[1])+'/':''}</div>
     ${q.essayCue&&!done?'':'<button class="qz-say" data-say>▶ 读音</button>'}</div>
@@ -656,6 +663,7 @@ function draw(){
     h+=`<div class="qz-rev"><div class="qcn">${ok?'✓ 答对了':dk?'💡 答案':'✗ 正确答案'}：${A.esc(r[2])}</div>
       ${(q.lq&&!q.lq.opts||q.essayCue)&&q.lq?.type!=='col'?`<div style="margin-top:10px">${LEARN.rootHtml(q.w)}</div>`:''}${r[5]?`<div class="nt">${A.esc(r[5])}</div>`:''}
       ${sen?`<div class="se wz" lang="en">${sen}</div><div class="sz">${A.esc(fx?fx.zh:r[9]||'')}</div>`:''}
+      ${q.kc?`<div class="qz-rw"><span>${q.grade===3?'熟词抽查通过，这个词以后不再出现':'已取消标熟，会重新安排学习'}</span></div>`:''}
       <div class="acts">${sen?'<button class="ib" data-sen>▶ 听例句</button>':''}<button class="ib pri" data-detail>查看完整详情 ›</button></div>
       ${q.ref?'<div class="qz-rw"><span>旧版参考：只供查阅，不记录、不进复习</span></div>':q.practice?'<div class="qz-rw"><span>提前练习：不升记忆盒，不发奖励</span></div>':''}${q.receipt?companion(q):q.reward&&q.reward.length?`<div class="qz-rw">${q.reward.map(x=>`<span>${A.esc(x)}</span>`).join('')}</div>`:''}</div>
       <p class="note2" style="text-align:center;margin-top:10px">点任意选项可以看那个词的详情 · 左滑或点“下一题”继续</p>`;
@@ -668,11 +676,11 @@ function draw(){
     LEARN.render($('qzLq'),q.lq,st,{noAfter:true,noRead:true,keepSay:autoJump, // the word just answered may finish being read
 
       // pairing settles on the first wrong pair, so leaving halfway cannot wash the miss away
-      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.lq.type!=='tiles'&&q.picked===null&&!q.saving)answer(1)},label:q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
+      onChange:s2=>{if(s2.hints)q.hinted=1;if(s2.hard)q.easy=1;if(s2.firstWrong&&q.lq.type!=='tiles'&&q.picked===null&&!q.saving)answer(1)},label:q.kc?'熟词抽查':q.spot?'抽查':q.fill?'补目标':q.practice?'提前练习':q.rv?'复习':'',right:tagName(q.w),onFirst:(ok2,ans)=>answer(q.lq.opts?ans:(ok2?0:1))})}
   A.fitAll(b);
 }
 
-function init(){A=window.PTE;load();window.addEventListener('pte-rec-change',()=>{S.rec=A.LS.get('pte-quiz-rec',{})});build();if(CilingStore.last){hist=[CilingStore.last.question];pos=0}window.addEventListener('pte-game-change',()=>{if(CilingStore.pending)queueMicrotask(finish)});$('qzOpen').onclick=open;
+function init(){A=window.PTE;load();TALLY.seed();KNOWN.init(A.known);window.addEventListener('pte-rec-change',()=>{S.rec=A.LS.get('pte-quiz-rec',{})});build();if(CilingStore.last){hist=[CilingStore.last.question];pos=0}window.addEventListener('pte-game-change',()=>{if(CilingStore.pending)queueMicrotask(finish)});$('qzOpen').onclick=open;
   window.addEventListener('ciling-rollback',()=>{load();hist.forEach(x=>{x.saving=false});const L=CilingStore.last;if(L){const i=hist.findIndex(v=>v.id===L.question.id);if(i>=0)hist[i]=L.question}if($('qz').classList.contains('open'))draw()})}
 if(window.__pteReady)init();else window.addEventListener('pte-ready',init,{once:true});
 // 3.7.0: a word removed from every module (or only in hidden ones) is not reviewed or counted

@@ -107,14 +107,16 @@ function rootOf(w){const e=W(w);if(!e)return '';const r=e[4]||(e[12]&&e[12].rt&&
    meaning under it, then how they add up, on one readable line. Texts without parts (同族、联想) are just that line. */
 // 3.11.5: rootparts.js reads the split; prefix-, root and -suffix have a colour each, a whole word is marked 原词, a piece that
 // only joins or ends the word stays grey. Tapping a block opens the words that share it.
-function partsHtml(rt,w,cn){const r=ROOTP.parse(rt,w),say=t=>esc(t).replace(/=([^=；，。]+)/g,' ＝ <b>$1</b>');
+function partsHtml(rt,w,cn,head){const r=ROOTP.parse(rt,w),say=t=>esc(t).replace(/=([^=；，。]+)/g,' ＝ <b>$1</b>');
   if(r.kind==='memo')return `<span class="rtb">${r.tag?`<span class="rtb-t">${esc(r.tag)}</span>`:''}<span class="rtb-x">${say(r.note)}</span></span>`;
   if(r.kind==='none')return `<span class="rtb rtb-n">${r.note?say(r.note):'拆不出有依据的词根，整词记'}</span>`;
   // the line that joins the roots to the meaning (hinder: 在后面拖着 ＝ 阻碍): the source's own, else bridge.js
-  const own=r.note,br=!own&&window.BRIDGE&&BRIDGE[w]||'',zh=own&&cn&&!/[A-Za-z=；]/.test(own)&&!own.includes(cn);
+  const own=r.note,br=!own&&window.BRIDGE&&BRIDGE[head||w]||'',zh=own&&cn&&!/[A-Za-z=；]/.test(own)&&!own.includes(cn);
   const m=own?say(own)+(zh?' ＝ <b>'+esc(cn)+'</b>':''):cn?(br&&br!==cn?esc(br):'合起来')+' ＝ <b>'+esc(cn)+'</b>':br?esc(br):'';
-  return `<span class="rtb"><span class="rtb-p">${r.tag?`<i class="rtb-t">${esc(r.tag)}</i>`:''}${r.parts.map(p=>`<span class="rk-${p.k}"${p.key?` data-root="${esc(p.key)}"`:p.k==='w'?` data-rw="${esc(p.t.toLowerCase())}"`:''}><b>${esc(ROOTP.show(p))}</b>${p.m||p.k==='w'?`<small>${esc(p.m||'原词')}</small>`:''}</span>`).join('<em>+</em>')}</span>${m?`<span class="rtb-x">${m}</span>`:''}</span>`}
-function rootHtml(w,o){const r=typeof w==='string'?(o&&o.text)||rootOf(w):'';const e=W(w);if(!r)return '';return partsHtml(r,w,e?short(w).replace(/\s*[\/／ˈˌ].*$/,''):'')}
+  return `<span class="rtb"><span class="rtb-p">${r.tag?`<i class="rtb-t${head&&head!==w?' rtb-h':''}">${esc(r.tag)}</i>`:''}${r.parts.map(p=>`<span class="rk-${p.k}"${p.key?` data-root="${esc(p.key)}"`:p.k==='w'?` data-rw="${esc(p.t.toLowerCase())}"`:''}><b>${esc(ROOTP.show(p))}</b>${p.m||p.k==='w'?`<small>${esc(p.m||'原词')}</small>`:''}</span>`).join('<em>+</em>')}</span>${m?`<span class="rtb-x">${m}</span>`:''}</span>`}
+function rootHtml(w,o){const r=typeof w==='string'?(o&&o.text)||rootOf(w):'';if(!r)return '';
+  // 3.13.0: a phrase borrows the roots of one of its words, so they add up to that word's meaning, not to the phrase's
+  const own=W(w),h=/\s/.test(w)&&!(own&&own[4])&&(/^([A-Za-z'-]+)：/.exec(r)||[])[1],x=h&&W(h.toLowerCase())?h.toLowerCase():w;return partsHtml(r,w,W(x)?short(x).replace(/\s*[\/／ˈˌ].*$/,''):'',x)}
 const colZh=p=>(window.COLZH&&(COLZH[p[3]]||COLZH[(p[2]||'').toLowerCase()]||COLZH[p[2]]))||(p[2]?short(p[2]):'');
 // a built-in word opens its full page; a module or dictionary word opens its card
 // the dictionary word behind a collocation's first half (transforms → transform), for its meaning and memory notes
@@ -234,9 +236,9 @@ function pickSrc(ctx){
   // 2.7.4: words due for review from any book join the scene's pool, so expeditions also clear today's reviews
   const RT=V.retiredWords?V.retiredWords():new Set();
   for(const w in rec){const r=rec[w];if(r&&r.st!=='new'&&r.due<=t0&&!inPool.has(w)&&!RT.has(w)&&(!V.inStudy||V.inStudy(w))){inPool.add(w);base.push(w)}}
-  // 3.7.0: words marked 熟 stay out of expeditions too (as in 闯关: a due one is let through now and then as a check)
-  const kn=A.known||{},letKnown=Math.random()<0.04;
-  const pool0=base.filter(w=>W(w)&&!(ctx.exclude||[]).includes(w)),pool1=pool0.filter(w=>!kn[w]||(letKnown&&rec[w]&&rec[w].due<=t0)),pool=pool1.length?pool1:pool0;
+  // 3.7.0: words marked 熟 stay out of expeditions too (3.13.0: always; their one check is asked in 闯关)
+  const kn=A.known||{};
+  const pool0=base.filter(w=>W(w)&&!(ctx.exclude||[]).includes(w)),pool1=pool0.filter(w=>!kn[w]),pool=pool1.length?pool1:pool0;
   if(!pool.length)return null;
   // cooldown across scenes: this session's recent words plus the run's own list (saved with the run, survives restarts)
   const R2=ctx.recent||[],cool=[...new Set(RECENT.concat(R2))].slice(-Math.min(24,Math.max(0,pool.length-3)));
@@ -252,7 +254,8 @@ function tickRetry(list){for(const r of (list||[]))r.left--}
 
 /* ---------- evidence ---------- */
 // every question in the game also feeds the memory model and today's plan (2.7)
-function record(q,ok,src,st){if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.w,DIM[q.type]||'mean',ok&&!(st&&st.hints),src||'game');
+function record(q,ok,src,st){if(window.TALLY)CilingStore.atomic(()=>TALLY.add(ok));
+  if(window.VOCAB&&VOCAB.recordDim)VOCAB.recordDim(q.w,DIM[q.type]||'mean',ok&&!(st&&st.hints),src||'game');
   if(ok&&st&&st.hints&&q.type==='tiles'&&A.LS.get('pte-quiz-rec',{})[q.w]){PLAN.study(q.w,false);return}
   if(window.PLAN)PLAN.reviewWord(q.w,!ok||(st&&st.hints)?1:3,{easy:!!(st&&st.hard)})}
 
@@ -302,7 +305,7 @@ const CSS=`
 .cm-h{margin-top:12px;border-radius:12px;background:var(--bg);padding:9px 12px;font:500 15px/1.6 Inter,"Noto Sans SC",sans-serif}.cm-h b{color:var(--blue)}.cm-h small{display:block;color:var(--sub);font-size:13px}
 .rtb{display:block;color:var(--ink);font:500 15.5px/1.5 "Noto Sans SC",sans-serif;text-align:left}.rtb-t{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;margin:0 6px 4px 0;background:rgba(138,95,192,.14);color:#6b41ab}
 .rtb-p{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.rtb-p>span{background:rgba(138,95,192,.13);border-radius:9px;padding:4px 11px;text-align:center;min-width:34px}.rtb-p b{display:block;font:700 17px/1.3 Inter,sans-serif;color:#6b41ab}.rtb-p small{display:block;margin:0;font:500 13.5px/1.35 "Noto Sans SC",sans-serif;color:var(--ink)}.rtb-p em{font-style:normal;color:var(--sub);line-height:30px}
-.rtb-p .rk-p{background:rgba(47,98,214,.12)}.rtb-p .rk-p b{color:#2a55b8}.rtb-p .rk-s{background:rgba(47,158,71,.13)}.rtb-p .rk-s b{color:#24753a}.rtb-p .rk-w{background:rgba(200,130,30,.15)}.rtb-p .rk-w b{color:#8a5a10}.rtb-p .rk-x{background:none;padding:4px 2px;min-width:0}.rtb-p .rk-x b{color:var(--sub);font-weight:500}.rtb-p [data-root],.rtb-p [data-rw]{cursor:pointer}.rtb-n{color:var(--sub);font-size:14px}.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-x b{font-weight:700}
+.rtb-p .rk-p{background:rgba(47,98,214,.12)}.rtb-p .rk-p b{color:#2a55b8}.rtb-p .rk-s{background:rgba(47,158,71,.13)}.rtb-p .rk-s b{color:#24753a}.rtb-p .rk-w{background:rgba(200,130,30,.15)}.rtb-p .rk-w b{color:#8a5a10}.rtb-p .rk-x{background:none;padding:4px 2px;min-width:0}.rtb-p .rk-x b{color:var(--sub);font-weight:500}.rtb-p [data-root],.rtb-p [data-rw]{cursor:pointer}.rtb-n{color:var(--sub);font-size:14px}.rtb-x{display:block;margin-top:5px}.rtb-t+.rtb-x{display:inline}.rtb-p .rtb-t{font-style:normal;margin:4px 2px 0 0}.rtb-p .rtb-h{flex:0 0 100%;margin:0;padding:0;background:none;font:700 16px/1.2 Inter,sans-serif}.rtb-x b{font-weight:700}
 .lq-roots{display:grid;gap:8px;margin-top:12px}.lq-roots>div{border-left:4px solid #2f9e47;background:var(--bg);border-radius:4px 12px 12px 4px;padding:9px 12px;cursor:pointer}.lq-roots>.lq-rx{border-color:#e0574a}.lq-roots>div>b{font:700 18px Inter,sans-serif;margin-right:8px}.lq-roots>div>span:not(.rtb){font-size:15px;color:var(--sub)}.lq-roots .rtb{margin-top:6px}
 .lq-ghost{position:fixed;z-index:9999;width:38px;height:46px;border-radius:10px;border:2px solid #9a5fd6;background:#f3e8ff;color:#6a3fd0;font:800 21px Inter,sans-serif;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .lq-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
