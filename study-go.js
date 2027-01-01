@@ -36,12 +36,14 @@ const OPP={
 101006:['Travel is not necessary for a quality education.','优质教育不需要旅行'],101028:['Studying classical plays has only drawbacks.','学习古典戏剧只有弊端'],
 101043:['Universities should not penalise late assignments.','大学不应处罚迟交作业']};
 const arrow=a=>a.join(' → ');
+// 3.14.0: 中文事实链 of a topic, one link per point (only when they match one to one)
+const chainOf=c=>{const p=String(c.storyZh||'').split('→').map(s=>s.trim());return p.length===c.facts.length?p:[]};
 /* one card per topic: {id, topic, section, title, titleEn, lines:[{k, label, en, zh, ...}]}. Lines are what is to be recalled. */
 function makeCards(sst,we,deck){
  const out=[],info={};for(const c of deck)if(c.family!==true&&!info[c.topic])info[c.topic]=c;
  for(const c of sst.cards){const i=info[c.id];if(!i)continue;
   out.push({id:c.id+'/go',topic:c.id,section:'SST',dim:'go',tier:i.tier,band:i.band,order:i.order,theme:i.theme||C.themeOf(c.sourceId),similar:c.similar||[],title:c.titleZh,titleEn:c.cue,version:sst.version,
-   lines:c.facts.map((f,n)=>({k:f.id,label:'第 '+(n+1)+' 点',en:f.en,zh:f.zh,hear:'1sstf-'+c.sourceId+'-'+f.id.toLowerCase()}))})}
+   lines:c.facts.map((f,n)=>({k:f.id,label:'第 '+(n+1)+' 点',en:f.en,zh:f.zh,short:chainOf(c)[n]||'',hear:'1sstf-'+c.sourceId+'-'+f.id.toLowerCase()}))})}
  for(const t of we.topics){const id='we:'+t.id,i=info[id];if(!i)continue;
   out.push({id:id+'/go',topic:id,section:'WE',dim:'go',tier:'',order:i.order,theme:t.familyId,similar:[],title:t.titleZh,titleEn:(/\{([^}]*)\}/.exec(t.essay[0][1])||[])[1]||'',version:we.version,
    pair:[arrow2(t.body[0].anchorEn,t.body[1].anchorEn),arrow2(t.body[0].anchorZh,t.body[1].anchorZh)],opp:OPP[t.id],
