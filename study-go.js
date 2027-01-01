@@ -120,7 +120,8 @@ function next(cards,rows,s,now,fresh){
  const on=new Map(cards.map(c=>[c.id,c])),last=(s.last||[]).slice(cards.length>3?-2:-1),ok=id=>on.has(id)&&(cards.length<2||!last.includes(id)),back=(s.back||[]).filter(b=>on.has(b.id)).sort((a,b)=>a.at-b.at);
  const hit=back.find(b=>b.at<=s.n&&ok(b.id));if(hit)return on.get(hit.id);
  const held=new Set(back.map(b=>b.id)),due=cards.filter(c=>{const r=rows[c.id];return r&&r.fs&&r.fs.due<=now&&!held.has(c.id)&&ok(c.id)}).sort((a,b)=>Number(!!rows[b.id].weak)-Number(!!rows[a.id].weak)||rows[a.id].fs.due-rows[b.id].fs.due);
- const nw=back.length<HOLD?(fresh||[]).find(id=>on.has(id)&&!(rows[id]&&rows[id].fs)):null;
+ // 3.15.0: a new topic just put off by a swipe waits like the others (it used to come straight back)
+ const nw=back.length<HOLD?(fresh||[]).find(id=>ok(id)&&!held.has(id)&&!(rows[id]&&rows[id].fs)):null;
  if(due.length&&(!nw||s.n%3!==2))return due[0];
  if(nw)return on.get(nw);
  const b=back.find(b=>ok(b.id));if(b)return on.get(b.id);
