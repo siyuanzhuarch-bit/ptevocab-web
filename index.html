@@ -253,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.16.0';</script>
+<script>window.APP_VER='3.17.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -742,7 +742,7 @@ let LISTEN={items:{},scopes:[]},LKEYS=new Set(),LGROUP={};
 const groupKeys=g=>LGROUP[g]||[];
 // 正在学的: the sentences of the SST / WE topics already taught or practised in 研习阁
 function learntTopics(){const o={};for(const t in LS.get('pte-lesson',{})||{})o[t]=1;const c=(LS.get('pte-special-memory',{})||{}).cards||{};for(const id in c)o[id.replace(/\/[^/]*$/,'')]=1;return o}
-const topicOf=g=>String(g).replace(/^1sst-/,'sst:').replace(/^[4-9]we-/,'we:');
+const topicOf=g=>String(g).replace(/^1sst-/,'sst:').replace(/^[4-9]we-/,'we:').replace(/^[4-9]weq-/,'weq:');
 const topicKeys=t=>groupKeys(Object.keys(LGROUP).find(g=>topicOf(g)===t));
 const myKeys=()=>{const o=learntTopics();return Object.keys(LGROUP).filter(g=>o[topicOf(g)]).flatMap(groupKeys)};
 fetch('materials/listen.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LISTEN=j;LKEYS=new Set(j.scopes.flatMap(s=>s[2]));LGROUP={};for(const s of j.scopes)for(const k of s[2]){const g=j.items[k]&&j.items[k][4];if(g)(LGROUP[g]=LGROUP[g]||[]).push(k)}mkScopes();if(typeof setBar==='function')setBar()}).catch(()=>{});
@@ -1262,6 +1262,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="ability.js"></script>
 <script src="study-core.js"></script>
 <script src="cheer.js"></script>
+<script src="study-ask.js"></script>
 <script src="study-go.js"></script>
 <script src="study-pics.js"></script>
 <script src="study-we.js"></script>

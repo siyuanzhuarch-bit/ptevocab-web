@@ -49,7 +49,7 @@ const why=(x,k)=>{const a=x.split(' → ');return a.length===2?a[1]+(k==='E2'?' 
 /* ---------- sound ---------- */
 /* "we:101030#3" the whole sentence, "#3<1" up to the blank of slot 1, "#0=0" slot 0 only → what to play, and when each word is said
    (seconds from the start of the recording) */
-function clip(ref){const m=/^(we:\d+)#(\d+)(?:([<=])(\d))?$/.exec(ref);if(!m||!TP[m[1]])return null;const id=m[1],n=Number(m[2]),p=parse(id,n),t=TM[id.slice(3)];if(!t)return {text:p.text,sn:n};
+function clip(ref){if(ref.startsWith('weq:'))return root.WEQ.clip(ref);const m=/^(we:\d+)#(\d+)(?:([<=])(\d))?$/.exec(ref);if(!m||!TP[m[1]])return null;const id=m[1],n=Number(m[2]),p=parse(id,n),t=TM[id.slice(3)];if(!t)return {text:p.text,sn:n};
  const own=n===3||n===6,key=t.k+(n===3?'-1':'-2');let at=0;for(let i=0;i<n;i++)at+=parse(id,i).n;
  const ts=(own?t['c'+(n/3)]:t.e.slice(at,at+p.n)).map(x=>x/100),o={id,sn:n,kind:own?'snd':'ssnd',key,t:ts,text:p.text,a:own?0:t.b[n]/100,b:own?null:t.b[n+1]/100};
  if(m[3]==='<'){const g=p.slot(Number(m[4]));o.b=ts[g.from]-.03;o.text=p.text.split(' ').slice(0,g.from).join(' ');o.cut=true}

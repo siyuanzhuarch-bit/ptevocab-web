@@ -222,7 +222,7 @@ function submit(state,q,grade,now,early,gradeFn){
  if(rec.events[q.op])return rec.events[q.op];
  const revised=!!(rec.semantic&&rec.semantic!==q.semantic);
  const formal=!early&&!q.hinted&&(!rec.fs||revised||rec.fs.due<=now);
- const e={at:now,grade,formal,kind:q.method||(q.dim==='go'?'go':q.ex?q.ex.t:q.layer===1?'choice':'self'),version:q.version},levelled=!!(q.dim==='go'||q.parts||q.layer===3&&q.section==='SST'||q.dim==='kw');
+ const e={at:now,grade,formal,kind:q.method||(q.dim==='go'?'go':q.ex?q.ex.t:q.layer===1?'choice':'self'),version:q.version},levelled=!!(q.dim==='go'||q.dim==='ask'||q.parts||q.layer===3&&q.section==='SST'||q.dim==='kw');
  if(levelled&&q.lv)e.lv=q.lv;
  if(q.parts)e.asked=tested(q).map(x=>x.n);else if(q.dim==='kw'&&q.ex)e.asked=q.ex.ix;else if(q.dim==='go'){e.asked=q.asked;e.sc=q.sc;if(q.help&&q.help.length)e.help=q.help.slice();if(q.fast)e.fast=1}
  if(e.asked&&q.miss&&q.miss.length)e.miss=q.miss.slice();

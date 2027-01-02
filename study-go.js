@@ -6,6 +6,9 @@
      4 只看英文  no Chinese; three choices, the topic's own other sentences among them
      5 看中文说  no choices: the Chinese is there, say the English, open it and mark what was missed
      6 脱稿说    no Chinese either
+   3.17.0 WE: rounds 1 to 4 begin with the question itself, as it is asked in the exam (step Q, study-ask.js): what it wants done, with
+   the Chinese under it; what it is about, in English; what it wants done, in English; what the essay answers. In rounds 5 and 6 the
+   question stands in place of the title.
    A topic gets no further than round 3 on the day it is met. On top of the round, help is kept per sentence (dips): one that was
    missed gets the help of two rounds earlier, one that needed a hint that of one earlier, and loses it again with clean answers;
    after a long gap everything gets one step more. Wrong choices are never read out: hearing them is learning them.
@@ -13,7 +16,7 @@
    worked out from the events, so two devices agree. No page in here, so it can be tested alone. */
 (function(root){
 'use strict';
-const C=typeof module!=='undefined'?require('./study-core.js'):root.StudyCore;
+const C=typeof module!=='undefined'?require('./study-core.js'):root.StudyCore,A=typeof module!=='undefined'?require('./study-ask.js'):root.WEQ;
 // the stance the model essay does not take, written by Claude: it is only ever the wrong choice
 const OPP={
 101030:['This is a negative development.','这是消极的发展'],101124:['Governments should build more roads rather than improve public transport.','政府应优先多修路而非改善公共交通'],
@@ -90,6 +93,7 @@ function steps(card,lv,cards,eff){
   if(lv===3)for(let i=1;i<L.length-1;i++)st.push({k:L[i].k,t:'next',e:E(L[i].k),right:ownLine(L[i]),opts:C.shuffle(L.slice(i).map(ownLine))});
   else L.forEach((l,i)=>add(l.k,'line',ownLine(l),[...(lv===4?C.shuffle(L.slice(i+1)).slice(0,1).map(ownLine):[]),...others(i)]))}
  else{
+  if(A&&A.has(card.topic)){const m=A.WHAT[lv],[right,others]=A.choices(m,card,cards);add('Q','ask',right,others,{m,read:A.length(card.topic)})}
   const s=by('S');if(lv<3){add('S','stance',[s.en,s.zh],[card.opp]);add('P','pair',card.pair,from.map(c=>c.pair))}
   for(const n of ['1','2']){const l=by(n),m=n==='1'?'2':'1',o=by(m),e=by('E'+n),e2=by('E'+m),line=(c,k)=>c.lines.find(y=>y.k===k);
    add(n,'chain',[l.rest,l.restZh],[...(lv>=3?[[o.rest,o.restZh,'own']]:[]),...from.map(c=>{const x=line(c,n);return [x.rest,x.restZh,c.title]})]);
@@ -100,7 +104,7 @@ function again(card,s,cards){const old=new Set(s.opts.map(o=>o[0])),i=card.lines
  return {k:s.k,t:s.t==='next'?'line':s.t,e:Math.max(2,Math.min(3,s.e-1)),right:s.right,again:true,opts:pickFrom(s.right,s.t==='stance'?[card.opp]:nr.map(c=>s.t==='pair'?c.pair:of(c)).filter(o=>o&&!old.has(o[0])),2)}}
 // opts: known (learnt in a lesson), now, faded (likely forgotten since the last time), shift (设置: more or less help)
 function issue(card,rows,cards,o){const r=rows[card.id],lv=level(r,o.known?2:1,o.now||Date.now()),d=dips(r),eff={};
- for(const k of ['T','S','P',...card.lines.map(l=>l.k)])eff[k]=Math.max(1,Math.min(TOP,lv-(d[k]||0)-(o.faded?1:0)+(o.shift||0)));
+ for(const k of ['T','Q','S','P',...card.lines.map(l=>l.k)])eff[k]=Math.max(1,Math.min(TOP,lv-(d[k]||0)-(o.faded?1:0)+(o.shift||0)));
  return {id:card.id,topic:card.topic,section:card.section,dim:'go',version:card.version,semantic:card.semantic,op:crypto.randomUUID(),lv,sc:3,dip:d,faded:!!o.faded,first:!events(r).length,eff,steps:steps(card,lv,cards,eff),weak:C.weakSlots(r)}}
 // what is asked in a question, for the record
 const asked=(card,q)=>q.lv>=5?card.lines.map(l=>l.k):q.steps.map(s=>s.k);
@@ -108,7 +112,7 @@ const asked=(card,q)=>q.lv>=5?card.lines.map(l=>l.k):q.steps.map(s=>s.k);
 const gradeOf=(q,missed,helped)=>!missed?(helped?2:3):q.first||q.lv===1||missed<=Math.max(1,Math.floor((q.asked||[]).length/3))?2:1;
 /* time: r = time taken / what reading the choices should take. Quick: under 1. Stuck: well over the user's own usual r, so a slow
    reader is not hurried and a fast one is not left waiting. */
-const budget=s=>1500+20*s.opts.reduce((n,o)=>n+o[0].length,0);
+const budget=s=>1500+20*s.opts.reduce((n,o)=>n+o[0].length,0)+30*(s.read||0);
 const stuckAfter=(s,tp)=>{const l=(tp||[]).slice().sort((a,b)=>a-b),m=l.length>=8?l[l.length>>1]:1;return Math.round(budget(s)*Math.min(5,Math.max(2,2.6*m)))};
 
 /* ---------- what comes next ---------- 
