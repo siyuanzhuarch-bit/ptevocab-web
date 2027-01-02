@@ -253,7 +253,7 @@ h1 small{text-align:right;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:
   </div>
 </div>
 <script src="v2-store.js"></script>
-<script>window.APP_VER='3.15.0';</script>
+<script>window.APP_VER='3.16.0';</script>
 <script>
 CilingStore.boot().then(()=>{
 const TABS={
@@ -388,6 +388,19 @@ function urlNow(kind,slug){
  if(!j[key]){const bin=atob(j[slug]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);j[key]=URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}))}
  return j[key];
 }
+/* 3.16.0: a piece of a recording, from a to b seconds, cut at whole MP3 frames (no seeking, so it starts at once and stops on the spot).
+   Gives [url, time in the recording the piece starts at]. */
+const PARTS=new Map();
+async function urlPart(kind,key,a,b){const slug=slugOf(key),id=kind+slug+'|'+a+'|'+b;if(PARTS.has(id))return PARTS.get(id);let j=BANK[kind][slug[0]];if(!j||!j[slug]){await loadChunk(kind,slug[0]);j=BANK[kind][slug[0]]}if(!j||!j[slug])return null;
+ const bin=atob(j[slug]),u=new Uint8Array(bin.length),f=[];for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ let i=u[0]===73&&u[1]===68&&u[2]===51?10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]):0,d=0;const KB=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160],HZ=[22050,24000,16000];
+ while(i+4<=u.length){if(u[i]!==255||(u[i+1]&0xE0)!==0xE0){i++;continue}const br=KB[u[i+2]>>4],hz=HZ[u[i+2]>>2&3];if(!br||!hz||(u[i+1]>>3&3)!==2)return null;const n=Math.floor(72000*br/hz)+(u[i+2]>>1&1);f.push([i,n]);d=576/hz;i+=n}
+ if(f.length<8)return null;const inf=String.fromCharCode(...u.slice(f[0][0],f[0][0]+40));if(/Info|Xing/.test(inf))f.shift();
+ const x=Math.max(0,Math.min(f.length-4,Math.round(a/d))),z=Math.max(x+3,Math.min(f.length,b==null?f.length:Math.round(b/d)+2)),e=f[z-1],r=[URL.createObjectURL(new Blob([u.slice(f[x][0],e[0]+e[1])],{type:'audio/mpeg'})),x*d-.04];
+ PARTS.set(id,r);if(PARTS.size>60){const k=PARTS.keys().next().value;URL.revokeObjectURL(PARTS.get(k)[0]);PARTS.delete(k)}return r}
+// reads that piece; at(off) is told where it starts just before it sounds. The text is read by the voice pack or the system when there is no recording
+async function sayPart(kind,key,a,b,text,at){SAYING++;try{if(P.on)pausePlayer();stopAll();const t=tok;unlock();let r=null;try{r=await urlPart(kind,key,a,b)}catch(e){}if(t!==tok)return;
+ if(r){if(at)at(r[1]);await playUrl(r[0],1,t).catch(()=>{})}else if(text)await tts(text,t)}finally{SAYING--}}
 async function urlNowPack(kind,w){const s=slugOf(w);let u=urlNow(kind,s);if(u)return u;await loadChunk(kind,s[0]);return urlNow(kind,s)}
 // 3.5.0: a recording from the packs, else a clip the offline voice pack made (or makes now) from the item's text
 async function urlFor(kind,w){let u=null;try{u=await urlNowPack(kind,w)}catch(e){}if(u||!VP.ok())return u;
@@ -1157,7 +1170,7 @@ function listenTotal(){if(NATIVE){try{return Number(PTEApp.listenMs())}catch(e){
 /* ---------- API for quiz.js and game.js ---------- */
 // open a word page from an answer option and read the word once (2.6)
 function openWordSay(w){openWord(w,true);if(canSay(w)&&!P.on)setTimeout(()=>sayOnce('snd',w),120)}
-window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{if(P.on)pausePlayer();stopAll();return tts(x,tok)},sayList,sayKey,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,topicKeys,study:{ // 3.12.3: 研习阁 总表
+window.PTE={sounding:()=>!!(P.on||btnOn||SAYING>0),speak:x=>{if(P.on)pausePlayer();stopAll();return tts(x,tok)},sayList,sayKey,sayPart,clock:()=>A.paused||A.ended?-1:A.currentTime,openVoice,vpQueueAll,hasAudio,canSay,listenItem:w=>LISTEN.items[w]||null,topicKeys,study:{ // 3.12.3: 研习阁 总表
   active:()=>P.scope==='ST'&&!!STQ,on:()=>P.scope==='ST'&&!!P.on,cur:()=>P.scope==='ST'?P.cur:null,at:()=>[P.idx,P.queue.length],get:()=>Object.assign({},ST,{vol:P.vol,sleep:P.sleep,mix:P.mix}),contents:()=>{const s=P.scope;P.scope='ST';const c=contentList();P.scope=s;return c},RATES,
   play(topics,key,once){if(P.on)pausePlayer();STQ={t:topics,once:!!once};LS.set('pte-player-stq',STQ);P.scope='ST';P.idx=0;buildQueue();P.idx=Math.max(0,P.queue.indexOf(key));P.cur=P.queue[P.idx];P.sleepAt=0;mkScopes();saveP();startPlayer(true)},
   resume(){P.scope='ST';startPlayer(true)},pause:()=>pausePlayer(),step,
@@ -1251,6 +1264,7 @@ fetch('words2.json').then(r=>r.json()).then(j=>{
 <script src="cheer.js"></script>
 <script src="study-go.js"></script>
 <script src="study-pics.js"></script>
+<script src="study-we.js"></script>
 <script src="study.js"></script>
 <script src="home.js"></script>
 <script src="sync-merge.js"></script>
